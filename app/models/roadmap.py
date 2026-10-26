@@ -62,6 +62,9 @@ class Stage(Base, UUIDMixin, TimestampMixin):
     level: Mapped[SkillLevel] = mapped_column(
         Enum(SkillLevel, native_enum=False, length=20), nullable=False
     )
+    description: Mapped[str | None] = mapped_column(Text)
+    # [{skill_key, name, from, to, hours, optional}]: the level climb this stage covers.
+    skill_targets: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     goals: Mapped[list[str]] = mapped_column(JSON, default=list)
     skills: Mapped[list[str]] = mapped_column(JSON, default=list)  # skill keys to acquire
     projects: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)

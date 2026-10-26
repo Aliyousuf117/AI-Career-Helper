@@ -24,7 +24,10 @@
     {% endfor %}
   </ol>
   {% set level_done = progress.steps[3].done %}
-  <a href="/assessment" class="{% if progress.ready_for_level_check and not level_done %}btn-primary{% else %}btn-secondary{% endif %} mt-4 w-full">
-    {% if level_done %}Retake the level check{% else %}Take the level check{% endif %}
-  </a>
+  {% if level_done %}
+  <a href="/roadmap" class="btn-primary mt-4 w-full">See my roadmap</a>
+  <a href="/assessment" class="mt-2 block text-center text-sm text-indigo-700 underline">Retake the level check</a>
+  {% else %}
+  <a href="/assessment" class="{% if progress.ready_for_level_check %}btn-primary{% else %}btn-secondary{% endif %} mt-4 w-full">Take the level check</a>
+  {% endif %}
 </div>

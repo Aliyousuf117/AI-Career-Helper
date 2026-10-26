@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "note": "Stage projects used when the roadmap narrative is not written by AI. Keys: role key, then stage order (1 beginner, 2 intermediate, 3 advanced).",
+  "python_developer": {
+    "1": {"title": "Command-line expense tracker", "description": "A Python script that records expenses, saves them to a CSV file and prints monthly totals by category.", "deliverables": ["Add, list and delete expenses from the terminal", "Data saved to and loaded from CSV", "Code on GitHub with a README"]},
+    "2": {"title": "Book library REST API", "description": "A FastAPI service with a SQL database for managing books and borrowers, covered by automated tests.", "deliverables": ["CRUD endpoints with input validation", "SQLite or PostgreSQL through an ORM", "pytest suite with at least 10 tests"]},
+    "3": {"title": "Job-board aggregator service", "description": "A production-style API that fetches job posts from a public API, stores them, and serves search with pagination, authentication and Docker deployment.", "deliverables": ["Background fetch with error handling and retries", "Auth, pagination and search endpoints", "Dockerfile, CI tests and a deployed demo"]}
+  },
+  "backend_developer": {
+    "1": {"title": "Notes API with file storage", "description": "A small HTTP API that creates, lists and deletes notes stored as JSON files.", "deliverables": ["GET/POST/DELETE endpoints", "Clear error responses", "README with example requests"]},
+    "2": {"title": "Task manager with users", "description": "A multi-user task API with a relational database, password login and tests.", "deliverables": ["Users, tasks and tags tables with an ORM", "JWT or session authentication", "Integration tests for every endpoint"]},
+    "3": {"title": "URL shortener at scale", "description": "A URL shortener with caching, rate limiting, async endpoints, Docker and a CI pipeline.", "deliverables": ["Redis or in-memory cache with expiry", "Rate limiting and input hardening", "Docker Compose setup and a CI workflow"]}
+  },
+  "data_analyst": {
+    "1": {"title": "Personal spending analysis", "description": "Clean a spreadsheet of transactions and answer five questions about spending with formulas and charts.", "deliverables": ["Cleaned dataset", "Pivot tables and three charts", "One-page summary of findings"]},
+    "2": {"title": "Sales dashboard from SQL", "description": "Query a sample sales database with SQL, analyse it in pandas and present trends in a dashboard.", "deliverables": ["SQL queries with joins and aggregations", "pandas notebook with clear steps", "Dashboard of 4-6 visuals"]},
+    "3": {"title": "Customer churn study", "description": "An end-to-end analysis of a public churn dataset: cleaning, statistical testing, a simple model and stakeholder recommendations.", "deliverables": ["Documented notebook", "Hypothesis tests with interpretation", "Slide deck for a non-technical audience"]}
+  },
+  "frontend_developer": {
+    "1": {"title": "Responsive personal portfolio", "description": "A hand-built HTML and CSS portfolio page that works on phones and desktops.", "deliverables": ["Semantic HTML", "Responsive layout with Flexbox or Grid", "Published on GitHub Pages"]},
+    "2": {"title": "Weather app", "description": "A JavaScript app that fetches weather from a public API and shows a five-day forecast with loading and error states.", "deliverables": ["Fetch and display API data", "Search with input validation", "Accessible, responsive UI"]},
+    "3": {"title": "React task board", "description": "A React drag-and-drop task board with routing, persistent state and tests.", "deliverables": ["Reusable components and state management", "Persistence through an API or local storage", "Component tests and a deployed build"]}
+  },
+  "default": {
+    "1": {"title": "Fundamentals mini-project", "description": "A small project that uses each topic from this stage at least once.", "deliverables": ["Working project", "Short write-up of what you learned", "Shared on GitHub or a portfolio"]},
+    "2": {"title": "Applied project", "description": "A realistic project that combines this stage's skills to solve a real problem.", "deliverables": ["Working project with documentation", "Tests or a quality checklist", "Portfolio entry"]},
+    "3": {"title": "Professional portfolio project", "description": "A polished project at the standard employers expect, ready to show in interviews.", "deliverables": ["Complete, documented project", "Evidence of best practices", "Presentation or demo"]}
+  }
+}

@@ -34,6 +34,10 @@ async def all_roles(db: AsyncSession) -> list[Role]:
     return list(result.scalars())
 
 
+async def get_role(db: AsyncSession, key: str) -> Role | None:
+    return (await db.execute(select(Role).where(Role.key == key))).scalar_one_or_none()
+
+
 def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 

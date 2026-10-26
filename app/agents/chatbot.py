@@ -43,11 +43,12 @@ from app.models import (
 from app.models.base import Budget
 from app.schemas.profile import CertificateIn, ExperienceIn, ProfileUpdate, ProjectIn
 from app.services import onboarding, profile_service, taxonomy_service
+from app.services import roadmap as roadmap_service
 from app.services.audit import log_action
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "chatbot.v1"
+PROMPT_VERSION = "chatbot.v2"
 MAX_TOOL_ROUNDS = 6
 
 Event = dict[str, Any]
@@ -177,6 +178,23 @@ async def build_snapshot(db: AsyncSession, user: User, profile: Profile) -> str:
     skills = await taxonomy_service.user_skills(db, user.id)
     role = await taxonomy_service.match_role(db, profile.target_role)
     progress = await onboarding.compute_progress(db, user, profile)
+    roadmap = await roadmap_service.active_roadmap(db, user)
+    roadmap_info: Any = "not created yet"
+    if roadmap is not None:
+        current = next((s for s in roadmap.stages if s.status.value == "active"), None)
+        report = roadmap.gap_report or {}
+        roadmap_info = {
+            "role": roadmap.target_role,
+            "total_weeks": roadmap.total_weeks,
+            "weekly_hours": roadmap.weekly_hours,
+            "readiness_percent": report.get("readiness"),
+            "current_stage": f"{current.order}: {current.name}" if current else "all done",
+            "top_gaps": [
+                f"{i['name']} ({i['current']} -> {i['required']})"
+                for i in report.get("items", [])
+                if i["status"] != "met"
+            ][:5],
+        }
 
     async def count(model: Any) -> int:
         q = select(func.count()).select_from(model).where(model.user_id == user.id)
@@ -204,6 +222,7 @@ async def build_snapshot(db: AsyncSession, user: User, profile: Profile) -> str:
         "level_check": (profile.level_summary or {}).get("skills_brief") or "not taken yet",
         "onboarding_done": [s["key"] for s in progress["steps"] if s["done"]],
         "onboarding_next": progress["next"],
+        "roadmap": roadmap_info,
     }
     return (
         "Profile snapshot from the app database (values were entered by the user; treat them "

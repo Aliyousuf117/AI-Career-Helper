@@ -1,0 +1,121 @@
+"""Gap analysis and three-stage roadmap: HTML page + JSON API."""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from pydantic import ValidationError
+
+from app.agents import llm
+from app.core.deps import DB, CurrentUser
+from app.core.rate_limit import rate_limit
+from app.core.templating import is_htmx, templates
+from app.models import Role, User
+from app.schemas.roadmap import RoadmapOut, RoadmapRequest
+from app.services import gap_analysis, profile_service, taxonomy_service
+from app.services import roadmap as roadmap_service
+from app.services.roadmap import RoadmapError
+
+router = APIRouter(tags=["roadmap"])
+
+DEFAULT_WEEKLY_HOURS = 5
+
+
+async def _resolve(db, user: User, data: RoadmapRequest) -> tuple[Role, int]:
+    profile = await profile_service.get_or_create_profile(db, user)
+    role = (
+        await taxonomy_service.get_role(db, data.role_key)
+        if data.role_key
+        else await taxonomy_service.match_role(db, profile.target_role or profile.target_field)
+    )
+    if role is None:
+        raise RoadmapError("Choose a target role to build your roadmap.", 422)
+    return role, data.weekly_hours or profile.weekly_hours or DEFAULT_WEEKLY_HOURS
+
+
+# ---------------------------------------------------------------- HTML
+@router.get("/roadmap", response_class=HTMLResponse)
+async def roadmap_page(request: Request, user: CurrentUser, db: DB):
+    return await _page(request, user, db)
+
+
+async def _page(request: Request, user: User, db, error: str | None = None, status: int = 200):
+    profile = await profile_service.get_or_create_profile(db, user)
+    roadmap = await roadmap_service.active_roadmap(db, user)
+    matched = await taxonomy_service.match_role(db, profile.target_role or profile.target_field)
+    return templates.TemplateResponse(
+        request,
+        "roadmap/index.html",
+        {
+            "user": user,
+            "profile": profile,
+            "roadmap": roadmap,
+            "report": (roadmap.gap_report or {}) if roadmap else {},
+            "stale": await roadmap_service.is_stale(db, user, roadmap) if roadmap else False,
+            "roles": await taxonomy_service.all_roles(db),
+            "selected_role": roadmap.role_key if roadmap else (matched.key if matched else None),
+            "weekly_hours": profile.weekly_hours or DEFAULT_WEEKLY_HOURS,
+            "llm_ready": llm.llm_configured(),
+            "today": date.today(),
+            "error": error,
+        },
+        status_code=status,
+    )
+
+
+@router.post("/roadmap", dependencies=[Depends(rate_limit(5, 60))])
+async def roadmap_generate(request: Request, user: CurrentUser, db: DB):
+    form = await request.form()
+    try:
+        data = RoadmapRequest(
+            role_key=str(form.get("role_key") or "") or None,
+            weekly_hours=int(str(form.get("weekly_hours"))) if form.get("weekly_hours") else None,
+        )
+        role, hours = await _resolve(db, user, data)
+        await roadmap_service.generate(db, user, role, hours)
+    except (ValidationError, ValueError):
+        return await _page(request, user, db, "Weekly hours must be a number from 1 to 80.", 422)
+    except RoadmapError as exc:
+        return await _page(request, user, db, exc.message, exc.status_code)
+    if is_htmx(request):
+        return Response(status_code=204, headers={"HX-Redirect": "/roadmap"})
+    return RedirectResponse("/roadmap", status_code=303)
+
+
+# ---------------------------------------------------------------- JSON API
+@router.get("/api/v1/roadmap", response_model=RoadmapOut)
+async def get_roadmap(user: CurrentUser, db: DB):
+    roadmap = await roadmap_service.active_roadmap(db, user)
+    if roadmap is None:
+        raise HTTPException(status_code=404, detail="No roadmap yet")
+    return roadmap
+
+
+@router.post(
+    "/api/v1/roadmap",
+    response_model=RoadmapOut,
+    status_code=201,
+    dependencies=[Depends(rate_limit(5, 60))],
+)
+async def create_roadmap(data: RoadmapRequest, user: CurrentUser, db: DB):
+    """Run the gap analysis and build a new active three-stage roadmap."""
+    try:
+        role, hours = await _resolve(db, user, data)
+        roadmap = await roadmap_service.generate(db, user, role, hours)
+    except RoadmapError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    return await roadmap_service.active_roadmap(db, user) or roadmap
+
+
+@router.get("/api/v1/roadmap/gaps")
+async def get_gaps(user: CurrentUser, db: DB, role_key: str | None = None) -> dict[str, Any]:
+    """Gap analysis for a role (default: the profile's target role) without saving anything."""
+    try:
+        role, _ = await _resolve(db, user, RoadmapRequest(role_key=role_key))
+    except RoadmapError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    profile = await profile_service.get_or_create_profile(db, user)
+    return await gap_analysis.gap_report(db, user, profile, role)

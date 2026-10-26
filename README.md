@@ -13,7 +13,7 @@ do next, and where can I apply?"*
 |------:|-------|--------|
 | 1 | Project skeleton, DB models, auth (email + LinkedIn + Google), profile page | ✅ done |
 | 2 | Chatbot: status, experience extraction (CV upload), constraints, level assessment | ✅ done |
-| 3 | Gap analysis + three-stage roadmap | ⏳ |
+| 3 | Gap analysis + three-stage roadmap | ✅ done |
 | 4 | Resource search and ranking | ⏳ |
 | 5 | Google Calendar + approved auto-registration | ⏳ |
 | 6 | Quizzes / coding tasks, scoring, stage progression | ⏳ |
@@ -151,6 +151,45 @@ How it fits together:
 
 Image OCR needs the Tesseract program (`apt install tesseract-ocr`, already in the Docker image; on
 Windows install it from the UB Mannheim build). Without it, image uploads show a clear message.
+
+## Phase 3: gap analysis and roadmap
+
+Open **Roadmap** (`/roadmap`), pick the target role and weekly hours, and build the plan. JSON API:
+`GET /api/v1/roadmap/gaps?role_key=…` (analysis only), `POST /api/v1/roadmap`, `GET /api/v1/roadmap`.
+
+**Gap analysis** (`app/services/gap_analysis.py`, no AI): each required skill of the role is compared
+with the user's level and marked *met*, *partial* or *missing*. Priority = level steps missing × weight,
+×1.5 for core skills. Readiness % is the weighted share of required levels already reached (nice-to-have
+skills count half). Evidence that is only self-reported or from a CV is flagged as unverified. It also
+reports experience gaps (no portfolio projects, no internship or work experience).
+
+**Roadmap** (`app/services/roadmap.py`): structure and timing are calculated, never guessed by the model.
+
+| Rule | Value |
+|------|-------|
+| Stage 1 Foundations / 2 Building skills / 3 Professional | every climb to beginner / intermediate / advanced |
+| Hours per level step | 10 h to beginner, +20 h to intermediate, +35 h to advanced (soft skills half) |
+| Per stage | one portfolio project (8 / 15 / 25 h) and a 2 h stage check |
+| Nice-to-have skills | optional items in stage 3 |
+| Weeks | hours filled into weeks of the user's weekly hours, in order, so each week has a concrete list |
+| Goal date | shows the estimated finish and, when it's too late, the weekly hours needed instead |
+
+A stage with nothing left to learn is marked done; the first open stage is active and the rest are
+locked (stage quizzes unlock them in Phase 6). With an API key, Claude writes the stage titles,
+objectives, project and milestones (`roadmap.v1` prompt) without changing the plan; without one, or if
+the call fails, a template and `data/project_ideas.json` are used. Rebuilding keeps the old roadmap
+inactive for history. The page says when your skills changed after the roadmap was built.
+
+**Database:** this phase adds a migration (`stages.description`, `stages.skill_targets`). After pulling,
+run `alembic upgrade head`. A dev database created earlier by `AUTO_CREATE_TABLES` needs a one-time
+`alembic stamp 74a0f1be470c` first.
+
+## Demo (Phase 3)
+
+1. Log in as the demo user, take the level check, then open **Roadmap**.
+2. Choose *Python Developer* and 6 hours a week: the gap table, readiness, three stages and the
+   week-by-week plan appear. Set a goal date on your profile to see whether you're on track.
+3. Retake the level check and do better: the roadmap page offers a rebuild, and the plan gets shorter.
 
 ## Demo (Phase 2)
 

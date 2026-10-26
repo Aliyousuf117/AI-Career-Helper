@@ -63,6 +63,36 @@
   </div>
 </div>
 
+<!-- Roadmap -->
+<div class="card mt-6">
+  {% if roadmap %}
+  {% set current = roadmap.stages | selectattr("status.value", "equalto", "active") | first %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h2 class="font-semibold">Roadmap: {{ roadmap.target_role }}</h2>
+      <p class="text-sm text-slate-600">
+        {{ roadmap.total_weeks }} weeks at {{ roadmap.weekly_hours }} h/week · readiness {{ roadmap.gap_report.readiness }}%
+        {% if current %} · now in stage {{ current.order }}: <span class="font-medium">{{ current.name }}</span>{% endif %}
+      </p>
+    </div>
+    <a href="/roadmap" class="btn-primary">Open roadmap</a>
+  </div>
+  <div class="mt-3 flex gap-1" aria-hidden="true">
+    {% for s in roadmap.stages %}
+    <div class="h-2 flex-1 rounded-full {% if s.status.value == 'completed' %}bg-emerald-500{% elif s.status.value == 'active' %}bg-indigo-600{% else %}bg-slate-200{% endif %}"></div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="font-semibold">Roadmap</h2>
+      <p class="text-sm text-slate-600">See your skill gaps for your target role and get a three-stage plan sized to your weekly hours.</p>
+    </div>
+    <a href="/roadmap" class="btn-secondary">Build my roadmap</a>
+  </div>
+  {% endif %}
+</div>
+
 <!-- Background counts -->
 <div class="mt-6 grid gap-4 sm:grid-cols-3">
   {% for label, n, anchor in [("Certificates", counts.certificates, "certificates"), ("Experience", counts.experiences, "experiences"), ("Projects", counts.projects, "projects")] %}
@@ -84,7 +114,8 @@
     (5, "Stage quizzes", "Prove progress to unlock the next stage, or revisit weak areas.", 6),
     (6, "Jobs & career agent", "Matched job openings, LinkedIn-ready profile content, recruiter outreach.", 7),
   ] %}
-  {% set live = phase <= 2 %}
+  {% set live = phase <= 3 %}
+  {% set link = {1: "/chat", 2: "/roadmap"}.get(step, "/dashboard") %}
   <div class="card {% if not live %}opacity-80{% endif %}">
     <div class="flex items-center gap-3">
       <span class="inline-flex h-8 w-8 items-center justify-center rounded-full {% if live %}bg-indigo-600 text-white{% else %}bg-slate-200 text-slate-700{% endif %} text-sm font-bold">{{ step }}</span>
@@ -92,7 +123,7 @@
     </div>
     <p class="mt-2 text-sm text-slate-600">{{ text }}</p>
     {% if live %}
-    <a href="/chat" class="badge mt-3 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Available now &rarr;</a>
+    <a href="{{ link }}" class="badge mt-3 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Available now &rarr;</a>
     {% else %}
     <span class="badge mt-3 bg-slate-100 text-slate-600">Coming in phase {{ phase }}</span>
     {% endif %}
