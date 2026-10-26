@@ -19,6 +19,7 @@ from app.models.base import (
     StageStatus,
     UserStatus,
 )
+from app.models.chat import ChatMessage
 from app.models.document import Document
 from app.models.jobs import JobMatch, JobPosting
 from app.models.profile import Certificate, Experience, Profile, Project
@@ -34,6 +35,7 @@ __all__ = [
     "Budget",
     "CalendarEvent",
     "Certificate",
+    "ChatMessage",
     "Document",
     "DocumentKind",
     "Experience",

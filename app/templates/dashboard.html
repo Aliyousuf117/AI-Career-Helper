@@ -27,6 +27,42 @@
   {% endif %}
 </div>
 
+<!-- Coach onboarding + level check -->
+{% set level_cls = {"none": "bg-slate-100 text-slate-700", "beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
+<div class="mt-6 grid gap-4 lg:grid-cols-2">
+  <div class="card">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Coach onboarding</h2>
+      <span class="text-sm font-medium text-slate-700">{{ progress.done }}/{{ progress.total }}</span>
+    </div>
+    <ul class="mt-3 space-y-1.5 text-sm">
+      {% for step in progress.steps %}
+      <li class="flex items-center gap-2 {% if step.done %}text-slate-500{% endif %}">
+        <span class="inline-block h-2 w-2 rounded-full {% if step.done %}bg-emerald-500{% else %}bg-slate-300{% endif %}"></span>{{ step.label }}
+      </li>
+      {% endfor %}
+    </ul>
+    <a href="/chat" class="btn-primary mt-4">{% if progress.done == 0 %}Start with the coach{% elif progress.next %}Continue with the coach{% else %}Open the coach{% endif %}</a>
+  </div>
+  <div class="card">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Skill levels</h2>
+      {% if profile.level_summary %}<span class="text-xs text-slate-500">Level check {{ profile.level_summary.assessed_at[:10] }}</span>{% endif %}
+    </div>
+    {% if profile.level_summary %}
+    <ul class="mt-3 space-y-2 text-sm">
+      {% for key, s in profile.level_summary.skills.items() %}
+      <li class="flex items-center justify-between gap-3"><span>{{ s.name }}</span><span class="badge {{ level_cls.get(s.level) }}">{{ s.level | capitalize }}</span></li>
+      {% endfor %}
+    </ul>
+    <a href="/assessment/{{ profile.level_summary.attempt_id }}/result" class="btn-secondary mt-4">View details</a>
+    {% else %}
+    <p class="mt-3 text-sm text-slate-600">Take the 5-minute adaptive level check to see where you stand in the skills your target role needs.</p>
+    <a href="/assessment" class="btn-secondary mt-4">Take the level check</a>
+    {% endif %}
+  </div>
+</div>
+
 <!-- Background counts -->
 <div class="mt-6 grid gap-4 sm:grid-cols-3">
   {% for label, n, anchor in [("Certificates", counts.certificates, "certificates"), ("Experience", counts.experiences, "experiences"), ("Projects", counts.projects, "projects")] %}
@@ -48,13 +84,18 @@
     (5, "Stage quizzes", "Prove progress to unlock the next stage, or revisit weak areas.", 6),
     (6, "Jobs & career agent", "Matched job openings, LinkedIn-ready profile content, recruiter outreach.", 7),
   ] %}
-  <div class="card opacity-80">
+  {% set live = phase <= 2 %}
+  <div class="card {% if not live %}opacity-80{% endif %}">
     <div class="flex items-center gap-3">
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-700">{{ step }}</span>
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full {% if live %}bg-indigo-600 text-white{% else %}bg-slate-200 text-slate-700{% endif %} text-sm font-bold">{{ step }}</span>
       <h3 class="font-semibold">{{ title }}</h3>
     </div>
     <p class="mt-2 text-sm text-slate-600">{{ text }}</p>
+    {% if live %}
+    <a href="/chat" class="badge mt-3 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Available now &rarr;</a>
+    {% else %}
     <span class="badge mt-3 bg-slate-100 text-slate-600">Coming in phase {{ phase }}</span>
+    {% endif %}
   </div>
   {% endfor %}
 </div>

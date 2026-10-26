@@ -14,7 +14,7 @@ from app.core.templating import is_htmx, templates
 from app.integrations import oauth as oauth_mod
 from app.models import Budget, ExperienceKind, UserStatus
 from app.schemas.profile import CertificateIn, ExperienceIn, ProfileUpdate, ProjectIn
-from app.services import auth_service, profile_service
+from app.services import auth_service, onboarding, profile_service
 from app.services.auth_service import AuthError
 
 router = APIRouter(tags=["pages"])
@@ -47,6 +47,7 @@ async def dashboard(request: Request, user: CurrentUser, db: DB):
         {
             "user": user,
             "profile": profile,
+            "progress": await onboarding.compute_progress(db, user, profile),
             "counts": {
                 "certificates": len(certs),
                 "experiences": len(exps),

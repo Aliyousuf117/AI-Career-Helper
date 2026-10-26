@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.api import auth, health, me, pages
+from app.api import assessment, auth, chat, documents, health, me, pages
 from app.core.config import get_settings
 from app.core.database import create_all_tables
 from app.core.deps import LoginRedirect
@@ -71,6 +71,9 @@ def create_app() -> FastAPI:
     app.include_router(auth.api)
     app.include_router(me.router)
     app.include_router(pages.router)
+    app.include_router(chat.router)
+    app.include_router(documents.router)
+    app.include_router(assessment.router)
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)

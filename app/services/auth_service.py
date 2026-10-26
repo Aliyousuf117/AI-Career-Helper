@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 from datetime import UTC, datetime
 
 from fastapi import Request
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core import crypto
+from app.core.config import get_settings
 from app.core.security import hash_password, verify_password
 from app.models import OAuthAccount, Profile, User
 from app.schemas.auth import LoginRequest, RegisterRequest
@@ -207,4 +209,5 @@ async def delete_user_data(db: AsyncSession, user: User, request: Request | None
         db, "account.deleted", details={"email_domain": email.split("@")[-1]}, request=request
     )
     await db.commit()
+    shutil.rmtree(get_settings().upload_dir / user_id, ignore_errors=True)
     logger.info("Deleted all data for user %s", user_id)

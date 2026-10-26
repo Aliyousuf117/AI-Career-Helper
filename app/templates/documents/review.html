@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Review {{ doc.original_filename }} · {{ settings.app_name }}{% endblock %}
+{% set level_cls = {"beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
+{% block content %}
+<a href="/documents" class="text-sm text-indigo-700 hover:underline">&larr; My documents</a>
+<div class="mt-2 flex flex-wrap items-end justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="truncate text-2xl font-bold">{{ doc.original_filename }}</h1>
+    <p class="text-sm text-slate-600">Review what was found and tick what you want to save to your profile.</p>
+  </div>
+  {% if data.get("method") == "ai" %}
+  <span class="badge bg-indigo-50 text-indigo-700">AI-extracted · please check</span>
+  {% elif data.get("method") == "keywords" %}
+  <span class="badge bg-slate-100 text-slate-700">Keyword detection (no AI key)</span>
+  {% endif %}
+</div>
+
+{% if saved is not none %}
+<div class="alert-ok mt-4" role="status">
+  Saved {{ saved }} item{{ "" if saved == "1" else "s" }} to your profile.
+  <a href="/chat" class="font-semibold underline">Continue with the coach</a> or <a href="/profile" class="underline">view your profile</a>.
+</div>
+{% endif %}
+
+{% if doc.extraction_status.value == "failed" %}
+<div class="alert-error mt-6" role="alert">{{ doc.error }}</div>
+<div class="mt-4 flex gap-3">
+  <form method="post" action="/documents/{{ doc.id }}/extract"><button class="btn-secondary" type="submit">Try again</button></form>
+  <a href="/documents" class="btn-secondary">Upload a different file</a>
+</div>
+{% elif doc.extraction_status.value != "done" %}
+<div class="card mt-6">
+  <p class="text-sm text-slate-600">This document hasn't been analysed yet.</p>
+  <form method="post" action="/documents/{{ doc.id }}/extract" class="mt-3"><button class="btn-primary" type="submit">Extract now</button></form>
+</div>
+{% else %}
+
+{% if data.get("needs_confirmation") %}
+<div class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+  <p class="font-semibold">Please double-check</p>
+  <ul class="mt-1 list-disc pl-5">{% for q in data.needs_confirmation %}<li>{{ q }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="/documents/{{ doc.id }}/apply" class="mt-6 space-y-6">
+  {% if data.get("headline") or data.get("education") or data.get("location") %}
+  <section class="card">
+    <label class="flex items-start gap-3">
+      <input type="checkbox" name="fill_profile" value="1" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600">
+      <span>
+        <span class="font-semibold">Profile details</span>
+        <span class="block text-xs text-slate-500">Only fills fields that are empty now; nothing you entered is overwritten.</span>
+      </span>
+    </label>
+    <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+      {% for field in ["headline", "education", "location"] %}{% if data.get(field) %}
+      <div><dt class="text-xs uppercase tracking-wide text-slate-500">{{ field }}</dt><dd>{{ data[field] }}</dd></div>
+      {% endif %}{% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <h2 class="font-semibold">Skills <span class="text-sm font-normal text-slate-500">({{ data.skills | length }})</span></h2>
+    {% if data.skills %}
+    <ul class="mt-3 divide-y divide-slate-100">
+      {% for s in data.skills %}
+      <li class="py-2">
+        <label class="flex items-start gap-3">
+          <input type="checkbox" name="skills" value="{{ loop.index0 }}" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600">
+          <span class="min-w-0">
+            <span class="font-medium">{{ s.name }}</span>
+            <span class="badge ml-1 {{ level_cls.get(s.level, 'bg-slate-100 text-slate-700') }}">{{ s.level }}</span>
+            <span class="block text-xs text-slate-500">{{ s.evidence }}</span>
+          </span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="mt-2 text-sm text-slate-600">No taxonomy skills found.</p>{% endif %}
+    {% if data.get("other_skills") %}
+    <p class="mt-3 text-xs text-slate-500">Also mentioned (not in the skill taxonomy, not saved): {{ data.other_skills | join(", ") }}</p>
+    {% endif %}
+  </section>
+
+  {% for section, key, title_key, sub_keys in [
+      ("Certificates", "certificates", "name", ["issuer", "issue_date"]),
+      ("Experience", "experiences", "title", ["organization", "start_date", "end_date"]),
+      ("Projects", "projects", "name", ["technologies", "url"])] %}
+  {% set items = data.get(key) or [] %}
+  {% if items %}
+  <section class="card">
+    <h2 class="font-semibold">{{ section }} <span class="text-sm font-normal text-slate-500">({{ items | length }})</span></h2>
+    <ul class="mt-3 divide-y divide-slate-100">
+      {% for item in items %}
+      <li class="py-2">
+        <label class="flex items-start gap-3">
+          <input type="checkbox" name="{{ key }}" value="{{ loop.index0 }}" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600">
+          <span class="min-w-0">
+            <span class="font-medium">{{ item[title_key] }}</span>
+            {% if item.get("kind") %}<span class="badge ml-1 bg-slate-100 text-slate-700">{{ item.kind }}</span>{% endif %}
+            <span class="block text-xs text-slate-500">
+              {% for k in sub_keys %}{% set v = item.get(k) %}{% if v %}{{ v | join(", ") if v is sequence and v is not string else v }}{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}
+            </span>
+            {% if item.get("description") %}<span class="block text-sm text-slate-600">{{ item.description }}</span>{% endif %}
+          </span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% endfor %}
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button class="btn-primary" type="submit">Save selected to my profile</button>
+    <span class="text-xs text-slate-500">Certificates are saved as unverified. You can edit or delete anything later on your profile.</span>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

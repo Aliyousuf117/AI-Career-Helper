@@ -12,7 +12,7 @@ do next, and where can I apply?"*
 | Phase | Scope | Status |
 |------:|-------|--------|
 | 1 | Project skeleton, DB models, auth (email + LinkedIn + Google), profile page | ✅ done |
-| 2 | Chatbot: status, experience extraction (CV upload), constraints, level assessment | ⏳ |
+| 2 | Chatbot: status, experience extraction (CV upload), constraints, level assessment | ✅ done |
 | 3 | Gap analysis + three-stage roadmap | ⏳ |
 | 4 | Resource search and ranking | ⏳ |
 | 5 | Google Calendar + approved auto-registration | ⏳ |
@@ -122,6 +122,43 @@ tests/           pytest suite
 - Every login, registration, profile change and account deletion is written to the audit log.
 - Users can delete their account and all data from Settings (GDPR-style erasure).
 - LinkedIn is used only for official "Sign in with LinkedIn". There is no scraping and no unofficial API.
+
+## Phase 2: learning chatbot
+
+| Feature | Where | Works without an API key? |
+|---------|-------|---------------------------|
+| Coach chat (streams via SSE, Claude tool use) | `/chat`, `app/agents/chatbot.py` | No. The page explains what to set. |
+| Saves status, target role, hours, budget, skills, projects from the conversation | tools `save_profile`, `record_skills`, `add_background_item` | n/a |
+| CV / certificate upload (PDF, DOCX, TXT, PNG/JPG with Tesseract) | `/documents`, `app/services/documents.py` | Yes: skills are detected by keyword. AI also extracts certificates, experience, projects. |
+| Review before saving: tick what to import, nothing is overwritten | `/documents/{id}` | Yes |
+| Adaptive level check (5-10 MCQs, harder after a right answer, easier after a wrong one) | `/assessment`, `app/services/assessment.py` | Yes: built-in bank `data/assessment_bank.json`. With a key, Claude writes questions for the target role. |
+| Onboarding progress (goal, background, constraints, level) | chat sidebar + dashboard | Yes |
+
+How it fits together:
+
+- **Conversation history is append-only** (`chat_messages` table). Each turn adds the user message plus a
+  fresh profile snapshot (a mid-conversation `system` message), so the cached prompt prefix stays valid.
+  "Start over" clears the history but keeps the profile.
+- **Scoring is deterministic.** A skill's level is the hardest difficulty answered correctly, lowered one
+  step when under half that skill's answers were right. Answers never reach the browser before submission.
+- **Evidence has a trust order.** self-reported < CV < level check < stage quiz / certificate. Lower-trust
+  data never overwrites higher-trust data.
+- **Prompt-injection defence.** CV text is fenced in `<cv_document>` tags and the prompt treats it as data.
+  Profile values in the snapshot are labelled as user-entered data.
+- **Refusal fallback.** On Claude Opus 5 / 5.5, Fable 5.1 and Sonnet 5.5, requests opt into
+  server-side `fallbacks: "default"`, so a safety decline is retried on Anthropic's recommended model.
+- Prompts are versioned files in `app/agents/prompts/` (`chatbot.v1`, `cv_extract.v1`, `assessment.v1`).
+
+Image OCR needs the Tesseract program (`apt install tesseract-ocr`, already in the Docker image; on
+Windows install it from the UB Mannheim build). Without it, image uploads show a clear message.
+
+## Demo (Phase 2)
+
+1. `python -m scripts.seed --demo`, then `uvicorn app.main:app --reload`, and log in as `demo@example.com` / `demo12345`.
+2. **Coach** (needs `ANTHROPIC_API_KEY`): say "I'm a job seeker aiming for Python developer, 6 hours a week,
+   free courses only". Green chips show what was saved; the sidebar checklist updates.
+3. **Upload a CV** from the chat sidebar, review the extracted items, untick anything wrong, and save.
+4. **Level check**: answer 5-10 questions; see levels per skill, an answer review, and the dashboard summary.
 
 ## Demo (Phase 1)
 

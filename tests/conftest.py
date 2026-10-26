@@ -38,6 +38,24 @@ async def _fresh_db() -> AsyncIterator[None]:
     yield
 
 
+@pytest.fixture(autouse=True)
+def _tmp_uploads(tmp_path, monkeypatch):
+    """Uploaded files go to a per-test temp dir, never the real uploads/ folder."""
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "upload_dir", tmp_path / "uploads")
+    return tmp_path / "uploads"
+
+
+@pytest.fixture
+async def seeded(db):
+    """The skill taxonomy (skills, roles, requirements) loaded into the test DB."""
+    from scripts.seed import seed_taxonomy
+
+    await seed_taxonomy(db)
+    return db
+
+
 @pytest.fixture
 async def db():
     async with SessionLocal() as session:
