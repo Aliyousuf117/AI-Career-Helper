@@ -15,7 +15,7 @@ do next, and where can I apply?"*
 | 2 | Chatbot: status, experience extraction (CV upload), constraints, level assessment | ✅ done |
 | 3 | Gap analysis + three-stage roadmap | ✅ done |
 | 4 | Resource search and ranking | ✅ done |
-| 5 | Google Calendar + approved auto-registration | ⏳ |
+| 5 | Google Calendar + approved auto-registration | ✅ done |
 | 6 | Quizzes / coding tasks, scoring, stage progression | ⏳ |
 | 7 | Job matching (legal providers + LinkedIn search links) | ⏳ |
 | 8 | Career agent: profile optimizer, CV generator, approval queue | ⏳ |
@@ -99,15 +99,17 @@ flowchart LR
 ```
 app/
   api/           routers: auth (pages + JSON + OAuth), me (JSON), pages (HTML), health
-  core/          config, database, security (bcrypt/JWT), crypto (Fernet), rate limit, deps
+  core/          config, database, security (bcrypt/JWT), crypto (Fernet), rate limit, deps,
+                 scheduler (APScheduler reminders)
   models/        24 tables: User, Profile, Skill, UserSkill, Certificate, Experience, Project,
                  Document, Roadmap, Stage, Resource, CalendarEvent, Registration, Quiz,
                  QuizAttempt, JobPosting, JobMatch, OutreachMessage, ApprovalRequest, AuditLog, ...
   schemas/       Pydantic request/response models
   services/      auth, profile, audit
   agents/        Claude client (prompts/ holds versioned prompt files)
-  integrations/  OAuth clients, web search (search.py), safe link checker (link_check.py);
-                 jobs/calendar/gmail/registration in later phases
+  integrations/  OAuth clients, web search (search.py), safe link checker (link_check.py),
+                 Google Calendar (google_calendar.py), .ics export (ics.py),
+                 Playwright registration (registration.py); jobs/gmail in later phases
   templates/     Jinja2 pages + HTMX partials
   static/        CSS / JS
 alembic/         migrations
@@ -209,6 +211,39 @@ skill and may only cite those links.
 
 JSON API: `POST /api/v1/roadmap/stages/{stage_id}/resources` (search), `GET` the same path (list, `?free=true`),
 `PATCH /api/v1/resources/{id}` with `{"status": "selected" | "completed" | "dismissed" | "suggested"}`.
+
+## Phase 5: schedule and register
+
+Open **Schedule** (`/schedule`). Every step that changes something outside the app goes through the
+**Approval queue** (`/approvals`): you see the exact events or form values first, and nothing happens
+until you approve. Success is shown only after the outside service confirms it.
+
+| Step | What happens | Where |
+|------|--------------|-------|
+| Free time | Time zone (filled from your browser), study days, a daily window and session length. | `/schedule`, `profile.timezone`, `profile.availability` |
+| Study sessions | The next 1-4 weeks of your current stage's week-by-week plan are placed into your free windows, around busy times in your Google Calendar and events already planned here. Each session names its topic and the resource you picked for that skill. If a week doesn't fit, the preview says how many hours are missing. | `services/scheduling.py` (`plan_sessions` is pure and tested, including daylight-saving changes) |
+| Workshops | Search results only give a date, so you confirm the start time, length and the event's time zone. Workshops get reminders 1 day (email) and 1 hour (popup) before. | `/schedule/workshops/{id}` |
+| Approve | Events are created in your primary Google Calendar. Each event id comes from our record, so a retry or double click can never create duplicates. If some fail, the page says which, and "Try again" adds only the missing ones. Requests expire after 3 days. | `approvals.py` (atomic pending -> approved), `google_calendar.py` (token refresh, retries) |
+| No Google? | Download the same events as an `.ics` file (with alarms) and import them into any calendar. | `/approvals/{id}/calendar.ics` |
+| Register | Playwright opens the workshop page in a headless browser and reads the registration form. The preview lists every field, the value we'd fill in (only name and email from your profile, plus anything required that you type) and the site that receives it. You tick a final confirmation; then the form is submitted once. If the form changed since the preview, nothing is sent. We never solve CAPTCHAs, create accounts, enter payment details, upload files or tick newsletter boxes; those cases fall back to "register on the page yourself". The browser can only reach public internet addresses, and page text is never sent to the AI. | `integrations/registration.py`, `services/registration.py` |
+| Reminders | Every 30 minutes a background job writes in-app reminders: sessions in the next 24 hours, registration deadlines within 3 days, and chosen workshops in the next week that aren't in your calendar. Each reminder appears once. | `core/scheduler.py`, `services/notifications.py` |
+
+**Setup.** For Google Calendar, enable the *Google Calendar API* in the same Google Cloud project as your
+OAuth client, then press **Connect Google Calendar** on the Schedule page (it asks only for the
+`calendar.events` permission). For registration, install a browser once: `python -m playwright install chromium`,
+or set `PLAYWRIGHT_CHANNEL=msedge` (or `chrome`) to use one that's already installed. Run
+`alembic upgrade head` to add the Phase 5 columns and the `notifications` table.
+
+The real-browser test is opt-in: `ACH_BROWSER_TESTS=1 PLAYWRIGHT_CHANNEL=msedge pytest tests/test_registration.py -k real_browser`.
+
+## Demo (Phase 5)
+
+1. Log in as the demo user (with a roadmap from the Phase 3 demo) and open **Schedule**.
+2. Save your free times (e.g. Mon/Wed/Fri 18:00-21:00, 90 minutes), choose 2 weeks and press
+   **Preview sessions**. Check the list, then **Download .ics file** (or, with Google connected,
+   **Approve and add to Google Calendar** and open an event from the page).
+3. On **Resources**, add a workshop to your plan and press **Schedule or register**: confirm its time to
+   add it to the calendar, or press **Read the registration form** to see the registration preview.
 
 ## Demo (Phase 4)
 

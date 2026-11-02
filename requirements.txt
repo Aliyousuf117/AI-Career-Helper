@@ -30,8 +30,10 @@ python-docx>=1.1
 pytesseract>=0.3.13   # image OCR; needs the Tesseract binary (optional locally, installed in Docker)
 Pillow>=10.4
 
-# --- Background jobs ---
-apscheduler>=3.10
+# --- Background jobs / scheduling / registration (Phase 5) ---
+apscheduler>=3.10,<4
+tzdata>=2024.1          # IANA time zones (Windows has no system database)
+playwright>=1.45        # workshop registration; then: python -m playwright install chromium
 
 # --- Tooling ---
 python-dotenv>=1.0

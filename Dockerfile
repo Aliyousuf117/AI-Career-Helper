@@ -14,6 +14,9 @@ RUN apt-get update \
 
 COPY requirements.txt .
 RUN pip install -r requirements.txt
+# Headless Chromium + its system libraries for workshop registration (Phase 5).
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN python -m playwright install --with-deps chromium && chmod -R a+rx /ms-playwright
 
 COPY . .
 

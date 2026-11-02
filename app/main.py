@@ -18,7 +18,19 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.api import assessment, auth, chat, documents, health, me, pages, resources, roadmap
+from app.api import (
+    assessment,
+    auth,
+    chat,
+    documents,
+    health,
+    me,
+    pages,
+    resources,
+    roadmap,
+    schedule,
+)
+from app.core import scheduler
 from app.core.config import get_settings
 from app.core.database import create_all_tables
 from app.core.deps import LoginRedirect
@@ -40,7 +52,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info(
         "%s started (env=%s, model=%s)", settings.app_name, settings.app_env, settings.claude_model
     )
+    scheduler.start()
     yield
+    scheduler.shutdown()
     logger.info("Shutting down")
 
 
@@ -76,6 +90,7 @@ def create_app() -> FastAPI:
     app.include_router(assessment.router)
     app.include_router(roadmap.router)
     app.include_router(resources.router)
+    app.include_router(schedule.router)
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)

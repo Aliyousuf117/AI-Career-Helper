@@ -1,6 +1,12 @@
 """ORM models. Import everything here so `Base.metadata` knows all tables."""
 
-from app.models.agent import ApprovalRequest, AuditLog, OptOutContact, OutreachMessage
+from app.models.agent import (
+    ApprovalRequest,
+    AuditLog,
+    Notification,
+    OptOutContact,
+    OutreachMessage,
+)
 from app.models.assessment import Quiz, QuizAttempt
 from app.models.base import (
     ApprovalStatus,
@@ -44,6 +50,7 @@ __all__ = [
     "JobMatch",
     "JobMatchStatus",
     "JobPosting",
+    "Notification",
     "OAuthAccount",
     "OptOutContact",
     "OutreachMessage",

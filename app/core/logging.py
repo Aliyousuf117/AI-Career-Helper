@@ -28,3 +28,5 @@ def setup_logging() -> None:
     # aiosqlite logs every statement with its parameters (personal data) at DEBUG.
     logging.getLogger("aiosqlite").setLevel(logging.WARNING)
     logging.getLogger("anthropic").setLevel(logging.WARNING)
+    # APScheduler logs every wake-up at DEBUG.
+    logging.getLogger("apscheduler").setLevel(logging.WARNING)

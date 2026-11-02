@@ -1,9 +1,11 @@
-{% set selected = r.status.value == "selected" %}
+{% set scheduled = r.status.value == "scheduled" %}
+{% set selected = r.status.value == "selected" or scheduled %}
 {% set done = r.status.value == "completed" %}
 <article id="res-{{ r.id }}" class="rounded-lg border {% if selected %}border-indigo-400 ring-2 ring-indigo-100{% elif done %}border-emerald-200{% else %}border-slate-200{% endif %} p-4">
   <div class="flex flex-wrap items-center gap-1.5">
     {% if r.is_primary %}<span class="badge bg-indigo-600 text-white">Recommended</span>{% endif %}
     {% if selected %}<span class="badge bg-indigo-50 text-indigo-700">In my plan</span>{% endif %}
+    {% if scheduled %}<span class="badge bg-sky-50 text-sky-700">In my calendar</span>{% endif %}
     {% if done %}<span class="badge bg-emerald-50 text-emerald-700">Finished</span>{% endif %}
     <span class="badge bg-slate-100 text-slate-700">{{ r.kind }}</span>
   </div>
@@ -37,6 +39,9 @@
     <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"suggested"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-slate-600 hover:underline">{% if done %}Mark not finished{% else %}Remove from my plan{% endif %}</button>
     {% else %}
     <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"selected"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-indigo-700 hover:underline">Add to my plan</button>
+    {% endif %}
+    {% if selected and r.kind in ("workshop", "event") %}
+    <a href="/schedule/workshops/{{ r.id }}" class="text-indigo-700 hover:underline">Schedule or register &rarr;</a>
     {% endif %}
     {% if not done %}
     <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"completed"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-emerald-700 hover:underline">Mark finished</button>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ r.title }} · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="/schedule" class="text-sm text-indigo-700 hover:underline">&larr; Schedule</a>
+  <h1 class="mt-2 text-2xl font-bold">{{ r.title }}</h1>
+  <p class="text-sm text-slate-600">{{ r.platform or "" }}{% if r.event_start %} · listed for {{ r.event_start.strftime("%d %b %Y") }}{% endif %} · <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">Open the event page</a></p>
+  {% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
+
+  <!-- Calendar -->
+  <section class="card mt-6">
+    <h2 class="text-lg font-semibold">Add it to your calendar</h2>
+    <p class="mt-1 text-sm text-slate-600">Search results only give the date, so please confirm the start time and length from the event page.</p>
+    <form method="post" action="/schedule/workshops/{{ r.id }}/calendar" class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div><label class="label" for="day">Date</label><input class="input" id="day" name="day" type="date" required value="{{ r.event_start.strftime('%Y-%m-%d') if r.event_start else '' }}"></div>
+      <div><label class="label" for="start">Start time</label><input class="input" id="start" name="start" type="time" required></div>
+      <div>
+        <label class="label" for="minutes">Length</label>
+        <select class="input" id="minutes" name="minutes">{% for m in [30, 60, 90, 120, 180, 240] %}<option value="{{ m }}" {% if m == 60 %}selected{% endif %}>{{ m // 60 ~ " h" if m % 60 == 0 else m ~ " min" }}{% if m == 90 %} (1 h 30){% endif %}</option>{% endfor %}</select>
+      </div>
+      <div>
+        <label class="label" for="timezone">Time zone of that start time</label>
+        <input class="input" id="timezone" name="timezone" required value="{{ profile.timezone or '' }}" placeholder="e.g. Europe/London">
+        <p class="mt-1 text-xs text-slate-500">Use the event's own time zone if it differs from yours.</p>
+      </div>
+      <div class="sm:col-span-2"><button type="submit" class="btn-primary">Preview calendar event</button></div>
+    </form>
+  </section>
+
+  <!-- Registration -->
+  <section class="card mt-6">
+    <h2 class="text-lg font-semibold">Register automatically</h2>
+    {% if registration and registration.status.value == "submitted" %}
+      <div class="alert-ok mt-3">{{ (registration.result or {}).get("message", "Submitted.") }}{% if registration.submitted_at %} ({{ registration.submitted_at.strftime("%d %b %Y, %H:%M") }} UTC){% endif %}</div>
+    {% elif registration and registration.status.value == "preview" %}
+      <p class="mt-1 text-sm text-slate-600">A preview is ready for you to check.</p>
+      <a href="/registrations/{{ registration.id }}" class="btn-primary mt-3">Review what will be submitted</a>
+    {% else %}
+      {% if registration and registration.status.value == "failed" %}<div class="alert-error mt-3">Last attempt: {{ registration.error }}</div>{% endif %}
+      {% if registration_ready %}
+      <p class="mt-1 text-sm text-slate-600">We open the event page, read its registration form and show you exactly what would be filled in. Nothing is submitted until you confirm. We never solve CAPTCHAs, create accounts, enter payment details or tick marketing boxes.</p>
+      <form method="post" action="/schedule/workshops/{{ r.id }}/register" class="mt-3"
+            onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Reading the form… (up to 30 s)';">
+        <button type="submit" class="btn-secondary">Read the registration form</button>
+      </form>
+      {% else %}
+      <p class="mt-1 text-sm text-slate-600">Automatic registration isn't available on this server (Playwright isn't installed or is switched off). <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 underline">Register on the event page</a> yourself.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

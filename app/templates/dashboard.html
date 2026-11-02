@@ -114,8 +114,8 @@
     (5, "Stage quizzes", "Prove progress to unlock the next stage, or revisit weak areas.", 6),
     (6, "Jobs & career agent", "Matched job openings, LinkedIn-ready profile content, recruiter outreach.", 7),
   ] %}
-  {% set live = phase <= 4 %}
-  {% set link = {1: "/chat", 2: "/roadmap", 3: "/resources"}.get(step, "/dashboard") %}
+  {% set live = phase <= 5 %}
+  {% set link = {1: "/chat", 2: "/roadmap", 3: "/resources", 4: "/schedule"}.get(step, "/dashboard") %}
   <div class="card {% if not live %}opacity-80{% endif %}">
     <div class="flex items-center gap-3">
       <span class="inline-flex h-8 w-8 items-center justify-center rounded-full {% if live %}bg-indigo-600 text-white{% else %}bg-slate-200 text-slate-700{% endif %} text-sm font-bold">{{ step }}</span>

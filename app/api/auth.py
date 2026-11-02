@@ -64,7 +64,13 @@ def clear_auth_cookies(response: Response) -> None:
 
 def _safe_next(next_path: str | None) -> str:
     """Only allow same-site relative redirects (prevents open redirects)."""
-    if next_path and next_path.startswith("/") and not next_path.startswith("//"):
+    # Browsers treat "/\" like "//" (another site), and control characters can split headers.
+    if (
+        next_path
+        and next_path.startswith("/")
+        and not next_path.startswith(("//", "/\\"))
+        and not any(ord(c) < 32 for c in next_path)
+    ):
         return next_path
     return "/dashboard"
 
@@ -170,9 +176,17 @@ def _redirect_after_auth(request: Request, url: str) -> Response:
 # OAuth (LinkedIn OIDC, Google)
 # =====================================================================
 @pages.get("/auth/{provider}/login")
-async def oauth_login(request: Request, provider: str, calendar: bool = False, gmail: bool = False):
+async def oauth_login(
+    request: Request,
+    provider: str,
+    calendar: bool = False,
+    gmail: bool = False,
+    next: str | None = None,
+):
     if not oauth_mod.provider_enabled(provider):
         raise HTTPException(status_code=404, detail=f"{provider} sign-in is not configured")
+    # Where to return after linking (e.g. /schedule after granting calendar access).
+    request.session["oauth_next"] = _safe_next(next) if next else None
     client = getattr(oauth_mod.oauth, provider)
     redirect_uri = f"{get_settings().base_url}/auth/{provider}/callback"
     kwargs: dict = {}
@@ -222,7 +236,8 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
             {"user": None, "next": "/dashboard", "error": exc.message},
             status_code=exc.status_code,
         )
-    response = RedirectResponse("/settings" if user else "/dashboard", status_code=303)
+    back = request.session.pop("oauth_next", None)
+    response = RedirectResponse((back or "/settings") if user else "/dashboard", status_code=303)
     set_auth_cookies(response, linked_user)
     return response
 

@@ -57,6 +57,14 @@ class Settings(BaseSettings):
     adzuna_app_key: str = ""
     rapidapi_key: str = ""
 
+    # --- Scheduling and registration (Phase 5) ---
+    scheduler_enabled: bool = True  # APScheduler reminders/deadline checks (one app process only)
+    scheduler_interval_minutes: int = 30
+    registration_enabled: bool = True  # Playwright form filling, always after user confirmation
+    # Browser for Playwright: "" = bundled Chromium (`playwright install chromium`),
+    # or an installed one such as "msedge" / "chrome".
+    playwright_channel: str = ""
+
     # --- Uploads ---
     upload_dir: Path = PROJECT_ROOT / "uploads"
     max_upload_mb: int = 10

@@ -69,6 +69,23 @@ class OptOutContact(Base, UUIDMixin):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class Notification(Base, UUIDMixin, TimestampMixin):
+    """In-app reminders written by the background scheduler (upcoming sessions, deadlines)."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("user_id", "dedupe_key", name="uq_notification_dedupe"),)
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(
+        String(40), nullable=False
+    )  # session_soon/deadline/unscheduled
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    body: Mapped[str | None] = mapped_column(Text)
+    link: Mapped[str | None] = mapped_column(String(300))  # in-app path only
+    dedupe_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class AuditLog(Base, UUIDMixin):
     """Append-only record of security-relevant and external actions."""
 

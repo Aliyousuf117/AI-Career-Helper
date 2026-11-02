@@ -120,7 +120,7 @@ class Resource(Base, UUIDMixin, TimestampMixin):
 
     @property
     def link_status(self) -> str:
-        """"ok" = the page answered, "blocked" = the site refuses automated checks."""
+        """ "ok" = the page answered, "blocked" = the site refuses automated checks."""
         return str((self.raw or {}).get("link", "ok" if self.url_verified_at else "blocked"))
 
     @property
@@ -133,10 +133,22 @@ class Resource(Base, UUIDMixin, TimestampMixin):
 
 
 class CalendarEvent(Base, UUIDMixin, TimestampMixin):
+    """A study session or workshop slot. Times are stored in UTC; `timezone` is how it was planned.
+
+    status: planned (waiting for approval) -> created (Google confirmed) | failed | cancelled.
+    """
+
     __tablename__ = "calendar_events"
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     resource_id: Mapped[str | None] = mapped_column(ForeignKey("resources.id", ondelete="SET NULL"))
+    stage_id: Mapped[str | None] = mapped_column(ForeignKey("stages.id", ondelete="SET NULL"))
+    approval_id: Mapped[str | None] = mapped_column(
+        ForeignKey("approval_requests.id", ondelete="SET NULL"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20), default="study", nullable=False)  # study/workshop
+    plan_week: Mapped[int | None] = mapped_column(Integer)  # stage weekly_plan week (study only)
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC", nullable=False)
     provider: Mapped[str] = mapped_column(String(20), default="google", nullable=False)
     provider_event_id: Mapped[str | None] = mapped_column(String(255))
     title: Mapped[str] = mapped_column(String(300), nullable=False)
@@ -145,7 +157,8 @@ class CalendarEvent(Base, UUIDMixin, TimestampMixin):
     end_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     reminders_minutes: Mapped[list[int]] = mapped_column(JSON, default=list)
     html_link: Mapped[str | None] = mapped_column(String(1000))
-    status: Mapped[str] = mapped_column(String(20), default="planned")  # planned/created/failed
+    status: Mapped[str] = mapped_column(String(20), default="planned")
+    error: Mapped[str | None] = mapped_column(Text)
 
 
 class Registration(Base, UUIDMixin, TimestampMixin):

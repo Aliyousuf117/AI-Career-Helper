@@ -51,6 +51,10 @@ class Profile(Base, UUIDMixin, TimestampMixin):
     )
     preferred_language: Mapped[str] = mapped_column(String(40), default="English", nullable=False)
     learning_style: Mapped[str | None] = mapped_column(String(60))  # video / reading / hands-on
+    # --- Scheduling (Phase 5) ---
+    timezone: Mapped[str | None] = mapped_column(String(64))  # IANA name, e.g. "Asia/Muscat"
+    # {"days": [0..6, Mon=0], "start": "18:00", "end": "21:00", "session_minutes": 60}
+    availability: Mapped[dict[str, Any] | None] = mapped_column(JSON)
 
     # --- Chatbot progress + summaries filled by later phases ---
     onboarding_step: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
