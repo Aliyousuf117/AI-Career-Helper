@@ -1,0 +1,117 @@
+{
+  "python.syntax": [
+    {"title": "An Informal Introduction to Python (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/introduction.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "More Control Flow Tools (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/controlflow.html", "level": "beginner", "kind": "tutorial"}
+  ],
+  "python.data_structures": [
+    {"title": "Data Structures (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/datastructures.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "Sorting Techniques (official Python HOWTO)", "url": "https://docs.python.org/3/howto/sorting.html", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "python.functions": [
+    {"title": "Modules (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/modules.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "Functional Programming HOWTO (official Python docs)", "url": "https://docs.python.org/3/howto/functional.html", "level": "advanced", "kind": "tutorial"}
+  ],
+  "python.oop": [
+    {"title": "Classes (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/classes.html", "level": "intermediate", "kind": "tutorial"},
+    {"title": "Object-Oriented Programming in Python (Real Python)", "url": "https://realpython.com/python3-object-oriented-programming/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "python.file_io": [
+    {"title": "Input and Output (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/inputoutput.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "Errors and Exceptions (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/errors.html", "level": "beginner", "kind": "tutorial"}
+  ],
+  "python.testing": [
+    {"title": "Get Started (pytest documentation)", "url": "https://docs.pytest.org/en/stable/getting-started.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "Effective Python Testing With pytest (Real Python)", "url": "https://realpython.com/pytest-python-testing/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "python.async": [
+    {"title": "asyncio: Asynchronous I/O (official Python docs)", "url": "https://docs.python.org/3/library/asyncio.html", "level": "advanced", "kind": "tutorial"},
+    {"title": "Python's asyncio: A Hands-On Walkthrough (Real Python)", "url": "https://realpython.com/async-io-python/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "python.packaging": [
+    {"title": "Virtual Environments and Packages (official Python tutorial)", "url": "https://docs.python.org/3/tutorial/venv.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "Packaging Python Projects (Python Packaging Guide)", "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "web.http_apis": [
+    {"title": "An Overview of HTTP (MDN Web Docs)", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview", "level": "beginner", "kind": "tutorial"},
+    {"title": "FastAPI Tutorial: First Steps", "url": "https://fastapi.tiangolo.com/tutorial/first-steps/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "web.frameworks": [
+    {"title": "FastAPI Tutorial: User Guide", "url": "https://fastapi.tiangolo.com/tutorial/", "level": "beginner", "kind": "tutorial"},
+    {"title": "Writing Your First Django App (official Django tutorial)", "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/", "level": "beginner", "kind": "tutorial"},
+    {"title": "Flask Tutorial (official Flask documentation)", "url": "https://flask.palletsprojects.com/en/stable/tutorial/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "web.html_css": [
+    {"title": "Structuring Content with HTML (MDN Web Docs)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content", "level": "beginner", "kind": "tutorial"},
+    {"title": "CSS Styling Basics (MDN Web Docs)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics", "level": "beginner", "kind": "tutorial"}
+  ],
+  "web.javascript": [
+    {"title": "The Modern JavaScript Tutorial", "url": "https://javascript.info/", "level": "beginner", "kind": "tutorial"},
+    {"title": "JavaScript Guide (MDN Web Docs)", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "web.react": [
+    {"title": "Quick Start (official React documentation)", "url": "https://react.dev/learn", "level": "beginner", "kind": "tutorial"},
+    {"title": "Tutorial: Tic-Tac-Toe (official React documentation)", "url": "https://react.dev/learn/tutorial-tic-tac-toe", "level": "beginner", "kind": "tutorial"}
+  ],
+  "web.auth_security": [
+    {"title": "OWASP Top Ten: Web Application Security Risks", "url": "https://owasp.org/projects/top-ten", "level": "intermediate", "kind": "tutorial"},
+    {"title": "Authentication Cheat Sheet (OWASP)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "db.sql": [
+    {"title": "SQLBolt: Interactive SQL Lessons", "url": "https://sqlbolt.com/", "level": "beginner", "kind": "tutorial"},
+    {"title": "PostgreSQL Tutorial (official documentation)", "url": "https://www.postgresql.org/docs/current/tutorial.html", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "db.orm": [
+    {"title": "SQLAlchemy Unified Tutorial", "url": "https://docs.sqlalchemy.org/en/20/tutorial/", "level": "intermediate", "kind": "tutorial"},
+    {"title": "Django Models (official Django documentation)", "url": "https://docs.djangoproject.com/en/stable/topics/db/models/", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "db.nosql": [
+    {"title": "Getting Started with MongoDB (official documentation)", "url": "https://www.mongodb.com/docs/manual/tutorial/getting-started/", "level": "beginner", "kind": "tutorial"},
+    {"title": "Get Started with Redis (official documentation)", "url": "https://redis.io/docs/latest/get-started/", "level": "beginner", "kind": "tutorial"}
+  ],
+  "data.pandas": [
+    {"title": "pandas Getting Started Tutorials (official documentation)", "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "NumPy: The Absolute Basics for Beginners (official documentation)", "url": "https://numpy.org/doc/stable/user/absolute_beginners.html", "level": "beginner", "kind": "tutorial"}
+  ],
+  "data.visualization": [
+    {"title": "Matplotlib Tutorials (official documentation)", "url": "https://matplotlib.org/stable/tutorials/index.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "seaborn User Guide and Tutorial (official documentation)", "url": "https://seaborn.pydata.org/tutorial.html", "level": "intermediate", "kind": "tutorial"}
+  ],
+  "data.statistics": [
+    {"title": "Statistics and Probability (Khan Academy)", "url": "https://www.khanacademy.org/math/statistics-probability", "level": "beginner", "kind": "course"},
+    {"title": "Introduction to Probability and Statistics (MIT OpenCourseWare)", "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/", "level": "intermediate", "kind": "course"}
+  ],
+  "data.excel": [
+    {"title": "Excel Help and Learning (Microsoft Support)", "url": "https://support.microsoft.com/en-us/excel/", "level": "beginner", "kind": "course"}
+  ],
+  "data.ml_basics": [
+    {"title": "Getting Started (scikit-learn documentation)", "url": "https://scikit-learn.org/stable/getting_started.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "Machine Learning Crash Course (Google for Developers)", "url": "https://developers.google.com/machine-learning/crash-course", "level": "beginner", "kind": "course"}
+  ],
+  "tools.git": [
+    {"title": "Pro Git Book (official Git documentation)", "url": "https://git-scm.com/book/en/v2", "level": "beginner", "kind": "tutorial"},
+    {"title": "Hello World (GitHub Docs)", "url": "https://docs.github.com/en/get-started/using-github/hello-world", "level": "beginner", "kind": "tutorial"}
+  ],
+  "tools.linux": [
+    {"title": "The Linux Command Line for Beginners (Ubuntu tutorials)", "url": "https://ubuntu.com/tutorials/command-line-for-beginners", "level": "beginner", "kind": "tutorial"}
+  ],
+  "devops.docker": [
+    {"title": "Get Started with Docker (official documentation)", "url": "https://docs.docker.com/get-started/", "level": "beginner", "kind": "tutorial"}
+  ],
+  "devops.ci_cd": [
+    {"title": "Quickstart for GitHub Actions (GitHub Docs)", "url": "https://docs.github.com/en/actions/get-started/quickstart", "level": "beginner", "kind": "tutorial"}
+  ],
+  "devops.cloud": [
+    {"title": "Azure Training (Microsoft Learn)", "url": "https://learn.microsoft.com/en-us/training/azure/", "level": "beginner", "kind": "course"},
+    {"title": "Getting Started Resource Center (AWS)", "url": "https://aws.amazon.com/getting-started/", "level": "beginner", "kind": "tutorial"}
+  ],
+  "soft.communication": [
+    {"title": "Improving Communication Skills (Coursera)", "url": "https://www.coursera.org/learn/wharton-communication-skills", "level": "beginner", "kind": "course"}
+  ],
+  "soft.teamwork": [
+    {"title": "The Scrum Guide", "url": "https://scrumguides.org/scrum-guide.html", "level": "beginner", "kind": "tutorial"},
+    {"title": "What is Agile? (Atlassian)", "url": "https://www.atlassian.com/agile", "level": "beginner", "kind": "tutorial"}
+  ],
+  "soft.problem_solving": [
+    {"title": "Python Practice Exercises (Exercism)", "url": "https://exercism.org/tracks/python", "level": "beginner", "kind": "tutorial"}
+  ]
+}

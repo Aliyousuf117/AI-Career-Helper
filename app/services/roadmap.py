@@ -31,6 +31,8 @@ from app.agents import llm
 from app.core.config import PROJECT_ROOT
 from app.models import (
     Profile,
+    Resource,
+    ResourceStatus,
     Roadmap,
     Role,
     SkillLevel,
@@ -336,6 +338,23 @@ async def is_stale(db: AsyncSession, user: User, roadmap: Roadmap) -> bool:
     return latest.replace(tzinfo=None) > roadmap.created_at.replace(tzinfo=None)
 
 
+async def _carry_over_resources(db: AsyncSession, old: Roadmap | None, new: Roadmap) -> None:
+    """Resources the user chose or finished follow them to the rebuilt roadmap's stages."""
+    if old is None:
+        return
+    chosen = await db.execute(
+        select(Resource).where(
+            Resource.stage_id.in_([s.id for s in old.stages]),
+            Resource.status.not_in([ResourceStatus.SUGGESTED, ResourceStatus.DISMISSED]),
+        )
+    )
+    open_stages = [s for s in new.stages if s.status != StageStatus.COMPLETED]
+    for resource in chosen.scalars():
+        stage = next((s for s in open_stages if resource.skill_key in s.skills), None)
+        if stage is not None:
+            resource.stage_id = stage.id
+
+
 async def generate(db: AsyncSession, user: User, role: Role, weekly_hours: int) -> Roadmap:
     """Run gap analysis, plan the stages and save a new active roadmap."""
     if not 1 <= weekly_hours <= 80:
@@ -354,6 +373,7 @@ async def generate(db: AsyncSession, user: User, role: Role, weekly_hours: int) 
     source = narrative["source"] if narrative else "template"
     summary = (narrative or template)["summary"]
 
+    previous = await active_roadmap(db, user)
     await db.execute(
         update(Roadmap)
         .where(Roadmap.user_id == user.id, Roadmap.is_active.is_(True))
@@ -414,6 +434,8 @@ async def generate(db: AsyncSession, user: User, role: Role, weekly_hours: int) 
             )
         )
     db.add(roadmap)
+    await db.flush()
+    await _carry_over_resources(db, previous, roadmap)
 
     changed: dict[str, Any] = {}
     if not profile.target_role:

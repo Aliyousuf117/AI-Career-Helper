@@ -22,6 +22,8 @@ def setup_logging() -> None:
     )
     # Quieten noisy libraries
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    # httpcore logs every response header (incl. other sites' cookies) at DEBUG.
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
     # aiosqlite logs every statement with its parameters (personal data) at DEBUG.
     logging.getLogger("aiosqlite").setLevel(logging.WARNING)

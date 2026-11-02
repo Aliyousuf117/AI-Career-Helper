@@ -43,12 +43,13 @@ from app.models import (
 from app.models.base import Budget
 from app.schemas.profile import CertificateIn, ExperienceIn, ProfileUpdate, ProjectIn
 from app.services import onboarding, profile_service, taxonomy_service
+from app.services import resources as resources_service
 from app.services import roadmap as roadmap_service
 from app.services.audit import log_action
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "chatbot.v2"
+PROMPT_VERSION = "chatbot.v3"
 MAX_TOOL_ROUNDS = 6
 
 Event = dict[str, Any]
@@ -194,6 +195,7 @@ async def build_snapshot(db: AsyncSession, user: User, profile: Profile) -> str:
                 for i in report.get("items", [])
                 if i["status"] != "met"
             ][:5],
+            "top_resources": await resources_service.top_for_stage(db, current) if current else [],
         }
 
     async def count(model: Any) -> int:

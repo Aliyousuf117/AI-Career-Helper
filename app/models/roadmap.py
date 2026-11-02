@@ -118,6 +118,19 @@ class Resource(Base, UUIDMixin, TimestampMixin):
 
     stage: Mapped[Stage | None] = relationship(back_populates="resources")
 
+    @property
+    def link_status(self) -> str:
+        """"ok" = the page answered, "blocked" = the site refuses automated checks."""
+        return str((self.raw or {}).get("link", "ok" if self.url_verified_at else "blocked"))
+
+    @property
+    def source(self) -> str:
+        return str((self.raw or {}).get("source", "search"))
+
+    @property
+    def is_primary(self) -> bool:
+        return bool((self.raw or {}).get("primary"))
+
 
 class CalendarEvent(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "calendar_events"

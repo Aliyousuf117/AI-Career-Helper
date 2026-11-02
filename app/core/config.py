@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
 
-    # --- Search / jobs (later phases) ---
+    # --- Search / jobs ---
     search_provider: str = "tavily"
     tavily_api_key: str = ""
     adzuna_app_id: str = ""

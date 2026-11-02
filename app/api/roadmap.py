@@ -16,6 +16,7 @@ from app.core.templating import is_htmx, templates
 from app.models import Role, User
 from app.schemas.roadmap import RoadmapOut, RoadmapRequest
 from app.services import gap_analysis, profile_service, taxonomy_service
+from app.services import resources as resources_service
 from app.services import roadmap as roadmap_service
 from app.services.roadmap import RoadmapError
 
@@ -61,6 +62,9 @@ async def _page(request: Request, user: User, db, error: str | None = None, stat
             "llm_ready": llm.llm_configured(),
             "today": date.today(),
             "error": error,
+            "resource_counts": await resources_service.counts_by_stage(
+                db, [s.id for s in roadmap.stages] if roadmap else []
+            ),
         },
         status_code=status,
     )

@@ -1,0 +1,46 @@
+{% set selected = r.status.value == "selected" %}
+{% set done = r.status.value == "completed" %}
+<article id="res-{{ r.id }}" class="rounded-lg border {% if selected %}border-indigo-400 ring-2 ring-indigo-100{% elif done %}border-emerald-200{% else %}border-slate-200{% endif %} p-4">
+  <div class="flex flex-wrap items-center gap-1.5">
+    {% if r.is_primary %}<span class="badge bg-indigo-600 text-white">Recommended</span>{% endif %}
+    {% if selected %}<span class="badge bg-indigo-50 text-indigo-700">In my plan</span>{% endif %}
+    {% if done %}<span class="badge bg-emerald-50 text-emerald-700">Finished</span>{% endif %}
+    <span class="badge bg-slate-100 text-slate-700">{{ r.kind }}</span>
+  </div>
+  <h4 class="mt-2 font-semibold leading-snug">
+    <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ r.title }}</a>
+  </h4>
+  <p class="mt-0.5 text-sm text-slate-500">{{ r.platform }}</p>
+
+  <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
+    <div><dt class="text-xs text-slate-500">Cost</dt><dd>{{ r.cost or "Not stated" }}</dd></div>
+    <div><dt class="text-xs text-slate-500">Duration</dt><dd>{{ r.duration or "Not stated" }}</dd></div>
+    <div><dt class="text-xs text-slate-500">Level</dt><dd>{{ r.level.value if r.level else "Not stated" }}</dd></div>
+    {% if r.event_start %}
+    <div><dt class="text-xs text-slate-500">Date</dt><dd>{{ r.event_start.strftime("%d %b %Y") }}</dd></div>
+    {% elif r.rating %}
+    <div><dt class="text-xs text-slate-500">Rating</dt><dd>{{ r.rating }} / 5</dd></div>
+    {% endif %}
+  </dl>
+
+  {% if r.why_chosen %}<p class="mt-3 text-sm text-slate-700">{{ r.why_chosen }}{% if r.raw and r.raw.get("ai_notes") %} <span class="text-xs text-slate-500">(AI note)</span>{% endif %}</p>{% endif %}
+
+  <p class="mt-2 text-xs text-slate-500">
+    {% if r.url_verified_at %}Link checked {{ r.url_verified_at.strftime("%d %b %Y") }}.
+    {% else %}This site blocks automatic checks, so please confirm the page when you open it.{% endif %}
+    {% if r.source == "starter_list" %}From the built-in starter list.{% else %}Found by web search.{% endif %}
+    Score {{ r.score|round|int }}/100.
+  </p>
+
+  <div class="mt-3 flex flex-wrap gap-3 text-sm font-medium">
+    {% if selected or done %}
+    <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"suggested"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-slate-600 hover:underline">{% if done %}Mark not finished{% else %}Remove from my plan{% endif %}</button>
+    {% else %}
+    <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"selected"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-indigo-700 hover:underline">Add to my plan</button>
+    {% endif %}
+    {% if not done %}
+    <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"completed"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-emerald-700 hover:underline">Mark finished</button>
+    <button hx-post="/resources/{{ r.id }}/status" hx-vals='{"status":"dismissed"}' hx-target="#res-{{ r.id }}" hx-swap="outerHTML" class="text-slate-500 hover:underline">Not for me</button>
+    {% endif %}
+  </div>
+</article>

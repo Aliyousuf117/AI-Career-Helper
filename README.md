@@ -14,7 +14,7 @@ do next, and where can I apply?"*
 | 1 | Project skeleton, DB models, auth (email + LinkedIn + Google), profile page | ✅ done |
 | 2 | Chatbot: status, experience extraction (CV upload), constraints, level assessment | ✅ done |
 | 3 | Gap analysis + three-stage roadmap | ✅ done |
-| 4 | Resource search and ranking | ⏳ |
+| 4 | Resource search and ranking | ✅ done |
 | 5 | Google Calendar + approved auto-registration | ⏳ |
 | 6 | Quizzes / coding tasks, scoring, stage progression | ⏳ |
 | 7 | Job matching (legal providers + LinkedIn search links) | ⏳ |
@@ -69,6 +69,7 @@ See [.env.example](.env.example). The important ones:
 | `DATABASE_URL` | `sqlite+aiosqlite:///./data/dev.db` or `postgresql+asyncpg://…` |
 | `AUTO_CREATE_TABLES` | `true` for local dev. Set `false` and use Alembic in production. |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Claude API key and model id (default `claude-opus-5-5`). |
+| `SEARCH_PROVIDER`, `TAVILY_API_KEY` | Web search for learning resources (Tavily, free tier 1,000 searches a month). Optional: without a key the built-in starter list is used. |
 | `LINKEDIN_CLIENT_ID/SECRET` | "Sign in with LinkedIn" (OpenID Connect). Redirect: `{BASE_URL}/auth/linkedin/callback` |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in. Calendar/Gmail scopes are requested later, only when needed. Redirect: `{BASE_URL}/auth/google/callback` |
 
@@ -105,7 +106,8 @@ app/
   schemas/       Pydantic request/response models
   services/      auth, profile, audit
   agents/        Claude client (prompts/ holds versioned prompt files)
-  integrations/  OAuth clients (search/jobs/calendar/gmail/registration in later phases)
+  integrations/  OAuth clients, web search (search.py), safe link checker (link_check.py);
+                 jobs/calendar/gmail/registration in later phases
   templates/     Jinja2 pages + HTMX partials
   static/        CSS / JS
 alembic/         migrations
@@ -184,6 +186,39 @@ inactive for history. The page says when your skills changed after the roadmap w
 run `alembic upgrade head`. A dev database created earlier by `AUTO_CREATE_TABLES` needs a one-time
 `alembic stamp 74a0f1be470c` first.
 
+## Phase 4: learning resources
+
+Open **Resources** (`/resources`, or *Find resources* on a roadmap stage) and press **Find resources**.
+For every skill in the stage the app finds courses and tutorials, plus upcoming workshops for the stage,
+then ranks them, checks the links and keeps the best three per skill (the top one is marked *Recommended*).
+You can add a resource to your plan, mark it finished, or hide it ("Not for me").
+
+| Step | What happens | Where |
+|------|--------------|-------|
+| Search | One search per skill, limited to trusted learning sites (official docs, Coursera, edX, freeCodeCamp, Khan Academy, MIT OCW, Microsoft Learn, ...), widened to the open web only if that finds too little. Queries hold only the skill, level and language, never personal data. | `app/integrations/search.py` (`SearchProvider` interface, `TavilyProvider`, retries with backoff) |
+| Read facts | Cost, duration, level, rating and event dates are taken only from what the result states. "Was $49, now free" stays unknown rather than guessed. Past events are dropped. | `app/services/resources.py` |
+| Rank | Score 0-100 = relevance 35 % + credibility/rating 25 % + level fit 15 % + cost vs budget 15 % + duration fit 5 % + date 5 %. Unknown facts score neutrally. Free-only learners never see results known to be paid. At most 2 results per site per skill. | `score_candidate`, `select_top` |
+| Check links | Every link is requested before it is shown. Only http(s) on standard ports to public addresses (no localhost or internal network), each redirect re-checked, no page body downloaded. Dead links and deep links that fall back to a homepage are dropped. Sites that block automated checks (e.g. 403) are kept with a "please confirm" note and ranked a little lower. | `app/integrations/link_check.py` |
+| AI notes (optional) | With an API key, Claude removes irrelevant results and writes the "why" sentence. It sees results as fenced, untrusted data, refers to them by number and has no field for a URL, so it cannot add a link. It may only fill blanks, and a price or duration must use numbers that appear in the snippet. | `resources.v1` prompt, `apply_annotations` |
+| Save | Searching again replaces only unchosen suggestions; chosen, finished and hidden ones are kept, and hidden ones never come back. If a search finds nothing, the old list stays. Choices follow you when the roadmap is rebuilt. | `find_for_stage` |
+
+**Without `TAVILY_API_KEY`** (or if the search fails), a built-in starter list of free official guides is
+used (`data/resource_catalog.json`, 55 links for all 30 taxonomy skills). Its links are checked the same way
+and each card says where it came from. The coach (prompt `chatbot.v3`) now sees the recommended resource per
+skill and may only cite those links.
+
+JSON API: `POST /api/v1/roadmap/stages/{stage_id}/resources` (search), `GET` the same path (list, `?free=true`),
+`PATCH /api/v1/resources/{id}` with `{"status": "selected" | "completed" | "dismissed" | "suggested"}`.
+
+## Demo (Phase 4)
+
+1. Log in as the demo user and build a roadmap (Phase 3 demo).
+2. On the roadmap, click **Find resources** under stage 1, then **Find resources** on the Resources page.
+   Without a search key the starter list appears in about a second; with `TAVILY_API_KEY` the search takes up
+   to a minute.
+3. Open a card's link, press **Add to my plan** on one and **Not for me** on another, then **Search again**:
+   your choice stays and the hidden one doesn't return. Tick *Show only resources known to be free*.
+
 ## Demo (Phase 3)
 
 1. Log in as the demo user, take the level check, then open **Roadmap**.
@@ -206,3 +241,11 @@ run `alembic upgrade head`. A dev database created earlier by `AUTO_CREATE_TABLE
 3. Edit the profile: status, target role, weekly hours, goal date, budget.
 4. Add a certificate, an experience and a project from the profile page. The lists update in place.
 5. In Settings, change the password, view the connected accounts, and try account deletion.
+
+## Troubleshooting
+
+**Windows: "DLL load failed ... An Application Control policy has blocked this file".** Windows Smart App
+Control is blocking unsigned compiled Python modules (seen with `jiter`, which `anthropic` needs, SQLAlchemy's
+`*_cy` speedups and mypy's `ast_serialize`). The app can't start until they load. Options: run it in Docker
+(`docker compose up --build`) or in WSL; use another machine; or turn Smart App Control off in Windows
+Security > App & browser control. Note that Windows may not let you turn it back on without a reset.
