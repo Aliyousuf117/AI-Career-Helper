@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ v.title }} · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<a href="/cv" class="text-sm text-indigo-700 hover:underline">&larr; Your CV</a>
+<div class="mt-2 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold">{{ v.title }}</h1>
+    <p class="text-sm text-slate-600">{{ v.kind | capitalize }} CV saved {{ v.created_at.strftime("%d %b %Y") }}{% if v.edited %}, edited by you{% endif %}.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="/cv/{{ v.id }}/download.pdf" class="btn-primary">Download PDF</a>
+    <a href="/cv/{{ v.id }}/download.docx" class="btn-secondary">Download Word</a>
+  </div>
+</div>
+{% if saved %}<div class="alert-ok mt-4" role="status">Your changes are saved.</div>{% endif %}
+{% if outdated %}<div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Your profile changed after this version was saved (for example a new skill or certificate). Save a new version on the <a href="/cv" class="underline">CV page</a> to include it; this one stays as it is.</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div>{% include "cv/_preview.html" %}</div>
+  <form method="post" action="/cv/{{ v.id }}" class="card space-y-4">
+    <h2 class="font-semibold">Edit this version</h2>
+    <p class="text-xs text-slate-500">Reword freely. Skills can be removed or reordered, but not added: only skills on your profile can appear.</p>
+    <div><label class="label" for="title">Name</label><input class="input" id="title" name="title" value="{{ v.title }}" maxlength="200"></div>
+    <div><label class="label" for="summary">Summary</label><textarea class="input" id="summary" name="summary" rows="5" maxlength="3000">{{ cv.summary }}</textarea></div>
+    <div><label class="label" for="skills">Skills (comma separated, in order)</label><textarea class="input" id="skills" name="skills" rows="3">{{ cv.skills | join(", ") }}</textarea></div>
+    {% for x in cv.experience %}
+    <div><label class="label" for="exp-{{ x.id }}">{{ x.title }}{% if x.organization %} – {{ x.organization }}{% endif %} <span class="font-normal text-slate-400">(one bullet per line)</span></label>
+      <textarea class="input" id="exp-{{ x.id }}" name="exp-{{ x.id }}" rows="3">{{ x.bullets | join("\n") }}</textarea></div>
+    {% endfor %}
+    {% for p in cv.projects %}
+    <div><label class="label" for="proj-{{ p.id }}">{{ p.name }}</label><textarea class="input" id="proj-{{ p.id }}" name="proj-{{ p.id }}" rows="2" maxlength="1000">{{ p.description }}</textarea></div>
+    {% endfor %}
+    <button type="submit" class="btn-primary">Save changes</button>
+  </form>
+</div>
+<form method="post" action="/cv/{{ v.id }}/delete" class="mt-6" onsubmit="return confirm('Delete this saved CV version?')"><button type="submit" class="text-sm text-rose-600 hover:underline">Delete this version</button></form>
+{% endblock %}

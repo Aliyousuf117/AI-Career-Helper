@@ -13,7 +13,14 @@ from app.core.deps import DB, CurrentUser
 from app.core.rate_limit import rate_limit
 from app.core.templating import templates
 from app.models import ApprovalRequest, ApprovalStatus
-from app.services import approvals, notifications, profile_service, resources, scheduling
+from app.services import (
+    approvals,
+    career_profile,
+    notifications,
+    profile_service,
+    resources,
+    scheduling,
+)
 from app.services import registration as reg_service
 from app.services.scheduling import DAY_NAMES, SchedulingError
 
@@ -29,7 +36,12 @@ def _pop_flash(request: Request) -> str | None:
     return request.session.pop("flash", None)
 
 
-def _err(exc: SchedulingError | reg_service.RegistrationFlowError | approvals.ApprovalError):
+def _err(
+    exc: SchedulingError
+    | reg_service.RegistrationFlowError
+    | approvals.ApprovalError
+    | career_profile.ProfileError,
+):
     return HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
@@ -256,6 +268,10 @@ async def approval_page(approval_id: str, request: Request, user: CurrentUser, d
         return RedirectResponse(
             f"/registrations/{approval.payload.get('registration_id')}", status_code=303
         )
+    if approval.action_type == career_profile.PROFILE_APPLY:
+        return RedirectResponse(
+            f"/profile/drafts/{approval.payload.get('version_id')}", status_code=303
+        )
     account = await scheduling.google_account(db, user)
     return templates.TemplateResponse(
         request,
@@ -291,9 +307,19 @@ async def approval_decline(approval_id: str, user: CurrentUser, db: DB):
             reg = await reg_service.get(db, user, approval.payload.get("registration_id", ""))
             if reg is not None:
                 await reg_service.cancel(db, user, reg)
+        elif approval.action_type == career_profile.PROFILE_APPLY:
+            version = await career_profile.get_version(
+                db, user, approval.payload.get("version_id", "")
+            )
+            if version is not None:
+                await career_profile.discard(db, user, version)
         else:
             await scheduling.decline(db, user, approval_id)
-    except (approvals.ApprovalError, reg_service.RegistrationFlowError) as exc:
+    except (
+        approvals.ApprovalError,
+        reg_service.RegistrationFlowError,
+        career_profile.ProfileError,
+    ) as exc:
         raise _err(exc) from exc
     return RedirectResponse("/approvals", status_code=303)
 

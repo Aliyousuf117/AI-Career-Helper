@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}LinkedIn profile · {{ settings.app_name }}{% endblock %}
+{% set status_cls = {"draft": "bg-amber-50 text-amber-700", "applied": "bg-emerald-50 text-emerald-700", "restored": "bg-slate-100 text-slate-600", "discarded": "bg-slate-100 text-slate-500"} %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <h1 class="text-2xl font-bold">Improve your LinkedIn profile</h1>
+  <p class="text-sm text-slate-600">We write a headline, About section, experience bullets and project descriptions from your own records. You compare them with what you have now, edit, and approve. Nothing is posted to LinkedIn: you copy the sections you like.</p>
+
+  {% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="card mt-6">
+    <h2 class="font-semibold">Create a new draft</h2>
+    <p class="mt-1 text-sm text-slate-600">
+      {% if llm_ready %}Claude rewords your records. Every number and skill it uses is checked against your records; anything it can't back up is replaced by our plain version.
+      {% else %}Without an AI key the draft is assembled from your records with fixed wording. You can edit everything before approving.{% endif %}
+    </p>
+    <form method="post" action="/profile/optimize" class="mt-4 flex flex-wrap items-end gap-3"
+          onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Writing your draft…';">
+      <div class="min-w-0 flex-1">
+        <label class="label" for="focus">Focus <span class="font-normal text-slate-400">(optional)</span></label>
+        <input class="input" id="focus" name="focus" maxlength="200" placeholder="e.g. backend APIs, data work, internships">
+      </div>
+      <button type="submit" class="btn-primary h-10">Write a draft</button>
+    </form>
+  </section>
+
+  {% if versions %}
+  <section class="card mt-6">
+    <h2 class="font-semibold">Your drafts</h2>
+    <ul class="mt-2 divide-y divide-slate-100 text-sm">
+      {% for v in versions %}
+      <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <a href="/profile/drafts/{{ v.id }}" class="min-w-0 truncate text-indigo-700 hover:underline">{{ v.content.headline }}</a>
+        <span class="text-xs text-slate-500">{{ v.created_at.strftime("%d %b %Y") }} · {{ "AI" if v.source == "ai" else "template" }} <span class="badge {{ status_cls.get(v.status, '') }}">{{ v.status }}</span></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

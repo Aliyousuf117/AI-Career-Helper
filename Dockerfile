@@ -9,7 +9,7 @@ WORKDIR /app
 
 # System packages: tesseract is used for image OCR from Phase 2 onwards.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends tesseract-ocr \
+    && apt-get install -y --no-install-recommends tesseract-ocr fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

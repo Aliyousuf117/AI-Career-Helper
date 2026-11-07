@@ -18,7 +18,7 @@ do next, and where can I apply?"*
 | 5 | Google Calendar + approved auto-registration | ✅ done |
 | 6 | Quizzes / coding tasks, scoring, stage progression | ✅ done |
 | 7 | Job matching (legal providers + LinkedIn search links) | ✅ done |
-| 8 | Career agent: profile optimizer, CV generator, approval queue | ⏳ |
+| 8 | Career agent: profile optimizer, CV generator, approval queue | ✅ done |
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ⏳ |
 | 10 | Testing, Docker, CI, README, demo script | ⏳ |
 
@@ -71,6 +71,7 @@ See [.env.example](.env.example). The important ones:
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Claude API key and model id (default `claude-opus-5-5`). |
 | `SEARCH_PROVIDER`, `TAVILY_API_KEY` | Web search for learning resources (Tavily, free tier 1,000 searches a month). Optional: without a key the built-in starter list is used. |
 | `LINKEDIN_CLIENT_ID/SECRET` | "Sign in with LinkedIn" (OpenID Connect). Redirect: `{BASE_URL}/auth/linkedin/callback` |
+| `CV_FONT_PATH` | Optional `.ttf` for CV PDFs (Arabic and other non-Latin names). DejaVu, Arial or Liberation are found automatically. |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in. Calendar/Gmail scopes are requested later, only when needed. Redirect: `{BASE_URL}/auth/google/callback` |
 
 Generate a Fernet key:
@@ -272,6 +273,33 @@ JSON API: `POST /api/v1/jobs/search` (`keywords`, `location`, `remote_only`), `G
 Verified: Arbeitnow and Remotive were called live (real responses saved as test fixtures). Adzuna's fields and
 terms come from its documentation; JSearch's from OpenWeb Ninja's published spec. Neither has been run
 with a real key yet.
+
+## Phase 8: career agent, LinkedIn profile and CV
+
+| Part | How it works | Where |
+|------|--------------|-------|
+| LinkedIn profile draft | **Profile → Improve for LinkedIn** (`/profile/optimize`) drafts a headline, About section, experience bullets and project descriptions from your records only. With `ANTHROPIC_API_KEY` Claude rewords them; each AI field is checked: numbers must appear in your records, and named tools/skills must be ones you hold (or that the experience/project itself names). A field that fails falls back to the template version and the draft says why. Without a key the template version is used. | `app/services/career_profile.py`, prompt `profile.v1` |
+| Approval and undo | A draft is an Approval Queue item (`profile.apply`). You see *now* vs. *proposed* side by side, edit anything (LinkedIn's length limits are enforced), then approve. Only then are the headline, About and descriptions in this app updated; the old text is kept so **Undo** puts it back. Declining in the queue discards the draft. | `/profile/drafts/{id}` |
+| Copy to LinkedIn | The app never writes to LinkedIn. Every section has a **Copy** button. LinkedIn no longer pre-fills "Add to profile" certification links, so each certificate is shown as copy-ready fields plus a link to your own profile. | `career/draft.html` |
+| CV | `/cv` is built live from your profile (one column, standard headings, real text: ATS-friendly). Download PDF (fpdf2 with a Unicode font and text shaping, so Arabic names render correctly) or Word (python-docx). Save frozen versions, optionally tailored to a saved job: matching skills, projects and experience move to the top, but nothing is added. In a saved version you can reword freely and remove or reorder skills, never add them. A version older than your profile is flagged. | `app/services/cv.py`, `/cv/{id}` |
+| Agent | `/agent`: you describe a task; Claude plans it and calls tools in a loop (max 6 rounds, in the background, progress polled with HTMX). Every tool has a permission: *read* (profile facts, skill gaps, job matches), *internal* (draft a profile update, save a CV version, change a saved job's status), *sensitive* / *external* (applying a profile, sending email, registering). The agent may only call read and internal tools; anything else is refused in code, not just in the prompt. Every call (input, output, time) is recorded and shown. The request and all tool results are treated as data. | `app/agents/career_agent.py`, `app/agents/tools.py`, prompt `agent.v1` |
+
+JSON API: `GET /api/v1/agent/tasks/{id}` (status, plan, result and recorded tool calls).
+
+Verified: tests cover grounding rejections, approve/undo through the queue, edit validation, CV versions,
+PDF/DOCX output, per-user isolation, tool permission refusal and the agent loop with scripted model
+replies. The agent and AI rewording were not run against the live Claude API in this phase (no key in
+the dev `.env`); the template path was run live end to end.
+
+## Demo (Phase 8)
+
+1. Log in as the demo user, add an experience, a project and a certificate on **Profile**, then press
+   **Improve for LinkedIn**.
+2. Edit the proposed headline, press **Approve and update my profile**, copy a section with **Copy**,
+   then try **Undo: restore my previous profile**.
+3. Open **CV**: download the PDF and Word files, save a version tailored to a saved job, and edit it.
+4. With `ANTHROPIC_API_KEY` set, open **Agent** and ask "Make a CV tailored to my best saved job"; watch
+   the tool calls appear, then check the Approval queue for anything it drafted.
 
 ## Demo (Phase 7)
 

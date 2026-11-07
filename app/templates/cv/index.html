@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}CV · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold">Your CV</h1>
+    <p class="text-sm text-slate-600">Built from your profile, so it's always up to date: new skills, certificates and passed checks appear automatically. ATS-friendly: one column, standard headings, real text.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="/cv/download.pdf" class="btn-primary">Download PDF</a>
+    <a href="/cv/download.docx" class="btn-secondary">Download Word</a>
+  </div>
+</div>
+{% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2">{% include "cv/_preview.html" %}
+    <p class="mt-2 text-xs text-slate-500">Something missing or wrong? Fix it on your <a href="/profile" class="text-indigo-700 underline">profile</a> or improve the wording with the <a href="/profile/optimize" class="text-indigo-700 underline">LinkedIn profile</a> tool. We never add skills or experience you haven't recorded.</p>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <h2 class="font-semibold">Save a version</h2>
+      <p class="mt-1 text-sm text-slate-600">A saved version stays as it is, so you can edit its wording and keep one per application.</p>
+      <form method="post" action="/cv/versions" class="mt-3 space-y-3">
+        <div>
+          <label class="label" for="job_match_id">Tailor to a job <span class="font-normal text-slate-400">(optional)</span></label>
+          <select class="input" id="job_match_id" name="job_match_id">
+            <option value="">No, general CV</option>
+            {% for m in matches %}<option value="{{ m.id }}">{{ m.job.title }}{% if m.job.company %} – {{ m.job.company }}{% endif %} ({{ m.score | round | int }}%)</option>{% endfor %}
+          </select>
+          {% if not matches %}<p class="mt-1 text-xs text-slate-500">Find jobs on the <a href="/jobs" class="text-indigo-700 underline">Jobs</a> page to tailor a CV.</p>{% endif %}
+        </div>
+        <div><label class="label" for="title">Name <span class="font-normal text-slate-400">(optional)</span></label><input class="input" id="title" name="title" maxlength="120"></div>
+        <button type="submit" class="btn-primary w-full">Save version</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="font-semibold">Saved versions</h2>
+      {% if versions %}
+      <ul class="mt-2 divide-y divide-slate-100 text-sm">
+        {% for v in versions %}
+        <li class="py-2">
+          <a href="/cv/{{ v.id }}" class="font-medium text-indigo-700 hover:underline">{{ v.title }}</a>
+          <span class="block text-xs text-slate-500">{{ v.kind | capitalize }} · {{ v.created_at.strftime("%d %b %Y") }}{% if v.edited %} · edited{% endif %}{% if v.signature != signature %} · <span class="text-amber-700">older than your profile</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="mt-1 text-sm text-slate-600">None yet.</p>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

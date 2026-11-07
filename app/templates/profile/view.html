@@ -11,7 +11,11 @@
       {% if profile.location %}<span class="badge bg-slate-100 text-slate-700">{{ profile.location }}</span>{% endif %}
     </div>
   </div>
-  <a href="/profile/edit" class="btn-primary">Edit profile</a>
+  <div class="flex flex-wrap gap-2">
+    <a href="/profile/edit" class="btn-primary">Edit profile</a>
+    <a href="/profile/optimize" class="btn-secondary">Improve for LinkedIn</a>
+    <a href="/cv" class="btn-secondary">CV</a>
+  </div>
 </div>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-3">

@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     # or an installed one such as "msedge" / "chrome".
     playwright_channel: str = ""
 
+    # --- CV export (Phase 8) ---
+    # A .ttf for PDFs (non-Latin names); common system fonts are found automatically.
+    cv_font_path: str = ""
+
     # --- Uploads ---
     upload_dir: Path = PROJECT_ROOT / "uploads"
     max_upload_mb: int = 10

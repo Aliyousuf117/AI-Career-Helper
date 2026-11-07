@@ -1,0 +1,19 @@
+{# ATS-style preview of the CV content (same order and headings as the PDF/DOCX). #}
+<div class="rounded-lg border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-800">
+  <p class="text-xl font-bold">{{ cv.name }}</p>
+  {% if cv.headline %}<p>{{ cv.headline }}</p>{% endif %}
+  {% if cv.contact or cv.links %}<p class="text-xs text-slate-600">{{ (cv.contact + cv.links) | join(" | ") }}</p>{% endif %}
+  {% if cv.focus_skills %}<p class="mt-2 text-xs text-indigo-700">Tailored: your skills that this job asks for are listed first ({{ cv.focus_skills | join(", ") }}).</p>{% endif %}
+  {% if cv.summary %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Summary</h3><p class="mt-1 whitespace-pre-line">{{ cv.summary }}</p>{% endif %}
+  {% if cv.skills %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Skills</h3><p class="mt-1">{{ cv.skills | join(", ") }}</p>{% endif %}
+  {% if cv.experience %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Experience</h3>
+    {% for x in cv.experience %}<p class="mt-2 font-semibold">{{ x.title }}{% if x.organization %} – {{ x.organization }}{% endif %}{% if x.period %} <span class="font-normal text-slate-500">({{ x.period }})</span>{% endif %}</p>
+    <ul class="list-disc pl-5">{% for b in x.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endfor %}{% endif %}
+  {% if cv.projects %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Projects</h3>
+    {% for p in cv.projects %}<p class="mt-2 font-semibold">{{ p.name }}{% if p.url %} <span class="font-normal text-slate-500">– {{ p.url }}</span>{% endif %}</p>
+    {% if p.description %}<p>{{ p.description }}</p>{% endif %}{% if p.technologies %}<p class="text-slate-600">Technologies: {{ p.technologies | join(", ") }}</p>{% endif %}{% endfor %}{% endif %}
+  {% if cv.certificates or cv.checks %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Certifications</h3>
+    <ul class="mt-1 list-disc pl-5">{% for c in cv.certificates %}<li>{{ c.name }}{% if c.issuer %} – {{ c.issuer }}{% endif %}{% if c.date %} – {{ c.date }}{% endif %}{% if c.credential %} ({{ c.credential }}){% endif %}</li>{% endfor %}
+    {% for c in cv.checks %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+  {% if cv.education %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Education</h3><p class="mt-1">{{ cv.education }}</p>{% endif %}
+</div>

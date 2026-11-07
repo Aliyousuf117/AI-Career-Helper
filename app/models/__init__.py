@@ -25,6 +25,7 @@ from app.models.base import (
     StageStatus,
     UserStatus,
 )
+from app.models.career import AgentTask, AgentToolCall, CVVersion, ProfileVersion
 from app.models.chat import ChatMessage
 from app.models.document import Document
 from app.models.jobs import JobMatch, JobPosting
@@ -34,6 +35,10 @@ from app.models.skill import Role, RoleSkillRequirement, Skill, UserSkill
 from app.models.user import OAuthAccount, User
 
 __all__ = [
+    "AgentTask",
+    "AgentToolCall",
+    "CVVersion",
+    "ProfileVersion",
     "ApprovalRequest",
     "ApprovalStatus",
     "AuditLog",

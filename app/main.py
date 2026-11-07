@@ -21,6 +21,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.api import (
     assessment,
     auth,
+    career,
     chat,
     documents,
     health,
@@ -95,6 +96,7 @@ def create_app() -> FastAPI:
     app.include_router(schedule.router)
     app.include_router(stage_checks.router)
     app.include_router(jobs.router)
+    app.include_router(career.router)
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)
