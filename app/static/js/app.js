@@ -93,6 +93,25 @@ if (backToTop) {
   });
 }
 
+// ---------------------------------------------------------------- scroll reveal
+// Elements with data-reveal rise in once when they enter the viewport. data-reveal-delay
+// (ms) staggers siblings. One shared observer; each element is unobserved after it shows.
+window.revealReady = true;
+if (document.documentElement.classList.contains("reveal-on")) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-revealed");
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+  document.querySelectorAll("[data-reveal]").forEach((el) => {
+    const delay = el.getAttribute("data-reveal-delay");
+    if (delay) el.style.setProperty("--reveal-delay", `${parseInt(delay, 10) || 0}ms`);
+    observer.observe(el);
+  });
+}
+
 // ---------------------------------------------------------------- HTMX helpers
 // Confirmation dialogs for destructive HTMX actions (hx-confirm already covers most;
 // this is a fallback for elements using data-confirm).

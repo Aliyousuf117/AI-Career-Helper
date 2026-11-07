@@ -109,3 +109,13 @@ async def test_landing_page_is_split_into_sections(client):
 
 async def test_landing_page_anchor_links_only_on_the_landing_page(client):
     assert 'href="#how"' not in (await client.get("/login")).text
+
+
+async def test_motion_is_light_and_respects_reduced_motion(client):
+    css = (await client.get("/static/css/app.css")).text
+    motion = css[css.index("motion") :]
+    assert "prefers-reduced-motion: reduce" in motion and "@starting-style" in motion
+    assert "transition: all" not in css and "ease-in " not in css
+    page = (await client.get("/")).text
+    assert page.count("data-reveal") >= 10
+    assert 'classList.remove("reveal-on")' in page  # content can't stay hidden if app.js fails

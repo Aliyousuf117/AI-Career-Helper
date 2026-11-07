@@ -23,17 +23,17 @@
 <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
 
   {# ------------------------------------------------------------------ hero #}
-  <section class="landing-hero relative overflow-hidden">
+  <section id="top" class="landing-hero relative overflow-hidden">
     <div class="mx-auto max-w-3xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pt-24 lg:pb-28 lg:px-8">
-      <p class="badge bg-indigo-100 text-indigo-700">Personal AI career coach</p>
-      <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.1] lg:text-6xl">
+      <p class="badge bg-indigo-100 text-indigo-700" data-reveal>Personal AI career coach</p>
+      <h1 data-reveal data-reveal-delay="70" class="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.1] lg:text-6xl">
         From <span class="text-indigo-600 sm:whitespace-nowrap">"where am I now?"</span><br class="hidden sm:inline"> to <span class="text-indigo-600 sm:whitespace-nowrap">"where can I apply?"</span>
       </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+      <p data-reveal data-reveal-delay="140" class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
         {{ settings.app_name }} finds the gaps between your skills and your target role, then guides you
         through a three-stage plan with real courses, practice checks and matched jobs.
       </p>
-      <p class="mt-4 text-sm text-slate-500">For students, graduates and career changers. Nothing is sent or booked without your approval.</p>
+      <p data-reveal data-reveal-delay="210" class="mt-4 text-sm text-slate-500">For students, graduates and career changers. Nothing is sent or booked without your approval.</p>
       {% if request.query_params.get("deleted") %}
         <p class="alert-ok mx-auto mt-6 max-w-xl text-left" role="status">Your account and all associated data have been deleted.</p>
       {% endif %}
@@ -43,7 +43,7 @@
   {# ------------------------------------------------------------------ how it works #}
   <section id="how" class="landing-section border-t border-slate-200 bg-white" aria-labelledby="how-title">
     <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <div class="max-w-2xl">
+      <div class="max-w-2xl" data-reveal>
         <p class="text-sm font-semibold text-indigo-600">How it works</p>
         <h2 id="how-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Four steps, one plan that fits your week</h2>
         <p class="mt-3 text-slate-600">You always know what to do next, and why.</p>
@@ -56,7 +56,7 @@
           ("Follow your three stages", "Foundations, Building skills, Professional: each with checked course and workshop links, scheduled around your time.", I.map),
           ("Prove it, then apply", "Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready profile.", I.briefcase),
         ] %}
-        <li class="relative">
+        <li class="relative" data-reveal data-reveal-delay="{{ loop.index0 * 80 }}">
           <span class="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white ring-8 ring-white">{{ icon(ic) }}</span>
           <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Step {{ loop.index }}</p>
           <h3 class="mt-1 font-semibold text-slate-900">{{ title }}</h3>
@@ -70,7 +70,7 @@
   {# ------------------------------------------------------------------ features #}
   <section id="features" class="landing-section border-t border-slate-200" aria-labelledby="features-title">
     <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <div class="max-w-2xl">
+      <div class="max-w-2xl" data-reveal>
         <p class="text-sm font-semibold text-indigo-600">What you get</p>
         <h2 id="features-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Everything from first lesson to first application</h2>
       </div>
@@ -94,7 +94,7 @@
             (I.sparkles, "Career agent", "Describe a task; it prepares drafts for you to review."),
           ]),
         ] %}
-        <div class="card flex flex-col p-6">
+        <div class="card flex flex-col p-6" data-reveal data-reveal-delay="{{ loop.index0 * 80 }}">
           <h3 class="text-lg font-semibold text-slate-900">{{ group }}</h3>
           <p class="mt-1 text-sm text-slate-500">{{ blurb }}</p>
           <ul class="mt-5 space-y-4">
@@ -115,8 +115,8 @@
   <section id="control" class="landing-section border-t border-slate-200 bg-white" aria-labelledby="control-title">
     <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:px-8">
       <div>
-        <p class="text-sm font-semibold text-indigo-600">You stay in control</p>
-        <h2 id="control-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">AI that prepares, you who decide</h2>
+        <p class="text-sm font-semibold text-indigo-600" data-reveal>You stay in control</p>
+        <h2 data-reveal id="control-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">AI that prepares, you who decide</h2>
         <ul class="mt-8 space-y-6">
           {% for ic, title, text in [
             (I.shield, "Nothing happens without your approval", "Calendar events, workshop sign-ups and profile changes wait in your Approval queue until you say yes."),
@@ -124,7 +124,7 @@
             (I.check, "No made-up facts", "Your CV and profile use only your own records. AI wording is checked against them, and links are checked before you see them."),
             (I.trash, "Your data, your call", "Delete your account and every record linked to it from Settings, at any time."),
           ] %}
-          <li class="flex gap-4">
+          <li class="flex gap-4" data-reveal data-reveal-delay="{{ loop.index0 * 60 }}">
             <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">{{ icon(ic) }}</span>
             <div><h3 class="font-semibold text-slate-900">{{ title }}</h3><p class="mt-1 text-sm leading-relaxed text-slate-600">{{ text }}</p></div>
           </li>
@@ -132,7 +132,7 @@
         </ul>
       </div>
 
-      <div class="card p-0 shadow-lg" aria-hidden="true">
+      <div class="card p-0 shadow-lg" aria-hidden="true" data-reveal data-reveal-delay="120">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <p class="font-semibold text-slate-900">Approval queue</p>
           <span class="badge bg-amber-50 text-amber-700">2 waiting</span>
@@ -165,7 +165,7 @@
   {# ------------------------------------------------------------------ FAQ #}
   <section id="faq" class="landing-section border-t border-slate-200" aria-labelledby="faq-title">
     <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_2fr] lg:px-8">
-      <div>
+      <div data-reveal>
         <p class="text-sm font-semibold text-indigo-600">Questions</p>
         <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Good to know</h2>
         <p class="mt-3 text-slate-600">Still unsure? Create an account and ask the coach.</p>
@@ -179,7 +179,7 @@
           ("Are the course links real?", "Yes. Links come from web search or a checked starter list and are tested before you see them. The AI never writes links."),
           ("Can I delete my data?", "Yes. Settings → Delete account removes your profile, documents, plans, results, job matches and linked accounts."),
         ] %}
-        <details class="group py-4">
+        <details class="faq group py-4" data-reveal data-reveal-delay="{{ loop.index0 * 50 }}">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg font-medium text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 [&::-webkit-details-marker]:hidden">
             {{ q }}
             <svg class="h-5 w-5 shrink-0 text-slate-400 transition-transform group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
@@ -194,7 +194,7 @@
   {# ------------------------------------------------------------------ closing CTA #}
   <section class="border-t border-slate-200 bg-white">
     <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-indigo-600 px-8 py-10 text-white sm:px-12 md:flex-row md:items-center">
+      <div data-reveal class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-indigo-600 px-8 py-10 text-white sm:px-12 md:flex-row md:items-center">
         <div>
           <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Start with where you are today.</h2>
           <p class="mt-2 text-indigo-100">Set your target role, take the level check and get your first stage in minutes.</p>
@@ -223,16 +223,16 @@
     links.forEach(function (a) { byId[a.dataset.sectionLink] = a; });
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        var link = byId[entry.target.id];
-        if (!link) return;
-        if (entry.isIntersecting) {
-          links.forEach(function (l) { l.classList.remove("nav-link-active"); l.removeAttribute("aria-current"); });
+        if (!entry.isIntersecting) return;
+        var link = byId[entry.target.id];  // none for the hero: back at the top, nothing is active
+        links.forEach(function (l) { l.classList.remove("nav-link-active"); l.removeAttribute("aria-current"); });
+        if (link) {
           link.classList.add("nav-link-active");
           link.setAttribute("aria-current", "true");
         }
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
-    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) observer.observe(el); });
+    ["top"].concat(Object.keys(byId)).forEach(function (id) { var el = document.getElementById(id); if (el) observer.observe(el); });
   })();
 </script>
 {% endblock %}

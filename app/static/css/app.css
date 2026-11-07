@@ -6,9 +6,66 @@
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline-flex; }
 
-/* Smooth swap for HTMX partials */
-.fade-in { animation: fade-in 0.18s ease-out; }
+/* ------------------------------------------------------------------ motion
+   Only transform and opacity move (no layout or repaint work), durations stay short, and
+   everything here has a reduced-motion variant at the end of this block. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @keyframes fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* HTMX partials and status messages fade in where they appear. */
+.fade-in { animation: fade-in 180ms var(--ease-out); }
+.alert-ok, .alert-error { animation: rise-in 220ms var(--ease-out); }
+
+/* Menus open from their trigger; closing is instant so the next click is never waiting. */
+[data-menu-panel] {
+  transform-origin: top left;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+#menu-account { transform-origin: top right; }
+#mobile-menu { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+[data-back-to-top] {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out),
+    background-color 150ms ease, color 150ms ease;
+}
+@starting-style {
+  [data-menu-panel] { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  #mobile-menu { opacity: 0; transform: translateY(-6px); }
+  [data-back-to-top] { opacity: 0; transform: translateY(8px) scale(0.95); }
+}
+
+/* FAQ answers fade in when opened. */
+.faq[open] > :not(summary) { animation: rise-in 200ms var(--ease-out); }
+
+/* Landing sections rise in once as they scroll into view (app.js adds .is-revealed).
+   The hidden start state only applies while <html> has .reveal-on, which the head script
+   sets and removes again if app.js never runs, so content can't stay invisible. */
+.reveal-on [data-reveal] { opacity: 0; transform: translateY(16px); }
+.reveal-on [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Theme switch: a short cross-fade of the whole page (the browser animates a snapshot). */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .alert-ok, .alert-error, .faq[open] > :not(summary) { animation: fade-only 150ms ease; }
+  [data-menu-panel], #mobile-menu, [data-back-to-top] { transition: opacity 120ms ease; }
+  @starting-style {
+    [data-menu-panel], #mobile-menu, [data-back-to-top] { transform: none; }
+  }
+}
+@keyframes fade-only { from { opacity: 0; } to { opacity: 1; } }
 
 /* Landing page */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
