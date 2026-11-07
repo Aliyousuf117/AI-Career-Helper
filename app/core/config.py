@@ -55,7 +55,11 @@ class Settings(BaseSettings):
     tavily_api_key: str = ""
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""
-    rapidapi_key: str = ""
+    adzuna_country: str = "gb"  # Adzuna country site (gb, us, de, ca, au, in, ...)
+    rapidapi_key: str = ""  # JSearch on RapidAPI
+    # Job sources, in order. Key-based ones are skipped without their key. Remotive is opt-in
+    # because its terms forbid showing its jobs to collect sign-ups (see integrations/jobs.py).
+    job_providers: str = "arbeitnow,adzuna,jsearch"
 
     # --- Scheduling and registration (Phase 5) ---
     scheduler_enabled: bool = True  # APScheduler reminders/deadline checks (one app process only)

@@ -24,6 +24,7 @@ from app.api import (
     chat,
     documents,
     health,
+    jobs,
     me,
     pages,
     resources,
@@ -93,6 +94,7 @@ def create_app() -> FastAPI:
     app.include_router(resources.router)
     app.include_router(schedule.router)
     app.include_router(stage_checks.router)
+    app.include_router(jobs.router)
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)

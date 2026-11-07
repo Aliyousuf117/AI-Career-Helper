@@ -1,0 +1,120 @@
+{
+ "data": [
+  {
+   "slug": "forward-deployed-engineer-munich-289153",
+   "company_name": "Auterion",
+   "title": "Forward Deployed Engineer",
+   "description": "&lt;p&gt;As a Forward Deployed Engineer at Auterion, you will play a pivotal role in the successful development, integration and deployment of Auterion-powered drone systems.&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;In this role, you will collaborate closely with the production, hardware engineering, and firmware/software teams, as well as operations, ensuring that every platform transitions smoothly from an airframe concept into a fully validated flying robot ready for deployment. You will serve as the primary technical interface for partners, work closely with them to understand their technical requirements, configure and adapt existing solutions, contribute to core software development, and ensure successful implementation.&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;This role is ideal for an engineer who enjoys combining hands-on technical work with customer collaboration and system-level problem solving, bridging the gap between hardware, firmware, and real-world flight performance.&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Responsibilities and Duties&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Operate in a highly hands-on environment with evolving system requirements, rapidly iterating across hardware and software integration challenges.&lt;/li&gt;\n&lt;li&gt;Manage software releases and perform firmware flashing and configuration using PX4 or adjacent autopilot ecosystems, including sensor calibration, ESC tuning, and system bring-up.&lt;/li&gt;\n&lt;li&gt;Provide deep avionics and airframe exp",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/auterion/forward-deployed-engineer-munich-289153",
+   "tags": [
+    "Engineering"
+   ],
+   "job_types": [],
+   "location": "Munich",
+   "created_at": 1794045313
+  },
+  {
+   "slug": "legal-engineer-product-specialist-munich-252017",
+   "company_name": "Harvey",
+   "title": "Legal Engineer, Product Specialist",
+   "description": "<h1><strong>Why Harvey</strong></h1><p style=\"min-height:1.5em\">At Harvey, we’re transforming how legal and professional services operate. By combining frontier agentic AI, an enterprise-grade platform, and deep domain expertise, we’re reshaping how critical knowledge work gets done for decades to come.</p><p style=\"min-height:1.5em\">This is a rare chance to help build a generational company at a true inflection point. We have strong product-market fit and world-class investor support. We’re scaling fast and defining a new category in real time. The work is ambitious, the bar is high, and the opportunity for growth — personal, professional, and financial — is unmatched.</p><p style=\"min-height:1.5em\">Our team moves fast, takes ownership, and is deeply committed to the mission — operating with intensity, staying close to our customers, and pushing each other for excellence. We live by three values: Decisiveness, Simplicity, and Job's Not Finished. We act quickly on clear judgment over perfect information, we believe simplicity is what scales, and we're never satisfied with where we are. If you want to do the best work of your career alongside people who share that drive, we'd love to build with you.</p><p style=\"min-height:1.5em\">At Harvey, the future of professional services is being written today — and we’re just getting started.</p><p style=\"min-height:1.5em\"></p><h1><strong>Role Overview</strong></h1><p style=\"min-height:1.5em\">Harvey’s Legal Engineer - Product Specialists",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/harvey/legal-engineer-product-specialist-munich-252017",
+   "tags": [
+    "Go to Market"
+   ],
+   "job_types": [
+    "Full Time"
+   ],
+   "location": "Munich",
+   "created_at": 1794044418
+  },
+  {
+   "slug": "mechanical-engineer-munich-186615",
+   "company_name": "Tactiliarobotics",
+   "title": "Mechanical Engineer (f/m/d)",
+   "description": "<h2><strong>About TACTILIA</strong></h2><p style=\"min-height:1.5em\">At TACTILIA, we are building the industry-ready robotic hand that closes one of the biggest gaps in Physical AI. Spun out of SCHUNK, the global market leader in gripping technology, we combine a decade of robotic-hand expertise and real industrial access with the speed and ambition of a deep-tech startup.</p><p style=\"min-height:1.5em\">This isn't a research project waiting for its first customer. We already have a product, customers are ready to use it, and we are launching now. Your work will directly shape the electronics, actuators, and embedded systems that make that possible.</p><p style=\"min-height:1.5em\">You will join at the moment when the hard engineering questions become real product decisions: how do we make a highly capable robotic hand reliable, manufacturable, serviceable, and simple enough to deploy on a real shop floor?</p><p style=\"min-height:1.5em\"></p><h2><strong>The Role</strong></h2><p style=\"min-height:1.5em\">You design the mechanics of our robotic hands — from the kinematics of a single finger to a complete hand ready for series production.</p><p style=\"min-height:1.5em\">Multiple drives, gear trains, tendons, tactile sensors and electronics have to fit into a human-sized envelope while surviving hundreds of thousands of cycles. Every millimetre matters, and almost every design decision affects another discipline.</p><p style=\"min-height:1.5em\">You work hands-on between CAD, test rig and",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/tactiliarobotics/mechanical-engineer-munich-186615",
+   "tags": [
+    "R&D"
+   ],
+   "job_types": [
+    "Full Time"
+   ],
+   "location": "Munich",
+   "created_at": 1794044417
+  },
+  {
+   "slug": "technical-support-engineer-germany-44509",
+   "company_name": "Sereact GmbH",
+   "title": "Technical Support Engineer (m/f/d)",
+   "description": "<h1><strong>Who We Are</strong></h1><p style=\"min-height:1.5em\">We are a fast-growing embodied AI company building robots that reason and act in real warehouse and factory environments. Our AI-powered systems help businesses streamline operations, boost productivity and transform physical work.<br /></p><h1><strong>Overview</strong></h1><p style=\"min-height:1.5em\">We are seeking a highly motivated and technically strong individual to join our Technical Support team. You will be responsible for providing exceptional support to our customers, ensuring smooth operation and rapid resolution of technical issues. You will remotely access and diagnose robots using tools like SSH, Docker and Python and guiding customers through structured problem-solving processes on-site and collaborating with internal teams to resolve complex hardware and software issues. This role involves significant travel (approximately 50-75%) to customer sites across Europe.<br /></p><h1><strong>Your Responsibilities</strong></h1><p style=\"min-height:1.5em\"><strong>Support</strong>:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Provide first-line technical support to customers for our AI robotics systems.</p></li><li><p style=\"min-height:1.5em\">Serve as the primary point of contact for customers, delivering technical support with a focus on clear communication, active listening, and empathetic problem-solving to ensure a positive customer experience.</p></li><li><p style=\"min-height:1.5em\">D",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/sereact-gmbh/technical-support-engineer-germany-44509",
+   "tags": [
+    "Operations"
+   ],
+   "job_types": [
+    "Full Time"
+   ],
+   "location": "Germany",
+   "created_at": 1794044416
+  },
+  {
+   "slug": "pflichtpraktikum-recruiting-ki-berlin-152619",
+   "company_name": "Leon Feig Recruitment Services",
+   "title": "Pflichtpraktikum Recruiting & KI (m/w/d)",
+   "description": "<h2><strong>Deine Aufgaben im Praktikum</strong></h2><p>Ich bin Leon, selbstständiger Personalvermittler im Raum München. Ich besetze Stellen vom Handwerk bis IT, dazu Projekte im Executive Bereich. Bei mir lernst du das komplette Handwerk der Personalvermittlung von innen, nicht als Zuschauer, sondern mit eigener Verantwortung ab Woche eins.</p><p>Dein Kernprojekt ist der Ausbau unserer Neukundengewinnung über persönlich adressierte Briefe an Geschäftsführer, gestartet in der Region München, inzwischen deutschlandweit im Ausbau. Ein Kanal, der bei uns nachweislich funktioniert.</p><p>Konkret heißt das:</p><ul><li><p>Du steuerst die Firmenrecherche: Die Fleißarbeit übernimmt KI, du prüfst die Ergebnisse und entscheidest, wer angeschrieben wird. Wie das geht, zeige ich dir</p></li><li><p>Du bereitest die Briefe vor, bis zum druckfertigen Dokument</p></li><li><p>Du übernimmst die Nachfässe über LinkedIn und andere Kanäle und hältst nach, wer reagiert</p></li><li><p>Du hältst unsere Pipeline sauber und weißt jederzeit, welche Firma wo im Prozess steht</p></li><li><p>Claude, Gemini und Co sind bei uns Standardwerkzeuge, die Abos bekommst du von mir gestellt</p></li></ul><p>Weil du Vollzeit dabei bist, bleibt es nicht bei einem Thema. Je nachdem, was dir liegt, übernimmst du mit der Zeit weitere Bereiche: Aufbau unseres Instagram Kanals, Kandidatensuche über Indeed und LinkedIn, erste eigene Ansprachen, später auch Telefonate und Kandidatengespräche. Du siehst bei mir, wie Akquise",
+   "remote": true,
+   "url": "https://www.arbeitnow.com/jobs/companies/leon-feig-recruitment-services/pflichtpraktikum-recruiting-ki-berlin-152619",
+   "tags": [
+    "Remote",
+    "Recruitment and Selection"
+   ],
+   "job_types": [
+    "Praktikum",
+    "internship",
+    "hilfstätigkeit / student"
+   ],
+   "location": "Berlin",
+   "created_at": 1794052872
+  },
+  {
+   "slug": "werkstudent-recruiting-ki-berlin-355602",
+   "company_name": "Leon Feig Recruitment Services",
+   "title": "Werkstudent Recruiting & KI (m/w/d)",
+   "description": "<h2><strong>Deine Aufgaben im Team</strong></h2><p>Ich bin Leon, selbstständiger Personalvermittler im Raum München. Ich besetze Stellen vom Handwerk über Physiotherapie bis IT, dazu Projekte im Executive Bereich. Du steuerst bei mir die Neukundengewinnung über persönlich adressierte Briefe an Geschäftsführer, gestartet in der Region München, inzwischen deutschlandweit im Ausbau. Ein Kanal, der bei uns nachweislich funktioniert.</p><p></p><p>Konkret heißt das:</p><ul><li><p>Du steuerst die Firmenrecherche: Die Fleißarbeit übernimmt KI, du prüfst die Ergebnisse und entscheidest, wer angeschrieben wird. Wie das geht, zeige ich dir</p></li><li><p>Du bereitest die Briefe vor, bis zum druckfertigen Dokument</p></li><li><p>Du übernimmst die Nachfässe über LinkedIn und andere Kanäle und hältst nach, wer reagiert</p></li><li><p>Du hältst unsere Pipeline sauber und weißt jederzeit, welche Firma wo im Prozess steht</p></li><li><p>Claude, Gemini und Co sind bei uns Standardwerkzeuge, die Abos bekommst du von mir gestellt</p></li></ul><p>Die Rolle ist bewusst auf Entwicklung ausgelegt: Wenn es gut läuft, stehen dir alle Richtungen offen, vom Aufbau unseres Instagram-Kanals über Kandidatensuche auf Indeed bis zu eigenen Ansprachen und Telefonaten. Genauso in Ordnung ist es, wenn du bei 10 bis 15 Stunden bleibst und den Briefkanal sauber fährst. Beides passt.</p><p></p><p><strong>Das bringst du mit</strong></p><ul><li><p>Du bist eingeschriebene Studentin oder eingeschriebener Student, bevo",
+   "remote": true,
+   "url": "https://www.arbeitnow.com/jobs/companies/leon-feig-recruitment-services/werkstudent-recruiting-ki-berlin-355602",
+   "tags": [
+    "Remote",
+    "Recruitment and Selection"
+   ],
+   "job_types": [
+    "Werkstudent",
+    "working student",
+    "hilfstätigkeit / student"
+   ],
+   "location": "Berlin",
+   "created_at": 1794051051
+  }
+ ],
+ "links": {
+  "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+  "last": null,
+  "prev": null,
+  "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+ },
+ "meta": {
+  "current_page": 1,
+  "current_page_url": "https://www.arbeitnow.com/api/job-board-api?page=1",
+  "from": 1,
+  "path": "https://www.arbeitnow.com/api/job-board-api",
+  "per_page": 300,
+  "to": 300,
+  "terms": "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com",
+  "info": "Jobs are updated every hour and order by the `created_at` timestamp. Use `?page=` to paginate. Read more information here: https://www.arbeitnow.com/blog/job-board-api"
+ }
+}

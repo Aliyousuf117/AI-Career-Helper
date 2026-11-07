@@ -122,6 +122,7 @@ class JobMatchStatus(enum.StrEnum):
     INTERVIEW = "interview"
     REJECTED = "rejected"
     OFFER = "offer"
+    DISMISSED = "dismissed"  # "not for me": never suggested again
 
 
 class ApprovalStatus(enum.StrEnum):

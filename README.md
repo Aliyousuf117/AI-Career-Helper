@@ -17,7 +17,7 @@ do next, and where can I apply?"*
 | 4 | Resource search and ranking | ✅ done |
 | 5 | Google Calendar + approved auto-registration | ✅ done |
 | 6 | Quizzes / coding tasks, scoring, stage progression | ✅ done |
-| 7 | Job matching (legal providers + LinkedIn search links) | ⏳ |
+| 7 | Job matching (legal providers + LinkedIn search links) | ✅ done |
 | 8 | Career agent: profile optimizer, CV generator, approval queue | ⏳ |
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ⏳ |
 | 10 | Testing, Docker, CI, README, demo script | ⏳ |
@@ -250,6 +250,36 @@ At the end of each roadmap stage, open **Roadmap** and press **Take the stage ch
 
 The sandbox is a reasonable guard for a single-server demo, not a hard security boundary. For a public
 multi-user deployment, run the checks in a container with no network (planned for Phase 10).
+
+## Phase 7: job matching
+
+Open **Jobs** (`/jobs`). The page shows how ready you are for your target role (computed now from the gap
+analysis; matching works best from 60 %, or once every roadmap stage is complete), then **Find jobs**
+searches the switched-on sources and keeps the best 25 matches.
+
+| Part | How it works | Where |
+|------|--------------|-------|
+| Sources | One `JobProvider` interface. **Arbeitnow** (free, no key; on by default), **Adzuna** (`ADZUNA_APP_ID/KEY`, `ADZUNA_COUNTRY`), **JSearch** via RapidAPI (`RAPIDAPI_KEY`), **Remotive** (opt-in). Choose with `JOB_PROVIDERS`. Each source can fail without breaking the search; responses are cached (Arbeitnow 1 h, Remotive 6 h, others 1 h) and retried with backoff. Only the role and location you type are sent. | `app/integrations/jobs.py` |
+| Terms | Every card links to the original listing and names its source. Adzuna cards show a "Jobs by Adzuna" label linked to Adzuna (their terms). Remotive is off by default: its terms forbid showing its jobs "in order to collect signups", allow at most ~4 requests a day and require a link back. No LinkedIn scraping or unofficial API: LinkedIn appears only as normal *search links* you open yourself. | |
+| Skills in a job | Taxonomy skills whose names/aliases appear in the title, tags or text (deterministic; job text is never sent to the AI). | `taxonomy_service.find_skills_in_text` |
+| Score | Skill fit 50 % (your level vs. the level the post likely expects: junior = beginner, senior = advanced, capped by your role's target; verified skills count fully, few named skills are pulled towards neutral) + title fit with your target role 25 % + seniority vs. your experience 15 % + location/remote 10 %. Senior posts with under two years' experience are scaled down. | `score_job` |
+| Relevance | A job is kept only if its title matches the role, or it mentions at least two of the role's skills including one of its three main skills (so "Mechanical Engineer" or customer-service posts don't appear). Copies of the same post (title + company) are shown once. | `title_fit`, `search` |
+| Explanation | Built from the computed facts only: which skills you have (and which are verified by a level/stage check), which are below the level needed ("level up"), which are missing, seniority and location notes. | `Scored.explanation` |
+| Tracking | Save a job, move it through applied / interview / offer / rejected, or hide it ("Not for me", never suggested again). Searching again keeps saved and hidden jobs. The full application tracker comes with Phase 9. | `/jobs/{id}/status` |
+
+JSON API: `POST /api/v1/jobs/search` (`keywords`, `location`, `remote_only`), `GET /api/v1/jobs/matches`.
+
+Verified: Arbeitnow and Remotive were called live (real responses saved as test fixtures). Adzuna's fields and
+terms come from its documentation; JSearch's from OpenWeb Ninja's published spec. Neither has been run
+with a real key yet.
+
+## Demo (Phase 7)
+
+1. Log in as the demo user, set a target role and take the level check (or pass a stage check) so you
+   have some skills, then open **Jobs**.
+2. Press **Find jobs** (Arbeitnow needs no key). Read a card's explanation, open the job, try
+   **Search similar on LinkedIn**, **Save** one and move it to *Applied*, and hide another with **Not for me**.
+3. Press **Find jobs** again: the saved job keeps its status and the hidden one stays hidden.
 
 ## Demo (Phase 6)
 

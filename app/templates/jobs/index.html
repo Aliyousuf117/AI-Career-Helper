@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Jobs · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold">Job matches</h1>
+<p class="text-sm text-slate-600">Openings from legal job sources, scored against your skills and experience, with what fits and what's still missing. We never scrape LinkedIn; the LinkedIn links open a normal LinkedIn search for you.</p>
+
+{% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
+{% if summary %}
+<div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700" role="status">
+  Looked at {{ summary.found }} job{{ "" if summary.found == 1 else "s" }} from {{ summary.providers | join(", ") }}; {{ summary.kept }} match{{ "" if summary.kept == 1 else "es" }} your target role{% if summary.new %} ({{ summary.new }} new){% endif %}.
+  {% if summary.failed %}<span class="text-amber-700">{{ summary.failed | join(", ") }} didn't respond this time; try again later.</span>{% endif %}
+  {% if not summary.kept %}Nothing matched well, so your list stays as it was. Try another location or the remote-only option.{% endif %}
+</div>
+{% endif %}
+
+<!-- Readiness -->
+<section class="card mt-6">
+  {% if not ready.role %}
+  <h2 class="font-semibold">Choose a target role first</h2>
+  <p class="mt-1 text-sm text-slate-600">Jobs are compared with your target role. Set it on your <a class="text-indigo-700 underline" href="/profile/edit">profile</a> or build a <a class="text-indigo-700 underline" href="/roadmap">roadmap</a>.</p>
+  {% else %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h2 class="font-semibold">Ready for {{ ready.role.name }}?</h2>
+      {% if ready.ready %}
+      <p class="text-sm text-emerald-700">{% if ready.all_stages_done %}You've completed every roadmap stage.{% else %}Your skills cover {{ ready.readiness }}% of what this role needs.{% endif %} Good time to apply.</p>
+      {% else %}
+      <p class="text-sm text-amber-700">Your skills cover {{ ready.readiness }}% of what this role needs; matching works best from {{ threshold }}%. You can still look, to see what employers ask for.</p>
+      {% if ready.missing %}<p class="mt-1 text-xs text-slate-600">Biggest gaps: {{ ready.missing | join(", ") }}. <a href="/roadmap" class="text-indigo-700 underline">Keep going with your roadmap</a>.</p>{% endif %}
+      {% endif %}
+    </div>
+    <span class="text-3xl font-bold tabular-nums {% if ready.ready %}text-emerald-700{% else %}text-slate-700{% endif %}">{{ ready.readiness }}%</span>
+  </div>
+  <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200"><div class="h-2 rounded-full {% if ready.ready %}bg-emerald-500{% else %}bg-indigo-600{% endif %}" style="width: {{ ready.readiness }}%"></div></div>
+
+  <form method="post" action="/jobs/search" class="mt-5 grid gap-4 sm:grid-cols-3 sm:items-end"
+        onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Searching…';">
+    <div><label class="label" for="keywords">Role</label><input class="input" id="keywords" name="keywords" value="{{ ready.role.name }}" maxlength="100"></div>
+    <div><label class="label" for="location">Location <span class="font-normal text-slate-400">(optional)</span></label><input class="input" id="location" name="location" value="{{ profile.location or '' }}" maxlength="100" placeholder="City, Country"></div>
+    <div class="flex flex-wrap items-center gap-3">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remote_only" value="true" class="rounded border-slate-300"> Remote only</label>
+      <button type="submit" class="btn-primary" {% if not providers %}disabled{% endif %}>Find jobs</button>
+    </div>
+  </form>
+  <p class="mt-3 text-xs text-slate-500">
+    {% if providers %}Sources: {% for p in providers %}<a href="{{ p.attribution.url }}" target="_blank" rel="noopener noreferrer" class="underline">{{ p.attribution.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}. Only the role and location you type are sent to them.
+    {% else %}No job source is switched on (JOB_PROVIDERS in .env).{% endif %}
+    {% if linkedin_role %} · <a href="{{ linkedin_role }}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline">Search {{ ready.role.name }} jobs on LinkedIn</a>{% endif %}
+  </p>
+  {% endif %}
+</section>
+
+{% if tracked %}
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">Saved and applied</h2>
+  <div class="mt-3 grid gap-4 lg:grid-cols-2">{% for m in tracked %}{% include "jobs/_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">Best matches</h2>
+  {% if suggested %}
+  <div class="mt-3 grid gap-4 lg:grid-cols-2">{% for m in suggested %}{% include "jobs/_card.html" %}{% endfor %}</div>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-600">No matches yet. Press <strong>Find jobs</strong>.</p>
+  {% endif %}
+</section>
+
+<p class="mt-8 text-xs text-slate-500">
+  Match scores compare the skills a listing mentions with your profile (50%), how closely the title fits your target role (25%), seniority against your experience (15%) and location (10%).
+  They're a guide, not a hiring prediction. Listings come from the sources named on each card; check details and apply on the original page.
+</p>
+{% endblock %}

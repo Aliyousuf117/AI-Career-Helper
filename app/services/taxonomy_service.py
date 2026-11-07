@@ -136,7 +136,7 @@ def find_skills_in_text(text: str, skills: list[Skill]) -> dict[str, str]:
     found: dict[str, str] = {}
     for skill in skills:
         for alias in [skill.name.lower(), *skill.alias_list]:
-            if len(alias) < 2:
+            if len(alias) < 2 or alias not in lowered:  # cheap check before the regex
                 continue
             if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", lowered):
                 found[skill.key] = alias
