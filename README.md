@@ -16,7 +16,7 @@ do next, and where can I apply?"*
 | 3 | Gap analysis + three-stage roadmap | ✅ done |
 | 4 | Resource search and ranking | ✅ done |
 | 5 | Google Calendar + approved auto-registration | ✅ done |
-| 6 | Quizzes / coding tasks, scoring, stage progression | ⏳ |
+| 6 | Quizzes / coding tasks, scoring, stage progression | ✅ done |
 | 7 | Job matching (legal providers + LinkedIn search links) | ⏳ |
 | 8 | Career agent: profile optimizer, CV generator, approval queue | ⏳ |
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ⏳ |
@@ -235,6 +235,27 @@ or set `PLAYWRIGHT_CHANNEL=msedge` (or `chrome`) to use one that's already insta
 `alembic upgrade head` to add the Phase 5 columns and the `notifications` table.
 
 The real-browser test is opt-in: `ACH_BROWSER_TESTS=1 PLAYWRIGHT_CHANNEL=msedge pytest tests/test_registration.py -k real_browser`.
+
+## Phase 6: stage checks and progression
+
+At the end of each roadmap stage, open **Roadmap** and press **Take the stage check** on the current stage.
+
+| Part | How it works | Where |
+|------|--------------|-------|
+| Questions | Up to 6 core skills of the stage, each at the stage's target level: one multiple-choice question and one short written answer, plus up to 2 coding tasks (Python, or SQL against a small in-memory database). With `ANTHROPIC_API_KEY`, Claude writes the multiple-choice and short-answer questions (`stage_test.v1`); coding tasks always come from the vetted bank `data/stage_test_bank.json` (18 tasks, 20 short-answer rubrics), whose reference solutions are checked by the tests. Answers, rubrics and hidden tests never reach the browser. | `services/stage_check.py` |
+| Code sandbox | Your code runs in a separate `python -I -B -S` process in an empty temporary folder with no environment variables (no secrets), a 6-second timeout, capped output and, on Linux/macOS, CPU/memory/file limits. An audit hook blocks network, subprocesses, file writes, reading files outside the standard library, `ctypes` and frame inspection. SQL runs read-only (an authorizer allows only SELECT). **Run example tests** shows the visible tests; more hidden tests run when you submit. | `services/sandbox.py` |
+| Marking | Multiple choice: exact. Short answers: a rubric of 2-4 key points; Claude decides which points your answer covers (your answer is fenced as data, `stage_grade.v1`), or keywords decide without a key. Code: share of tests passed. Points: 1 / 2 / 3. | `submit`, `keyword_grade`, `ai_grade` |
+| Pass rule | At least 70% overall **and** at least 50% in every skill. | `decide` |
+| Progression | Passing completes the stage, unlocks the next one and saves the stage level as quiz evidence for skills scored 70%+ (levels only go up; quiz evidence doesn't mark the roadmap as out of date). Failing shows each weak skill with resources saved for it and a link to find more. Three attempts per stage per 24 hours. | `_advance`, `_record_skills` |
+
+The sandbox is a reasonable guard for a single-server demo, not a hard security boundary. For a public
+multi-user deployment, run the checks in a container with no network (planned for Phase 10).
+
+## Demo (Phase 6)
+
+1. Build a roadmap (Phase 3 demo) and open **Roadmap** → **Take the stage check** → **Start the check**.
+2. In a coding task, press **Run example tests** with the starter code (fails), then write a solution and run again.
+3. Submit. Answer some questions badly to see the weak-skill feedback; pass to see stage 2 unlock on the roadmap.
 
 ## Demo (Phase 5)
 

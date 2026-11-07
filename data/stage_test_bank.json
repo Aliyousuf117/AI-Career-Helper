@@ -1,0 +1,1185 @@
+{
+ "version": 1,
+ "note": "Stage-check bank: vetted coding tasks (with reference solutions checked by tests) and short-answer rubrics. Answers, solutions, rubrics and hidden tests are never sent to the browser.",
+ "sql_fixture": "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT, hours INTEGER);\nCREATE TABLE enrollments (student_id INTEGER, course_id INTEGER, grade REAL);\nINSERT INTO students VALUES (1, 'Sara', 'Muscat'), (2, 'Omar', 'Muscat'), (3, 'Lina', 'Sohar'), (4, 'Aisha', 'Muscat');\nINSERT INTO courses VALUES (1, 'Python 101', 20), (2, 'Data Analysis', 30), (3, 'Git Basics', 5);\nINSERT INTO enrollments VALUES (1, 1, 95), (1, 2, 90), (2, 1, 85), (3, 1, 60), (3, 2, 70);\n",
+ "sql_schema": "students(id, name, city)\ncourses(id, title, hours)\nenrollments(student_id, course_id, grade)",
+ "code": [
+  {
+   "id": "py-syntax-1",
+   "skill_key": "python.syntax",
+   "difficulty": 1,
+   "language": "python",
+   "title": "Pass or fail",
+   "prompt": "Write a function `grade(score)` that returns the string \"pass\" when `score` is 50 or more, and \"fail\" otherwise.",
+   "starter": "def grade(score):\n    # your code here\n    pass\n",
+   "solution": "def grade(score):\n    return \"pass\" if score >= 50 else \"fail\"\n",
+   "tests": [
+    {
+     "name": "grade(75) is pass",
+     "code": "assert grade(75) == 'pass'",
+     "visible": true
+    },
+    {
+     "name": "grade(10) is fail",
+     "code": "assert grade(10) == 'fail'",
+     "visible": true
+    },
+    {
+     "name": "50 is the boundary",
+     "code": "assert grade(50) == 'pass' and grade(49) == 'fail'",
+     "visible": false
+    },
+    {
+     "name": "works with decimals",
+     "code": "assert grade(49.9) == 'fail'",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-syntax-2",
+   "skill_key": "python.syntax",
+   "difficulty": 2,
+   "language": "python",
+   "title": "Count vowels",
+   "prompt": "Write `count_vowels(text)` that returns how many vowels (a, e, i, o, u; upper or lower case) are in `text`.",
+   "starter": "def count_vowels(text):\n    pass\n",
+   "solution": "def count_vowels(text):\n    return sum(1 for c in text.lower() if c in 'aeiou')\n",
+   "tests": [
+    {
+     "name": "count_vowels('hello') == 2",
+     "code": "assert count_vowels('hello') == 2",
+     "visible": true
+    },
+    {
+     "name": "upper case counts",
+     "code": "assert count_vowels('AEIOU') == 5",
+     "visible": true
+    },
+    {
+     "name": "empty text",
+     "code": "assert count_vowels('') == 0",
+     "visible": false
+    },
+    {
+     "name": "no vowels",
+     "code": "assert count_vowels('rhythm') == 0",
+     "visible": false
+    },
+    {
+     "name": "sentence",
+     "code": "assert count_vowels('Python is Fun!') == 3",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-syntax-3",
+   "skill_key": "python.syntax",
+   "difficulty": 3,
+   "language": "python",
+   "title": "Parse a duration",
+   "prompt": "Write `to_minutes(text)` that converts durations like \"1h30m\", \"45m\" or \"2h\" into a whole number of minutes. Raise `ValueError` for anything else (for example \"\" or \"ten\").",
+   "starter": "def to_minutes(text):\n    pass\n",
+   "solution": "import re\n\ndef to_minutes(text):\n    m = re.fullmatch(r'(?:(\\d+)h)?(?:(\\d+)m)?', text.strip())\n    if not text.strip() or not m or not (m.group(1) or m.group(2)):\n        raise ValueError(text)\n    return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)\n",
+   "tests": [
+    {
+     "name": "'1h30m' is 90",
+     "code": "assert to_minutes('1h30m') == 90",
+     "visible": true
+    },
+    {
+     "name": "'45m' is 45",
+     "code": "assert to_minutes('45m') == 45",
+     "visible": true
+    },
+    {
+     "name": "'2h' is 120",
+     "code": "assert to_minutes('2h') == 120",
+     "visible": false
+    },
+    {
+     "name": "bad input raises ValueError",
+     "code": "for bad in ['', 'ten', 'h', '5x']:\n    try:\n        to_minutes(bad)\n    except ValueError:\n        continue\n    raise AssertionError(f'no ValueError for {bad!r}')",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-ds-1",
+   "skill_key": "python.data_structures",
+   "difficulty": 1,
+   "language": "python",
+   "title": "Unique and sorted",
+   "prompt": "Write `unique_sorted(nums)` that returns a new list with the numbers from `nums`, without duplicates, smallest first.",
+   "starter": "def unique_sorted(nums):\n    pass\n",
+   "solution": "def unique_sorted(nums):\n    return sorted(set(nums))\n",
+   "tests": [
+    {
+     "name": "[3, 1, 3, 2]",
+     "code": "assert unique_sorted([3, 1, 3, 2]) == [1, 2, 3]",
+     "visible": true
+    },
+    {
+     "name": "empty list",
+     "code": "assert unique_sorted([]) == []",
+     "visible": true
+    },
+    {
+     "name": "returns a list",
+     "code": "assert isinstance(unique_sorted((2, 2)), list)",
+     "visible": false
+    },
+    {
+     "name": "negatives",
+     "code": "assert unique_sorted([0, -1, -1, 5]) == [-1, 0, 5]",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-ds-2",
+   "skill_key": "python.data_structures",
+   "difficulty": 2,
+   "language": "python",
+   "title": "Word counts",
+   "prompt": "Write `word_counts(text)` that returns a dict mapping each word (lower case) to how many times it appears. Ignore the punctuation marks . , ! ?",
+   "starter": "def word_counts(text):\n    pass\n",
+   "solution": "def word_counts(text):\n    counts = {}\n    for ch in '.,!?':\n        text = text.replace(ch, ' ')\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n",
+   "tests": [
+    {
+     "name": "simple",
+     "code": "assert word_counts('a b a') == {'a': 2, 'b': 1}",
+     "visible": true
+    },
+    {
+     "name": "case and punctuation",
+     "code": "assert word_counts('Hi, hi! HI?') == {'hi': 3}",
+     "visible": true
+    },
+    {
+     "name": "empty text",
+     "code": "assert word_counts('') == {}",
+     "visible": false
+    },
+    {
+     "name": "sentence",
+     "code": "assert word_counts('The cat. The dog.') == {'the': 2, 'cat': 1, 'dog': 1}",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-ds-3",
+   "skill_key": "python.data_structures",
+   "difficulty": 3,
+   "language": "python",
+   "title": "Merge intervals",
+   "prompt": "Write `merge(intervals)` that takes a list of `(start, end)` tuples and returns a sorted list of tuples where overlapping or touching intervals are merged.",
+   "starter": "def merge(intervals):\n    pass\n",
+   "solution": "def merge(intervals):\n    out = []\n    for s, e in sorted(intervals):\n        if out and s <= out[-1][1]:\n            out[-1] = (out[-1][0], max(out[-1][1], e))\n        else:\n            out.append((s, e))\n    return out\n",
+   "tests": [
+    {
+     "name": "overlap",
+     "code": "assert merge([(1, 3), (2, 6)]) == [(1, 6)]",
+     "visible": true
+    },
+    {
+     "name": "no overlap",
+     "code": "assert merge([(5, 6), (1, 2)]) == [(1, 2), (5, 6)]",
+     "visible": true
+    },
+    {
+     "name": "touching",
+     "code": "assert merge([(1, 2), (2, 4)]) == [(1, 4)]",
+     "visible": false
+    },
+    {
+     "name": "contained",
+     "code": "assert merge([(1, 10), (2, 3), (11, 12)]) == [(1, 10), (11, 12)]",
+     "visible": false
+    },
+    {
+     "name": "empty",
+     "code": "assert merge([]) == []",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-fn-1",
+   "skill_key": "python.functions",
+   "difficulty": 1,
+   "language": "python",
+   "title": "Default arguments",
+   "prompt": "Write `apply_discount(price, percent=10)` that returns the price after taking off `percent` percent, rounded to 2 decimals.",
+   "starter": "def apply_discount(price, percent=10):\n    pass\n",
+   "solution": "def apply_discount(price, percent=10):\n    return round(price * (100 - percent) / 100, 2)\n",
+   "tests": [
+    {
+     "name": "default 10%",
+     "code": "assert apply_discount(50) == 45.0",
+     "visible": true
+    },
+    {
+     "name": "custom percent",
+     "code": "assert apply_discount(80, 25) == 60.0",
+     "visible": true
+    },
+    {
+     "name": "rounding",
+     "code": "assert apply_discount(9.99, 15) == 8.49",
+     "visible": false
+    },
+    {
+     "name": "keyword argument",
+     "code": "assert apply_discount(price=10, percent=0) == 10",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-fn-2",
+   "skill_key": "python.functions",
+   "difficulty": 2,
+   "language": "python",
+   "title": "A counter closure",
+   "prompt": "Write `make_counter(start=0)` that returns a function. Each call of that function returns the next number: start+1, start+2, ... Separate counters must not share state.",
+   "starter": "def make_counter(start=0):\n    pass\n",
+   "solution": "def make_counter(start=0):\n    n = start\n    def step():\n        nonlocal n\n        n += 1\n        return n\n    return step\n",
+   "tests": [
+    {
+     "name": "counts up",
+     "code": "c = make_counter()\nassert [c(), c(), c()] == [1, 2, 3]",
+     "visible": true
+    },
+    {
+     "name": "custom start",
+     "code": "c = make_counter(10)\nassert c() == 11",
+     "visible": true
+    },
+    {
+     "name": "independent counters",
+     "code": "a, b = make_counter(), make_counter()\na(); a()\nassert b() == 1 and a() == 3",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-fn-3",
+   "skill_key": "python.functions",
+   "difficulty": 3,
+   "language": "python",
+   "title": "A caching decorator",
+   "prompt": "Write a decorator `memoize` that caches a function's results by its positional arguments, so calling it again with the same arguments doesn't run the function again. Keep the wrapped function's `__name__`.",
+   "starter": "def memoize(func):\n    pass\n",
+   "solution": "import functools\n\ndef memoize(func):\n    cache = {}\n    @functools.wraps(func)\n    def wrapper(*args):\n        if args not in cache:\n            cache[args] = func(*args)\n        return cache[args]\n    return wrapper\n",
+   "tests": [
+    {
+     "name": "returns the right value",
+     "code": "@memoize\ndef sq(x):\n    return x * x\nassert sq(4) == 16",
+     "visible": true
+    },
+    {
+     "name": "runs once per argument",
+     "code": "calls = []\n@memoize\ndef f(x):\n    calls.append(x)\n    return x + 1\nf(1); f(1); f(2); f(1)\nassert calls == [1, 2]",
+     "visible": true
+    },
+    {
+     "name": "keeps the name",
+     "code": "@memoize\ndef hello():\n    return 'hi'\nassert hello.__name__ == 'hello'",
+     "visible": false
+    },
+    {
+     "name": "several arguments",
+     "code": "calls = []\n@memoize\ndef add(a, b):\n    calls.append((a, b))\n    return a + b\nassert add(1, 2) == 3 and add(1, 2) == 3 and add(2, 1) == 3\nassert len(calls) == 2",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-oop-1",
+   "skill_key": "python.oop",
+   "difficulty": 1,
+   "language": "python",
+   "title": "A Rectangle class",
+   "prompt": "Write a class `Rectangle` created with `Rectangle(width, height)` that has a method `area()` and a method `is_square()`.",
+   "starter": "class Rectangle:\n    pass\n",
+   "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def is_square(self):\n        return self.width == self.height\n",
+   "tests": [
+    {
+     "name": "area",
+     "code": "assert Rectangle(3, 4).area() == 12",
+     "visible": true
+    },
+    {
+     "name": "square",
+     "code": "assert Rectangle(2, 2).is_square() and not Rectangle(2, 3).is_square()",
+     "visible": true
+    },
+    {
+     "name": "attributes",
+     "code": "r = Rectangle(5, 1)\nassert (r.width, r.height) == (5, 1)",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-oop-2",
+   "skill_key": "python.oop",
+   "difficulty": 2,
+   "language": "python",
+   "title": "A bank account",
+   "prompt": "Write a class `Account` with `deposit(amount)` and `withdraw(amount)` methods and a read-only `balance` property. Withdrawing more than the balance, or depositing/withdrawing an amount of 0 or less, must raise `ValueError`.",
+   "starter": "class Account:\n    pass\n",
+   "solution": "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError('amount must be positive')\n        self._balance += amount\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self._balance:\n            raise ValueError('invalid amount')\n        self._balance -= amount\n",
+   "tests": [
+    {
+     "name": "deposit and withdraw",
+     "code": "a = Account()\na.deposit(100)\na.withdraw(30)\nassert a.balance == 70",
+     "visible": true
+    },
+    {
+     "name": "overdraft raises ValueError",
+     "code": "a = Account()\ntry:\n    a.withdraw(1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('no ValueError')",
+     "visible": true
+    },
+    {
+     "name": "negative deposit raises",
+     "code": "a = Account()\ntry:\n    a.deposit(-5)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('no ValueError')",
+     "visible": false
+    },
+    {
+     "name": "balance is read-only",
+     "code": "a = Account()\ntry:\n    a.balance = 10\nexcept AttributeError:\n    pass\nelse:\n    raise AssertionError('balance could be set')",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-oop-3",
+   "skill_key": "python.oop",
+   "difficulty": 3,
+   "language": "python",
+   "title": "An inventory with dunder methods",
+   "prompt": "Write a class `Inventory` with `add(name, qty=1)` and `remove(name, qty=1)` (remove the item when its quantity reaches 0; raise `KeyError` if it isn't there). Support `len(inv)` (number of distinct items), `name in inv`, and iterating over item names in alphabetical order.",
+   "starter": "class Inventory:\n    pass\n",
+   "solution": "class Inventory:\n    def __init__(self):\n        self._items = {}\n\n    def add(self, name, qty=1):\n        self._items[name] = self._items.get(name, 0) + qty\n\n    def remove(self, name, qty=1):\n        if name not in self._items:\n            raise KeyError(name)\n        self._items[name] -= qty\n        if self._items[name] <= 0:\n            del self._items[name]\n\n    def __len__(self):\n        return len(self._items)\n\n    def __contains__(self, name):\n        return name in self._items\n\n    def __iter__(self):\n        return iter(sorted(self._items))\n",
+   "tests": [
+    {
+     "name": "len and in",
+     "code": "inv = Inventory()\ninv.add('pen', 2)\ninv.add('cup')\nassert len(inv) == 2 and 'pen' in inv",
+     "visible": true
+    },
+    {
+     "name": "alphabetical iteration",
+     "code": "inv = Inventory()\nfor n in ['zip', 'apple', 'map']:\n    inv.add(n)\nassert list(inv) == ['apple', 'map', 'zip']",
+     "visible": true
+    },
+    {
+     "name": "remove to zero",
+     "code": "inv = Inventory()\ninv.add('pen', 2)\ninv.remove('pen', 2)\nassert 'pen' not in inv and len(inv) == 0",
+     "visible": false
+    },
+    {
+     "name": "remove missing raises KeyError",
+     "code": "inv = Inventory()\ntry:\n    inv.remove('ghost')\nexcept KeyError:\n    pass\nelse:\n    raise AssertionError('no KeyError')",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-io-2",
+   "skill_key": "python.file_io",
+   "difficulty": 2,
+   "language": "python",
+   "title": "Read CSV text",
+   "prompt": "Write `parse_scores(csv_text)` that reads CSV text with a header row `name,score` and returns a dict mapping each name to its score as an int. Skip rows whose score isn't a whole number.",
+   "starter": "import csv\nimport io\n\ndef parse_scores(csv_text):\n    pass\n",
+   "solution": "import csv\nimport io\n\ndef parse_scores(csv_text):\n    out = {}\n    for row in csv.DictReader(io.StringIO(csv_text)):\n        try:\n            out[row['name']] = int(row['score'])\n        except (ValueError, TypeError):\n            continue\n    return out\n",
+   "tests": [
+    {
+     "name": "two rows",
+     "code": "assert parse_scores('name,score\\nAli,90\\nSara,85\\n') == {'Ali': 90, 'Sara': 85}",
+     "visible": true
+    },
+    {
+     "name": "bad score skipped",
+     "code": "assert parse_scores('name,score\\nAli,abc\\nSara,70') == {'Sara': 70}",
+     "visible": true
+    },
+    {
+     "name": "header only",
+     "code": "assert parse_scores('name,score\\n') == {}",
+     "visible": false
+    },
+    {
+     "name": "quoted name",
+     "code": "assert parse_scores('name,score\\n\"Al, Jr\",50') == {'Al, Jr': 50}",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-test-2",
+   "skill_key": "python.testing",
+   "difficulty": 2,
+   "language": "python",
+   "title": "Write tests that catch bugs",
+   "prompt": "A function `slugify(title)` should turn a title into a URL slug: lower case, words joined by single hyphens, and anything that isn't a letter, digit or space removed. Example: `slugify('Hello, World!')` is `'hello-world'`.\n\nWrite pytest-style test functions (names starting with `test_`, using `assert`) for `slugify`. We run your tests against a correct version, which must pass, and against several buggy versions, which your tests must catch. Don't write slugify yourself.",
+   "starter": "def test_basic():\n    assert slugify('Hello World') == 'hello-world'\n",
+   "solution": "def test_examples():\n    assert slugify('Hello, World!') == 'hello-world'\n    assert slugify('  Many   spaces ') == 'many-spaces'\n    assert slugify('ABC') == 'abc'\n    assert slugify('Python 3 rocks') == 'python-3-rocks'\n",
+   "setup": "import re as _re\ndef _good(title):\n    title = _re.sub(r'[^a-z0-9 ]', '', title.lower())\n    return '-'.join(title.split())\ndef _no_lower(title):\n    title = _re.sub(r'[^A-Za-z0-9 ]', '', title)\n    return '-'.join(title.split())\ndef _keeps_punct(title):\n    return '-'.join(title.lower().split())\ndef _double_hyphen(title):\n    title = _re.sub(r'[^a-z0-9 ]', '', title.lower())\n    return title.strip().replace(' ', '-')\n_user_tests = [v for k, v in list(globals().items()) if k.startswith('test_') and callable(v)]\ndef _passes(impl):\n    globals()['slugify'] = impl\n    try:\n        for _t in _user_tests:\n            _t()\n        return True\n    except AssertionError:\n        return False\n",
+   "tests": [
+    {
+     "name": "you wrote at least one test",
+     "code": "assert _user_tests, 'Write at least one function named test_...'",
+     "visible": true
+    },
+    {
+     "name": "your tests pass on a correct slugify",
+     "code": "assert _passes(_good), 'Your tests fail on a correct slugify'",
+     "visible": true
+    },
+    {
+     "name": "catches a version that forgets lower case",
+     "code": "assert not _passes(_no_lower)",
+     "visible": false
+    },
+    {
+     "name": "catches a version that keeps punctuation",
+     "code": "assert not _passes(_keeps_punct)",
+     "visible": false
+    },
+    {
+     "name": "catches a version that leaves double hyphens",
+     "code": "assert not _passes(_double_hyphen)",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "py-async-2",
+   "skill_key": "python.async",
+   "difficulty": 2,
+   "language": "python",
+   "title": "Run requests concurrently",
+   "prompt": "Write `async def fetch_all(fetch, urls)` that calls the async function `fetch(url)` for every url **concurrently** and returns the results in the same order as `urls`.",
+   "starter": "import asyncio\n\nasync def fetch_all(fetch, urls):\n    pass\n",
+   "solution": "import asyncio\n\nasync def fetch_all(fetch, urls):\n    return list(await asyncio.gather(*(fetch(u) for u in urls)))\n",
+   "setup": "import asyncio as _asyncio\nimport time as _time\nasync def _slow_upper(u):\n    await _asyncio.sleep(0.1)\n    return u.upper()\n",
+   "tests": [
+    {
+     "name": "results in order",
+     "code": "assert _asyncio.run(fetch_all(_slow_upper, ['a', 'b'])) == ['A', 'B']",
+     "visible": true
+    },
+    {
+     "name": "empty list",
+     "code": "assert _asyncio.run(fetch_all(_slow_upper, [])) == []",
+     "visible": true
+    },
+    {
+     "name": "runs concurrently",
+     "code": "s = _time.perf_counter()\n_asyncio.run(fetch_all(_slow_upper, list('abcdef')))\nassert _time.perf_counter() - s < 0.4, 'took too long: not concurrent'",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "sql-1",
+   "skill_key": "db.sql",
+   "difficulty": 1,
+   "language": "sql",
+   "title": "Filter and sort",
+   "prompt": "Using the tables below, list the `name` of every student whose `city` is 'Muscat', in alphabetical order.",
+   "starter": "SELECT ...",
+   "solution": "SELECT name FROM students WHERE city = 'Muscat' ORDER BY name;",
+   "expected": [
+    [
+     "Aisha"
+    ],
+    [
+     "Omar"
+    ],
+    [
+     "Sara"
+    ]
+   ],
+   "ordered": true,
+   "tests": [
+    {
+     "name": "query runs",
+     "code": "",
+     "visible": true
+    },
+    {
+     "name": "returns the right rows",
+     "code": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "sql-2",
+   "skill_key": "db.sql",
+   "difficulty": 2,
+   "language": "sql",
+   "title": "Count with GROUP BY",
+   "prompt": "For every course, show its `title` and the number of students enrolled as `n`, ordered by title. Include courses with no students (n = 0).",
+   "starter": "SELECT ...",
+   "solution": "SELECT c.title, COUNT(e.student_id) AS n FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id GROUP BY c.id, c.title ORDER BY c.title;",
+   "expected": [
+    [
+     "Data Analysis",
+     2
+    ],
+    [
+     "Git Basics",
+     0
+    ],
+    [
+     "Python 101",
+     3
+    ]
+   ],
+   "ordered": true,
+   "tests": [
+    {
+     "name": "query runs",
+     "code": "",
+     "visible": true
+    },
+    {
+     "name": "returns the right rows",
+     "code": "",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "sql-3",
+   "skill_key": "db.sql",
+   "difficulty": 3,
+   "language": "sql",
+   "title": "Averages with HAVING",
+   "prompt": "Show the `name` and average grade (`avg_grade`, rounded to 1 decimal) of students whose average grade is above 80, highest average first.",
+   "starter": "SELECT ...",
+   "solution": "SELECT s.name, ROUND(AVG(e.grade), 1) AS avg_grade FROM students s JOIN enrollments e ON e.student_id = s.id GROUP BY s.id, s.name HAVING AVG(e.grade) > 80 ORDER BY avg_grade DESC;",
+   "expected": [
+    [
+     "Sara",
+     92.5
+    ],
+    [
+     "Omar",
+     85.0
+    ]
+   ],
+   "ordered": true,
+   "tests": [
+    {
+     "name": "query runs",
+     "code": "",
+     "visible": true
+    },
+    {
+     "name": "returns the right rows",
+     "code": "",
+     "visible": false
+    }
+   ]
+  }
+ ],
+ "short": [
+  {
+   "id": "short-python.syntax-1",
+   "skill_key": "python.syntax",
+   "difficulty": 1,
+   "prompt": "What is the difference between `==` and `is` in Python?",
+   "reference": "`==` compares values (equality); `is` checks whether two names refer to the same object (identity).",
+   "rubric": [
+    {
+     "point": "== compares values",
+     "keywords": [
+      "value",
+      "equal",
+      "same content",
+      "equality"
+     ]
+    },
+    {
+     "point": "is checks identity / the same object",
+     "keywords": [
+      "identity",
+      "same object",
+      "memory",
+      "id("
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.data_structures-2",
+   "skill_key": "python.data_structures",
+   "difficulty": 2,
+   "prompt": "When would you choose a dictionary over a list? Name one reason.",
+   "reference": "When you look items up by a key: dict lookups by key are fast (average O(1), hashing), while finding an item in a list means scanning it.",
+   "rubric": [
+    {
+     "point": "look up by key / key-value pairs",
+     "keywords": [
+      "key"
+     ]
+    },
+    {
+     "point": "fast lookup (hashing, O(1))",
+     "keywords": [
+      "fast",
+      "o(1)",
+      "constant",
+      "hash",
+      "quick",
+      "faster"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.functions-2",
+   "skill_key": "python.functions",
+   "difficulty": 2,
+   "prompt": "What is a closure in Python?",
+   "reference": "A nested (inner) function that remembers variables from the enclosing function's scope even after that function has returned.",
+   "rubric": [
+    {
+     "point": "an inner / nested function",
+     "keywords": [
+      "inner",
+      "nested",
+      "inside another",
+      "within another"
+     ]
+    },
+    {
+     "point": "remembers variables of the enclosing scope",
+     "keywords": [
+      "remember",
+      "enclos",
+      "outer",
+      "captur",
+      "scope",
+      "nonlocal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.oop-2",
+   "skill_key": "python.oop",
+   "difficulty": 2,
+   "prompt": "Explain inheritance in object-oriented programming and give one benefit.",
+   "reference": "A subclass (child) gets the attributes and methods of its base (parent) class; benefit: code reuse / less duplication, and specialising behaviour by overriding.",
+   "rubric": [
+    {
+     "point": "a child/subclass gets the parent's methods and attributes",
+     "keywords": [
+      "subclass",
+      "child",
+      "parent",
+      "base class",
+      "derived",
+      "superclass"
+     ]
+    },
+    {
+     "point": "benefit: reuse / less duplication / extend behaviour",
+     "keywords": [
+      "reuse",
+      "duplicat",
+      "dry",
+      "extend",
+      "override",
+      "polymorph"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.file_io-1",
+   "skill_key": "python.file_io",
+   "difficulty": 1,
+   "prompt": "Why is `with open(path) as f:` preferred over calling `open()` and `close()` yourself?",
+   "reference": "The with-statement closes the file automatically, even if an exception happens inside the block.",
+   "rubric": [
+    {
+     "point": "the file is closed automatically",
+     "keywords": [
+      "close",
+      "automatic"
+     ]
+    },
+    {
+     "point": "even when an error / exception happens",
+     "keywords": [
+      "error",
+      "exception",
+      "even if",
+      "crash",
+      "fail"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.testing-2",
+   "skill_key": "python.testing",
+   "difficulty": 2,
+   "prompt": "What is a unit test, and why are unit tests useful?",
+   "reference": "A small automated test of one unit (a function or class) in isolation; it catches bugs and regressions early and makes refactoring safer.",
+   "rubric": [
+    {
+     "point": "tests a small unit (function/class) in isolation",
+     "keywords": [
+      "function",
+      "unit",
+      "small",
+      "isolat",
+      "component",
+      "single"
+     ]
+    },
+    {
+     "point": "catches bugs / regressions early, safer changes",
+     "keywords": [
+      "bug",
+      "regress",
+      "early",
+      "confiden",
+      "refactor",
+      "break",
+      "catch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.async-3",
+   "skill_key": "python.async",
+   "difficulty": 3,
+   "prompt": "When does asyncio make a program faster, and when doesn't it help?",
+   "reference": "It helps with I/O-bound work that spends time waiting (network, disk, APIs) by running other tasks meanwhile; it doesn't speed up CPU-bound work (use processes for that).",
+   "rubric": [
+    {
+     "point": "helps for I/O-bound waiting (network, files, APIs)",
+     "keywords": [
+      "i/o",
+      "io-bound",
+      "io bound",
+      "network",
+      "wait",
+      "request",
+      "api",
+      "disk"
+     ]
+    },
+    {
+     "point": "doesn't help CPU-bound work",
+     "keywords": [
+      "cpu",
+      "computation",
+      "calculat",
+      "gil",
+      "multiprocess"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-python.packaging-1",
+   "skill_key": "python.packaging",
+   "difficulty": 1,
+   "prompt": "Why should each Python project use a virtual environment?",
+   "reference": "It isolates each project's installed packages, so different projects can use different versions without conflicts.",
+   "rubric": [
+    {
+     "point": "isolates the project's packages / dependencies",
+     "keywords": [
+      "isolat",
+      "separate",
+      "own packages",
+      "dependenc"
+     ]
+    },
+    {
+     "point": "avoids version conflicts between projects",
+     "keywords": [
+      "conflict",
+      "version",
+      "clash",
+      "break"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-web.http_apis-2",
+   "skill_key": "web.http_apis",
+   "difficulty": 2,
+   "prompt": "What is the difference between an HTTP GET and a POST request?",
+   "reference": "GET retrieves data and should not change anything (safe, can be cached, parameters in the URL); POST sends data in the body, usually to create or change something.",
+   "rubric": [
+    {
+     "point": "GET reads / retrieves data",
+     "keywords": [
+      "retriev",
+      "read",
+      "fetch",
+      "get data",
+      "request data"
+     ]
+    },
+    {
+     "point": "POST sends data (in the body) to create or change something",
+     "keywords": [
+      "send",
+      "submit",
+      "create",
+      "body",
+      "change",
+      "modif"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-web.frameworks-2",
+   "skill_key": "web.frameworks",
+   "difficulty": 2,
+   "prompt": "In a web framework such as FastAPI, Flask or Django, what does a route do?",
+   "reference": "It maps a URL path (and HTTP method) to the function or view that handles requests to it.",
+   "rubric": [
+    {
+     "point": "connects a URL / path",
+     "keywords": [
+      "url",
+      "path",
+      "endpoint",
+      "address"
+     ]
+    },
+    {
+     "point": "to the function / view / handler that responds",
+     "keywords": [
+      "function",
+      "handler",
+      "view",
+      "controller"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-web.auth_security-2",
+   "skill_key": "web.auth_security",
+   "difficulty": 2,
+   "prompt": "Why should passwords be hashed (with a salt) instead of stored as plain text or encrypted?",
+   "reference": "Hashing is one-way, so a database leak doesn't reveal the passwords; a unique salt stops identical passwords from matching and defeats precomputed rainbow tables.",
+   "rubric": [
+    {
+     "point": "hashing is one-way / can't be reversed",
+     "keywords": [
+      "one-way",
+      "one way",
+      "irreversib",
+      "can't be reversed",
+      "cannot be reversed",
+      "not reversible",
+      "can't decrypt",
+      "cannot decrypt"
+     ]
+    },
+    {
+     "point": "a leak or breach doesn't expose passwords",
+     "keywords": [
+      "leak",
+      "breach",
+      "stolen",
+      "hack",
+      "attacker"
+     ]
+    },
+    {
+     "point": "salt makes identical passwords differ / stops rainbow tables",
+     "keywords": [
+      "salt",
+      "rainbow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-db.sql-2",
+   "skill_key": "db.sql",
+   "difficulty": 2,
+   "prompt": "What is the difference between WHERE and HAVING in SQL?",
+   "reference": "WHERE filters individual rows before grouping; HAVING filters groups after GROUP BY, so it can use aggregates such as COUNT or AVG.",
+   "rubric": [
+    {
+     "point": "WHERE filters rows before grouping",
+     "keywords": [
+      "before",
+      "rows",
+      "row"
+     ]
+    },
+    {
+     "point": "HAVING filters groups / aggregates after GROUP BY",
+     "keywords": [
+      "group",
+      "aggregat",
+      "after",
+      "count",
+      "sum",
+      "avg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-db.orm-2",
+   "skill_key": "db.orm",
+   "difficulty": 2,
+   "prompt": "What is an ORM, and what is one trade-off of using one?",
+   "reference": "An Object-Relational Mapper maps database tables to classes/objects so you work with objects instead of SQL; trade-offs include hidden or inefficient queries (e.g. the N+1 problem) and less control over SQL.",
+   "rubric": [
+    {
+     "point": "maps tables/rows to classes/objects",
+     "keywords": [
+      "object",
+      "class",
+      "map"
+     ]
+    },
+    {
+     "point": "trade-off: hidden/slow queries, N+1, less control",
+     "keywords": [
+      "slow",
+      "performan",
+      "n+1",
+      "hidden",
+      "control",
+      "complex",
+      "overhead",
+      "abstraction"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-tools.git-1",
+   "skill_key": "tools.git",
+   "difficulty": 1,
+   "prompt": "What is the difference between `git commit` and `git push`?",
+   "reference": "`git commit` records a snapshot of your changes in your local repository; `git push` sends your commits to a remote repository such as GitHub.",
+   "rubric": [
+    {
+     "point": "commit saves changes locally",
+     "keywords": [
+      "local",
+      "snapshot",
+      "save",
+      "record"
+     ]
+    },
+    {
+     "point": "push uploads commits to a remote",
+     "keywords": [
+      "remote",
+      "upload",
+      "github",
+      "server",
+      "send"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-devops.docker-2",
+   "skill_key": "devops.docker",
+   "difficulty": 2,
+   "prompt": "What is the difference between a Docker image and a container?",
+   "reference": "An image is a read-only template (blueprint) with the app and its dependencies; a container is a running instance created from an image.",
+   "rubric": [
+    {
+     "point": "image: template / blueprint (read-only)",
+     "keywords": [
+      "template",
+      "blueprint",
+      "read-only",
+      "snapshot",
+      "package",
+      "recipe"
+     ]
+    },
+    {
+     "point": "container: a running instance of an image",
+     "keywords": [
+      "running",
+      "instance",
+      "process",
+      "run"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-devops.ci_cd-2",
+   "skill_key": "devops.ci_cd",
+   "difficulty": 2,
+   "prompt": "What does continuous integration (CI) do for a team?",
+   "reference": "It automatically builds and tests the code on every push or pull request, so problems are caught early before they reach the main branch.",
+   "rubric": [
+    {
+     "point": "automatically builds/tests on each push or PR",
+     "keywords": [
+      "automat",
+      "every push",
+      "each push",
+      "commit",
+      "pull request",
+      "pipeline"
+     ]
+    },
+    {
+     "point": "catches problems early",
+     "keywords": [
+      "early",
+      "catch",
+      "bug",
+      "break",
+      "quality",
+      "fail"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-data.pandas-2",
+   "skill_key": "data.pandas",
+   "difficulty": 2,
+   "prompt": "What is a pandas DataFrame?",
+   "reference": "A two-dimensional, labelled table: rows with an index and named columns, each column possibly of a different type.",
+   "rubric": [
+    {
+     "point": "a table of rows and columns",
+     "keywords": [
+      "table",
+      "row",
+      "column",
+      "2d",
+      "two-dimensional",
+      "tabular"
+     ]
+    },
+    {
+     "point": "labelled (index / column names)",
+     "keywords": [
+      "label",
+      "index",
+      "named"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-data.statistics-1",
+   "skill_key": "data.statistics",
+   "difficulty": 1,
+   "prompt": "What is the difference between the mean and the median, and when is the median the better choice?",
+   "reference": "The mean is the average; the median is the middle value when sorted. The median is better when data is skewed or has outliers.",
+   "rubric": [
+    {
+     "point": "mean = average, median = middle value",
+     "keywords": [
+      "average",
+      "middle",
+      "sum"
+     ]
+    },
+    {
+     "point": "prefer the median with outliers / skewed data",
+     "keywords": [
+      "outlier",
+      "skew",
+      "extreme"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-web.javascript-2",
+   "skill_key": "web.javascript",
+   "difficulty": 2,
+   "prompt": "In JavaScript, what is the difference between `let`, `const` and `var`?",
+   "reference": "`const` can't be reassigned; `let` can be reassigned; both are block-scoped. `var` is function-scoped and hoisted, which causes surprises.",
+   "rubric": [
+    {
+     "point": "const can't be reassigned",
+     "keywords": [
+      "reassign",
+      "constant",
+      "can't change",
+      "cannot change"
+     ]
+    },
+    {
+     "point": "let/const are block scoped",
+     "keywords": [
+      "block"
+     ]
+    },
+    {
+     "point": "var is function scoped / hoisted",
+     "keywords": [
+      "function scope",
+      "function-scope",
+      "hoist",
+      "global"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "short-web.html_css-1",
+   "skill_key": "web.html_css",
+   "difficulty": 1,
+   "prompt": "What is semantic HTML and why does it matter?",
+   "reference": "Using elements that describe their meaning (header, nav, main, article, button) instead of generic divs; it helps accessibility (screen readers) and SEO.",
+   "rubric": [
+    {
+     "point": "tags that describe meaning (header, nav, article...)",
+     "keywords": [
+      "meaning",
+      "header",
+      "nav",
+      "article",
+      "main",
+      "footer",
+      "section",
+      "describ"
+     ]
+    },
+    {
+     "point": "helps accessibility / screen readers / SEO",
+     "keywords": [
+      "accessib",
+      "screen reader",
+      "seo",
+      "search engine"
+     ]
+    }
+   ]
+  }
+ ]
+}

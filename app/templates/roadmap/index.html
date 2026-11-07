@@ -138,6 +138,10 @@
     </div>
     {% if stage.description %}<p class="mt-2 text-sm text-slate-700">{{ stage.description }}</p>{% endif %}
 
+    {% set check = checks.get(stage.id) %}
+    {% if stage.status.value == "completed" %}
+    <p class="mt-3 text-sm text-emerald-700">{% if check and check.passed %}Passed the stage check with {{ check.score | round | int }}% (<a class="underline" href="/checks/{{ check.id }}/result">details</a>).{% else %}You already meet this stage's level for every required skill.{% endif %}</p>
+    {% endif %}
     {% if stage.status.value != "completed" %}
     <div class="mt-4 grid gap-5 md:grid-cols-2">
       <div class="min-w-0">
@@ -166,6 +170,16 @@
       <p class="text-sm text-slate-700">{% if n %}{{ n }} learning resource{{ "" if n == 1 else "s" }} for this stage.{% else %}No learning resources yet for this stage.{% endif %}</p>
       <a href="/resources?stage={{ stage.order }}" class="text-sm font-medium text-indigo-700 hover:underline">{% if n %}View resources{% else %}Find resources{% endif %} &rarr;</a>
     </div>
+
+    {% if stage.status.value == "active" %}
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3">
+      <p class="text-sm text-indigo-900">
+        <span class="font-semibold">Stage check.</span>
+        {% if check %}Last attempt: {{ check.score | round | int }}%{% if not check.passed %}, not passed yet{% endif %}.{% else %}Pass it to unlock the next stage: quiz questions, short answers and a coding task.{% endif %}
+      </p>
+      <a href="/roadmap/stages/{{ stage.id }}/check" class="btn-primary px-3 py-1.5 text-sm">{% if check %}Try again{% else %}Take the stage check{% endif %}</a>
+    </div>
+    {% endif %}
 
     <details class="mt-4 border-t border-slate-100 pt-3" {% if stage.status.value == "active" %}open{% endif %}>
       <summary class="cursor-pointer text-sm font-medium text-indigo-700">Week-by-week plan ({{ stage.estimated_weeks }} weeks)</summary>

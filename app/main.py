@@ -29,6 +29,7 @@ from app.api import (
     resources,
     roadmap,
     schedule,
+    stage_checks,
 )
 from app.core import scheduler
 from app.core.config import get_settings
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
     app.include_router(roadmap.router)
     app.include_router(resources.router)
     app.include_router(schedule.router)
+    app.include_router(stage_checks.router)
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)

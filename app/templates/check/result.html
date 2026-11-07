@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.quiz.title }}: result · {{ settings.app_name }}{% endblock %}
+{% set skills = fb.get("skills", {}) %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="/roadmap" class="text-sm text-indigo-700 hover:underline">&larr; Roadmap</a>
+  <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold">{{ attempt.quiz.title }}</h1>
+      <p class="text-sm text-slate-600">{{ attempt.completed_at.strftime("%d %b %Y, %H:%M") }} UTC · pass mark {{ pass_score | int }}%</p>
+    </div>
+    <p class="text-3xl font-bold tabular-nums">{{ attempt.score | round | int }}%</p>
+  </div>
+
+  {% if attempt.passed %}
+  <div class="alert-ok mt-4" role="status">
+    Passed. Stage {{ stage.order if stage else "" }} is complete{% if attempt.skill_levels %} and your levels were updated{% endif %}.
+    <a href="/roadmap" class="font-semibold underline">See your next stage</a>.
+  </div>
+  {% else %}
+  <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">
+    Not passed yet. You need {{ pass_score | int }}% overall and at least 50% in every skill. Practise the skills below, then take the check again.
+  </div>
+  {% endif %}
+
+  <section class="card mt-6">
+    <h2 class="font-semibold">By skill</h2>
+    <ul class="mt-3 divide-y divide-slate-100">
+      {% for key, s in skills.items() %}
+      {% set weak = key in fb.get("weak", []) %}
+      <li class="py-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-medium">{{ s.name }} <span class="text-xs font-normal text-slate-500">({{ s.target }} level)</span></span>
+          <span class="badge {% if weak %}bg-amber-50 text-amber-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">{{ s.percent | round | int }}%{% if not weak %} · strong{% else %} · practise this{% endif %}</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"><div class="h-1.5 rounded-full {% if weak %}bg-amber-500{% else %}bg-emerald-500{% endif %}" style="width: {{ s.percent | int }}%"></div></div>
+        {% if weak %}
+        {% set res = fb.get("resources", {}).get(key, []) %}
+        <p class="mt-2 text-sm text-slate-600">{% if res %}Try:{% else %}No saved resources for this skill yet.{% endif %}
+          {% for r in res %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 underline">{{ r.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+          {% if stage %} <a href="/resources?stage={{ stage.order }}" class="text-indigo-700 hover:underline">Find resources &rarr;</a>{% endif %}</p>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if attempt.skill_levels %}<p class="mt-3 text-xs text-slate-500">Skills at 70% or more were saved to your profile as quiz evidence at this stage's level (levels never go down).</p>{% endif %}
+  </section>
+
+  <section class="card mt-6">
+    <h2 class="font-semibold">Answer by answer</h2>
+    <ol class="mt-3 space-y-4">
+      {% for r in results %}
+      {% set q = questions[r.id] %}
+      <li class="rounded-xl border {% if r.earned == r.points %}border-emerald-200{% elif r.earned > 0 %}border-amber-200{% else %}border-rose-200{% endif %} p-4">
+        <p class="flex justify-between text-xs text-slate-500"><span>{{ q.skill_name }} · {{ {"mcq": "multiple choice", "short": "short answer", "code": "coding task"}[q.type] }}</span><span class="tabular-nums">{{ r.earned | round(1) }} / {{ r.points }}</span></p>
+        <p class="mt-1 whitespace-pre-wrap font-medium">{{ q.title ~ ": " if q.type == "code" else "" }}{{ q.prompt }}</p>
+        {% if q.type == "mcq" %}
+          <p class="mt-2 text-sm">
+            {% if r.correct %}<span class="font-semibold text-emerald-700">Correct:</span> {{ q.options[q.answer] }}
+            {% else %}<span class="font-semibold text-rose-700">Your answer:</span> {{ q.options[r.choice] if 0 <= r.choice < q.options|length else "no answer" }}<br>
+            <span class="font-semibold text-emerald-700">Correct answer:</span> {{ q.options[q.answer] }}{% endif %}
+          </p>
+          {% if q.explanation %}<p class="mt-1 text-sm text-slate-600">{{ q.explanation }}</p>{% endif %}
+        {% elif q.type == "short" %}
+          <p class="mt-2 whitespace-pre-wrap rounded bg-slate-50 px-3 py-2 text-sm">{{ r.answer or "(no answer)" }}</p>
+          <ul class="mt-2 space-y-0.5 text-sm">
+            {% for point in q.rubric %}<li>{% if r.met[loop.index0] %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %} {{ point.point }}</li>{% endfor %}
+          </ul>
+          {% if r.feedback %}<p class="mt-2 text-sm text-slate-700">{{ r.feedback }} <span class="text-xs text-slate-500">(AI feedback)</span></p>{% endif %}
+          <p class="mt-2 text-sm text-slate-600"><span class="font-medium">A good answer:</span> {{ q.reference }}</p>
+          {% if r.graded_by == "keywords" %}<p class="mt-1 text-xs text-slate-500">Marked by key points (no AI key). If you think a point was missed, compare your answer with the model answer.</p>{% endif %}
+        {% else %}
+          {% if r.load_error %}<p class="mt-2 text-sm text-rose-700">Your code didn't run: <span class="whitespace-pre-wrap font-mono text-xs">{{ r.load_error }}</span></p>{% endif %}
+          <ul class="mt-2 space-y-0.5 text-sm">
+            {% for t in r.tests %}<li>{% if t.passed %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %} {{ t.name }}{% if t.message and not t.passed %} <span class="font-mono text-xs text-slate-600">({{ t.message }})</span>{% endif %}{% if not t.visible %} <span class="text-xs text-slate-400">hidden test</span>{% endif %}</li>{% endfor %}
+          </ul>
+          <details class="mt-2 text-sm"><summary class="cursor-pointer text-indigo-700">Your code</summary><pre class="mt-1 overflow-x-auto rounded bg-slate-50 p-2 text-xs">{{ r.code }}</pre></details>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    {% if attempt.passed %}<a href="/roadmap" class="btn-primary">Go to my roadmap</a>
+    {% elif stage %}<a href="/roadmap/stages/{{ stage.id }}/check" class="btn-primary">Back to the stage check</a>
+    <a href="/resources?stage={{ stage.order }}" class="btn-secondary">Practise with resources</a>{% endif %}
+  </div>
+  <p class="mt-4 text-xs text-slate-500">A short check is evidence of progress, not a certification.</p>
+</div>
+{% endblock %}

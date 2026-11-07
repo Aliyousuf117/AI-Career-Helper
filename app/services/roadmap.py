@@ -36,6 +36,7 @@ from app.models import (
     Roadmap,
     Role,
     SkillLevel,
+    SkillSource,
     Stage,
     StageStatus,
     User,
@@ -329,9 +330,16 @@ async def active_roadmap(db: AsyncSession, user: User) -> Roadmap | None:
 
 
 async def is_stale(db: AsyncSession, user: User, roadmap: Roadmap) -> bool:
-    """True when the user's skill levels changed after the roadmap was built."""
+    """True when the user's skill levels changed after the roadmap was built.
+
+    Stage-check results don't count: they are progress within this roadmap, not new information.
+    """
     latest = (
-        await db.execute(select(func.max(UserSkill.updated_at)).where(UserSkill.user_id == user.id))
+        await db.execute(
+            select(func.max(UserSkill.updated_at)).where(
+                UserSkill.user_id == user.id, UserSkill.source != SkillSource.QUIZ
+            )
+        )
     ).scalar_one_or_none()
     if latest is None:
         return False

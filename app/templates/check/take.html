@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ attempt.quiz.title }} · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="/roadmap" class="text-sm text-indigo-700 hover:underline">&larr; Roadmap</a>
+  <h1 class="mt-2 text-2xl font-bold">{{ attempt.quiz.title }}</h1>
+  <p class="text-sm text-slate-600">{{ questions|length }} questions. Answer in your own words; there's no time limit.</p>
+  {% if saved %}<div class="alert-ok mt-4" role="status">Your answers are saved.</div>{% endif %}
+  {% if untested %}<p class="mt-3 text-xs text-slate-500">No automatic check exists yet for: {{ untested | join(", ") }}. Show those with your stage project.</p>{% endif %}
+
+  <form id="check-form" method="post" action="/checks/{{ attempt.id }}/submit" class="mt-6 space-y-6">
+    {% for q in questions %}
+    <section class="card" id="{{ q.id }}-card">
+      <p class="text-xs text-slate-500">Question {{ loop.index }} · {{ q.skill_name }} · {{ {"mcq": "multiple choice", "short": "short answer", "code": "coding task"}[q.type] }}</p>
+
+      {% if q.type == "mcq" %}
+      <p class="mt-2 whitespace-pre-wrap font-medium">{{ q.prompt }}</p>
+      <fieldset class="mt-3 space-y-2">
+        <legend class="sr-only">{{ q.prompt }}</legend>
+        {% for option in q.options %}
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm hover:border-indigo-300">
+          <input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}" class="mt-0.5" {% if answers.get(q.id) == loop.index0|string %}checked{% endif %}>
+          <span class="whitespace-pre-wrap">{{ option }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+
+      {% elif q.type == "short" %}
+      <label for="{{ q.id }}" class="mt-2 block whitespace-pre-wrap font-medium">{{ q.prompt }}</label>
+      <textarea id="{{ q.id }}" name="{{ q.id }}" rows="4" maxlength="3000" class="input mt-3" placeholder="Two to four sentences in your own words.">{{ answers.get(q.id, "") }}</textarea>
+
+      {% else %}
+      <h2 class="mt-1 font-semibold">{{ q.title }}</h2>
+      <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ q.prompt }}</p>
+      {% if q.schema %}<pre class="mt-2 overflow-x-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">Tables:
+{{ q.schema }}</pre>{% endif %}
+      {% if q.examples %}
+      <details class="mt-2 text-sm"><summary class="cursor-pointer text-indigo-700">Example tests you can run</summary>
+        <ul class="mt-2 space-y-1">{% for ex in q.examples %}<li><code class="block whitespace-pre-wrap rounded bg-slate-50 px-2 py-1 text-xs">{{ ex.code }}</code></li>{% endfor %}</ul>
+      </details>
+      {% endif %}
+      <label for="{{ q.id }}" class="sr-only">Your {{ "SQL query" if q.language == "sql" else "Python code" }}</label>
+      <textarea id="{{ q.id }}" name="{{ q.id }}" rows="10" maxlength="20000" spellcheck="false" data-code
+        class="input mt-3 font-mono text-xs leading-relaxed">{{ answers.get(q.id, q.starter) }}</textarea>
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <button type="button" class="btn-secondary px-3 py-1.5 text-xs"
+          hx-post="/checks/{{ attempt.id }}/run/{{ q.id }}" hx-include="#{{ q.id }}" hx-target="#{{ q.id }}-run" hx-swap="innerHTML"
+          hx-indicator="#{{ q.id }}-spin" hx-disabled-elt="this">Run example tests</button>
+        <span id="{{ q.id }}-spin" class="htmx-indicator text-xs text-slate-500">Running…</span>
+        <span class="text-xs text-slate-500">More tests run when you submit.</span>
+      </div>
+      <div id="{{ q.id }}-run" class="mt-2" aria-live="polite"></div>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="submit" class="btn-primary" onclick="return confirm('Submit your answers for marking? You can\'t change them afterwards.')">Submit for marking</button>
+      <button type="submit" formaction="/checks/{{ attempt.id }}/save" formnovalidate class="btn-secondary">Save answers</button>
+      <span class="text-xs text-slate-500">Marking runs your code and can take up to a minute.</span>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Tab indents in code boxes instead of leaving the field.
+  document.querySelectorAll("textarea[data-code]").forEach((ta) => {
+    ta.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || e.shiftKey) return;
+      e.preventDefault();
+      const s = ta.selectionStart;
+      ta.setRangeText("    ", s, ta.selectionEnd, "end");
+    });
+  });
+</script>
+{% endblock %}
