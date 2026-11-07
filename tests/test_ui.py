@@ -94,3 +94,17 @@ def test_unknown_colour_classes_are_reported():
     assert build_dark_css.selector("hover:file:bg-indigo-100") == (
         r".dark .hover\:file\:bg-indigo-100:hover::file-selector-button"
     )
+
+
+async def test_landing_page_is_split_into_sections(client):
+    page = (await client.get("/")).text
+    for anchor in ("how", "features", "control", "faq"):
+        assert f'id="{anchor}"' in page and f'href="#{anchor}"' in page, anchor
+    assert page.count("<details") == 6 and "Create a free account" in page
+    assert "outreach" not in page.lower()  # Phase 9 isn't built yet: don't advertise it
+    deleted = (await client.get("/?deleted=1")).text
+    assert "Your account and all associated data have been deleted." in deleted
+
+
+async def test_landing_page_anchor_links_only_on_the_landing_page(client):
+    assert 'href="#how"' not in (await client.get("/login")).text

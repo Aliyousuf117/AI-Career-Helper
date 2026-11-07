@@ -309,6 +309,14 @@ class ProfileProposal(BaseModel):
     projects: list[ProjectText]
 
 
+def _without_ids(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_ids(v) for k, v in value.items() if k != "id"}
+    if isinstance(value, list):
+        return [_without_ids(v) for v in value]
+    return value
+
+
 def numbers_grounded(text: str, source: str) -> bool:
     found = set(_NUM.findall(source))
     return all(n in found for n in _NUM.findall(text))
@@ -399,7 +407,8 @@ async def ai_content(
     proposal = await llm.parse_structured(
         ProfileProposal, system=llm.load_prompt(PROMPT_VERSION), content=content, effort="medium"
     )
-    source_text = json.dumps(facts, ensure_ascii=False)
+    # Record ids are random UUIDs: their digits must not count as numbers the user wrote.
+    source_text = json.dumps(_without_ids(facts), ensure_ascii=False)
     out, notes = json.loads(json.dumps(base)), []
 
     def ok(label: str, text: str, limit: int, record: dict | None = None) -> bool:

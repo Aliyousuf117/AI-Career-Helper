@@ -77,11 +77,13 @@
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
   {% include "partials/nav.html" %}
 
+  {% block main %}
   <main id="main" tabindex="-1" class="mx-auto w-full flex-1 max-w-6xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8">
     {% block content %}{% endblock %}
   </main>
+  {% endblock %}
 
-  <footer class="mt-12 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+  <footer class="{% block footer_gap %}mt-12{% endblock %} border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
     <div class="mx-auto max-w-6xl px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
       <p class="font-medium text-slate-600">Disclaimer</p>
       <p class="mt-1">AI recommendations in {{ settings.app_name }} are guidance, not guarantees. Always review

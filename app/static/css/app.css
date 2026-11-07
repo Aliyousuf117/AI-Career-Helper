@@ -9,3 +9,26 @@
 /* Smooth swap for HTMX partials */
 .fade-in { animation: fade-in 0.18s ease-out; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+/* Landing page */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.landing-section { scroll-margin-top: 4.5rem; }
+.landing-hero {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(99 102 241 / 0.12), transparent 70%),
+    radial-gradient(rgb(100 116 139 / 0.16) 1px, transparent 1px);
+  background-size: auto, 22px 22px;
+}
+.dark .landing-hero {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(99 102 241 / 0.18), transparent 70%),
+    radial-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px);
+}
+.landing-cta-btn {
+  display: inline-flex; align-items: center; border-radius: 0.5rem; padding: 0.625rem 1.25rem;
+  background: #fff; color: #4338ca; font-size: 0.875rem; font-weight: 600;
+  transition: background-color 0.15s;
+}
+.landing-cta-btn:hover { background: #eef2ff; }
+.landing-cta-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dark .ring-white { --tw-ring-color: #0f172a; }

@@ -30,7 +30,7 @@
   <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8" aria-label="Main">
     <a href="{{ '/dashboard' if user else '/' }}" class="flex shrink-0 items-center gap-2 text-lg font-bold text-indigo-700 dark:text-indigo-300">
       <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">AI</span>
-      <span>{{ settings.app_name }}</span>
+      <span class="{{ '' if user else 'hidden min-[400px]:inline' }}">{{ settings.app_name }}</span>
     </a>
 
     {% if user %}
@@ -99,9 +99,16 @@
         </button>
       </div>
     {% else %}
+      {% if path == "/" %}
+      <ul class="hidden items-center gap-1 lg:flex" aria-label="On this page">
+        {% for anchor, label in [("how", "How it works"), ("features", "Features"), ("control", "Privacy"), ("faq", "FAQ")] %}
+        <li><a href="#{{ anchor }}" class="nav-link" data-section-link="{{ anchor }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
       <div class="flex items-center gap-2 text-sm font-medium">
-        <a href="/login" class="nav-link {{ 'nav-link-active' if path == '/login' }}">Log in</a>
-        <a href="/register" class="btn-primary px-3 py-1.5">Get started</a>
+        <a href="/login" class="nav-link whitespace-nowrap {{ 'nav-link-active' if path == '/login' }}">Log in</a>
+        <a href="/register" class="btn-primary whitespace-nowrap px-3 py-1.5">Get started</a>
       </div>
     {% endif %}
   </nav>

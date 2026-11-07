@@ -25,6 +25,7 @@
 .dark .border-slate-300 { border-color: #334155; }
 .dark .decoration-slate-300 { text-decoration-color: #475569; }
 .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b; }
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b; }
 .dark .ring-emerald-200 { --tw-ring-color: rgb(52 211 153 / 0.35); }
 .dark .ring-indigo-100 { --tw-ring-color: rgb(129 140 248 / 0.2); }
 .dark .ring-indigo-50 { --tw-ring-color: rgb(129 140 248 / 0.15); }

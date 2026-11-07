@@ -428,3 +428,14 @@ async def test_agent_api_errors_end_the_task_cleanly(auth_client, seeded, db, mo
     task = await db.get(AgentTask, task_id)
     assert task.status == "failed" and "Could not reach the AI service" in task.error
     assert career_profile.PROFILE_APPLY == "profile.apply"
+
+
+def test_record_ids_do_not_ground_invented_numbers():
+    facts = {
+        "experiences": [
+            {"id": "a0a12e0b-f170-4d67-91cc-140f702173af", "description": "Built a tool."}
+        ]
+    }
+    source = json.dumps(career_profile._without_ids(facts))
+    assert not career_profile.numbers_grounded("Grew usage by 140%", source)
+    assert career_profile.numbers_grounded("Built a tool", source)
