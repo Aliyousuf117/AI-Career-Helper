@@ -248,6 +248,18 @@ async def _approval(db, user, approval_id: str) -> ApprovalRequest:
     return approval
 
 
+@router.get("/nav/approvals-badge", response_class=HTMLResponse)
+async def approvals_badge(user: CurrentUser, db: DB):
+    """The pending count next to "Approvals" in the menu (empty when nothing is waiting)."""
+    count = await approvals.pending_count(db, user)
+    if not count:
+        return HTMLResponse("")
+    label = "99+" if count > 99 else str(count)
+    return HTMLResponse(
+        f'<span class="nav-count" aria-label="{count} waiting for your approval">{label}</span>'
+    )
+
+
 @router.get("/approvals", response_class=HTMLResponse)
 async def approvals_page(request: Request, user: CurrentUser, db: DB):
     return templates.TemplateResponse(

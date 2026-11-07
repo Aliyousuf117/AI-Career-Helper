@@ -291,6 +291,22 @@ PDF/DOCX output, per-user isolation, tool permission refusal and the agent loop 
 replies. The agent and AI rewording were not run against the live Claude API in this phase (no key in
 the dev `.env`); the template path was run live end to end.
 
+## Navigation and dark mode
+
+The top bar groups the pages: **Dashboard**, **Learn** (Coach, Level check, Roadmap, Resources,
+Schedule), **Career** (Jobs, CV, LinkedIn profile, Career agent), **Approvals** (with a count of
+pending requests) and the account menu (Profile, My documents, Settings, theme, Log out). It stays at
+the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,
+Escape). Phones get the same groups in a drawer, and a back-to-top button appears on long pages.
+
+**Settings → Appearance** offers *Match my device* (default; follows the system or browser setting
+and switches when it changes), *Light* or *Dark*. The choice is saved in the browser.
+
+Pages keep their normal light-mode Tailwind classes. `app/static/css/dark.css` gives each colour
+class its dark value and is generated from the templates: after adding a new colour class, run
+`python -m scripts.build_dark_css` (a test fails if the file is out of date or a colour has no
+dark value).
+
 ## Demo (Phase 8)
 
 1. Log in as the demo user, add an experience, a project and a certificate on **Profile**, then press

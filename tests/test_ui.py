@@ -1,0 +1,96 @@
+"""Navigation (grouped menus, active section, approvals badge) and dark mode."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+from sqlalchemy import select
+
+from app.models import User
+from app.services import approvals
+from scripts import build_dark_css
+
+
+async def test_grouped_nav_marks_the_current_section(auth_client):
+    page = (await auth_client.get("/cv")).text
+    for label in (
+        "Dashboard",
+        "Learn",
+        "Career",
+        "Approvals",
+        "Coach",
+        "Roadmap",
+        "Jobs",
+        "LinkedIn profile",
+        "Career agent",
+        "My documents",
+        "Settings",
+        "Log out",
+    ):
+        assert label in page, label
+    assert re.search(r'<a href="/cv" class="nav-item" aria-current="page"', page)
+    assert re.search(r'class="nav-link nav-link-active"[^>]*aria-controls="menu-career"', page)
+    assert not re.search(r'class="nav-link nav-link-active"[^>]*aria-controls="menu-learn"', page)
+    assert 'aria-controls="mobile-menu"' in page and 'id="mobile-menu"' in page
+    assert 'href="#main"' in page and "data-back-to-top" in page
+
+    checks = (await auth_client.get("/profile/optimize")).text
+    assert re.search(r'<a href="/profile/optimize" class="nav-item" aria-current="page"', checks)
+    assert not re.search(r'<a href="/profile" class="nav-item" aria-current="page"', checks)
+
+
+async def test_logged_out_nav_is_minimal(client):
+    page = (await client.get("/login")).text
+    assert "Get started" in page and "menu-learn" not in page and "/nav/approvals-badge" not in page
+
+
+async def test_approvals_badge_counts_pending_requests(auth_client, db):
+    assert (await auth_client.get("/nav/approvals-badge")).text == ""
+    user = (await db.execute(select(User).where(User.email == "sara@example.com"))).scalar_one()
+    for i in range(2):
+        await approvals.create(
+            db, user, action_type="calendar.create_events", title=f"s{i}", preview="p", payload={}
+        )
+    await db.commit()
+    badge = (await auth_client.get("/nav/approvals-badge")).text
+    assert ">2<" in badge and "2 waiting for your approval" in badge
+
+
+async def test_settings_offers_system_light_and_dark(auth_client):
+    page = (await auth_client.get("/settings")).text
+    assert "Appearance" in page and "Match my device" in page
+    assert len(re.findall(r'name="theme" value="(system|light|dark)"', page)) == 3
+    assert (
+        "prefers-color-scheme: dark" in page and 'tailwind.config = { darkMode: "class" }' in page
+    )
+
+
+def test_dark_css_is_up_to_date_and_covers_every_colour_class():
+    for token in build_dark_css.scan():
+        build_dark_css.dark_value(token)  # raises UnmappedClass for a colour with no dark value
+    assert build_dark_css.OUTPUT.read_text(encoding="utf-8") == build_dark_css.build(), (
+        "run python -m scripts.build_dark_css"
+    )
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [
+        ("bg-white", "#0f172a"),
+        ("text-white", build_dark_css.KEEP),
+        ("bg-indigo-600", build_dark_css.KEEP),
+        ("text-amber-800", "rgb(253 230 138)"),
+        ("hover:bg-slate-50", "#1e293b"),
+    ],
+)
+def test_dark_mapping_examples(token, expected):
+    assert build_dark_css.dark_value(token) == expected
+
+
+def test_unknown_colour_classes_are_reported():
+    with pytest.raises(build_dark_css.UnmappedClass):
+        build_dark_css.dark_value("bg-teal-50")
+    assert build_dark_css.selector("hover:file:bg-indigo-100") == (
+        r".dark .hover\:file\:bg-indigo-100:hover::file-selector-button"
+    )

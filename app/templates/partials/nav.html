@@ -1,55 +1,126 @@
-<header class="border-b border-slate-200 bg-white">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold text-indigo-700">
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">AI</span>
+{#- One source for the desktop menus and the mobile drawer. Each item: (href, label, hint, path prefixes). -#}
+{% set path = request.url.path if request is defined else "" %}
+{% set groups = [
+  {"key": "learn", "label": "Learn", "items": [
+    ("/chat", "Coach", "Ask questions and plan your path", ["/chat"]),
+    ("/assessment", "Level check", "Find out where you stand", ["/assessment"]),
+    ("/roadmap", "Roadmap", "Your three stages and stage checks", ["/roadmap", "/checks"]),
+    ("/resources", "Resources", "Courses and workshops picked for you", ["/resources"]),
+    ("/schedule", "Schedule", "Study sessions and your calendar", ["/schedule", "/registrations"]),
+  ]},
+  {"key": "career", "label": "Career", "items": [
+    ("/jobs", "Jobs", "Openings that match your target role", ["/jobs"]),
+    ("/cv", "CV", "Download, tailor and edit your CV", ["/cv"]),
+    ("/profile/optimize", "LinkedIn profile", "Draft a stronger headline and About", ["/profile/optimize", "/profile/drafts"]),
+    ("/agent", "Career agent", "Let the AI prepare drafts for you", ["/agent"]),
+  ]},
+] %}
+{% set account = [
+  ("/profile", "Profile", ["/profile/edit"]),
+  ("/documents", "My documents", ["/documents"]),
+  ("/settings", "Settings", ["/settings"]),
+] %}
+{% macro active(href, prefixes) -%}
+  {%- set ns = namespace(on=(path == href)) -%}
+  {%- for p in prefixes if path == p or path.startswith(p ~ "/") %}{% set ns.on = true %}{% endfor -%}
+  {{- "1" if ns.on else "" -}}
+{%- endmacro %}
+
+<header class="site-header">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8" aria-label="Main">
+    <a href="{{ '/dashboard' if user else '/' }}" class="flex shrink-0 items-center gap-2 text-lg font-bold text-indigo-700 dark:text-indigo-300">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm text-white">AI</span>
       <span>{{ settings.app_name }}</span>
     </a>
 
-    <div class="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
-      {% if user %}
-        <a href="/dashboard" class="hover:text-indigo-700">Dashboard</a>
-        <a href="/chat" class="hover:text-indigo-700">Coach</a>
-        <a href="/assessment" class="hover:text-indigo-700">Level check</a>
-        <a href="/roadmap" class="hover:text-indigo-700">Roadmap</a>
-        <a href="/resources" class="hover:text-indigo-700">Resources</a>
-        <a href="/schedule" class="hover:text-indigo-700">Schedule</a>
-        <a href="/jobs" class="hover:text-indigo-700">Jobs</a>
-        <a href="/cv" class="hover:text-indigo-700">CV</a>
-        <a href="/agent" class="hover:text-indigo-700">Agent</a>
-        <a href="/profile" class="hover:text-indigo-700">Profile</a>
-        <a href="/settings" class="hover:text-indigo-700">Settings</a>
-        <form method="post" action="/auth/logout">
-          <button class="btn-secondary px-3 py-1.5" type="submit">Log out</button>
-        </form>
-      {% else %}
-        <a href="/login" class="hover:text-indigo-700">Log in</a>
-        <a href="/register" class="btn-primary px-3 py-1.5">Get started</a>
-      {% endif %}
-    </div>
+    {% if user %}
+      <ul class="hidden items-center gap-1 md:flex">
+        <li><a href="/dashboard" class="nav-link {{ 'nav-link-active' if path == '/dashboard' }}" {% if path == '/dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
+        {% for g in groups %}
+          {% set ns = namespace(on=false) %}
+          {% for href, _, _, prefixes in g["items"] if active(href, prefixes) %}{% set ns.on = true %}{% endfor %}
+          <li class="relative" data-menu>
+            <button type="button" class="nav-link {{ 'nav-link-active' if ns.on }}" aria-expanded="false" aria-controls="menu-{{ g.key }}" data-menu-button>
+              {{ g.label }}
+              <svg class="h-4 w-4 opacity-60 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="menu-{{ g.key }}" class="nav-panel left-0" hidden data-menu-panel>
+              <ul>
+                {% for href, label, hint, prefixes in g["items"] %}
+                <li><a href="{{ href }}" class="nav-item" {% if active(href, prefixes) %}aria-current="page"{% endif %}>
+                  <span class="nav-item-title">{{ label }}</span>
+                  <span class="nav-item-desc">{{ hint }}</span>
+                </a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </li>
+        {% endfor %}
+        <li><a href="/approvals" class="nav-link {{ 'nav-link-active' if path.startswith('/approvals') }}" {% if path == '/approvals' %}aria-current="page"{% endif %}>
+          Approvals<span hx-get="/nav/approvals-badge" hx-trigger="load" hx-swap="outerHTML"></span>
+        </a></li>
+      </ul>
 
-    <button data-nav-toggle class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden" aria-label="Menu">
-      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
+      <div class="flex items-center gap-1">
+        <div class="relative hidden md:block" data-menu>
+          {% set acct_on = namespace(on=false) %}
+          {% for href, _, prefixes in account if active(href, prefixes) %}{% set acct_on.on = true %}{% endfor %}
+          <button type="button" class="nav-link {{ 'nav-link-active' if acct_on.on }}" aria-expanded="false" aria-controls="menu-account" data-menu-button>
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200" aria-hidden="true">{{ ((user.full_name or user.email or "?")[:1]) | upper }}</span>
+            <span class="hidden max-w-[9rem] truncate lg:inline">{{ (user.full_name or user.email).split(" ")[0] }}</span>
+            <span class="sr-only">Account menu</span>
+            <svg class="h-4 w-4 opacity-60 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="menu-account" class="nav-panel right-0 w-64" hidden data-menu-panel>
+            <p class="truncate px-3 pb-2 pt-1 text-xs text-slate-500 dark:text-slate-400">Signed in as <span class="font-medium text-slate-700 dark:text-slate-200">{{ user.email }}</span></p>
+            <ul class="border-t border-slate-100 pt-1 dark:border-slate-800">
+              {% for href, label, prefixes in account %}
+              <li><a href="{{ href }}" class="nav-item" {% if active(href, prefixes) %}aria-current="page"{% endif %}><span class="nav-item-title">{{ label }}</span></a></li>
+              {% endfor %}
+            </ul>
+            <fieldset class="mt-1 border-t border-slate-100 px-3 pb-2 pt-2 dark:border-slate-800">
+              <legend class="sr-only">Theme</legend>
+              <p class="mb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400" aria-hidden="true">Theme</p>
+              <div class="grid grid-cols-3 gap-1">
+                {% for value, label in [("system", "Auto"), ("light", "Light"), ("dark", "Dark")] %}
+                <label class="theme-option justify-center px-2 py-1 text-xs"><input type="radio" name="theme-quick" value="{{ value }}" class="sr-only" data-theme-choice>{{ label }}</label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            <form method="post" action="/auth/logout" class="border-t border-slate-100 pt-1 dark:border-slate-800">
+              <button type="submit" class="nav-item w-full text-left"><span class="nav-item-title">Log out</span></button>
+            </form>
+          </div>
+        </div>
+
+        <button type="button" data-nav-toggle class="nav-link md:hidden" aria-expanded="false" aria-controls="mobile-menu">
+          <span class="sr-only">Open menu</span>
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    {% else %}
+      <div class="flex items-center gap-2 text-sm font-medium">
+        <a href="/login" class="nav-link {{ 'nav-link-active' if path == '/login' }}">Log in</a>
+        <a href="/register" class="btn-primary px-3 py-1.5">Get started</a>
+      </div>
+    {% endif %}
   </nav>
 
-  <div id="mobile-menu" class="hidden border-t border-slate-200 px-4 py-3 text-sm md:hidden">
-    {% if user %}
-      <a href="/dashboard" class="block py-2">Dashboard</a>
-      <a href="/chat" class="block py-2">Coach</a>
-      <a href="/assessment" class="block py-2">Level check</a>
-      <a href="/roadmap" class="block py-2">Roadmap</a>
-      <a href="/resources" class="block py-2">Resources</a>
-      <a href="/schedule" class="block py-2">Schedule</a>
-      <a href="/jobs" class="block py-2">Jobs</a>
-      <a href="/cv" class="block py-2">CV</a>
-      <a href="/agent" class="block py-2">Career agent</a>
-      <a href="/approvals" class="block py-2">Approval queue</a>
-      <a href="/profile" class="block py-2">Profile</a>
-      <a href="/settings" class="block py-2">Settings</a>
-      <form method="post" action="/auth/logout" class="py-2"><button class="btn-secondary w-full" type="submit">Log out</button></form>
-    {% else %}
-      <a href="/login" class="block py-2">Log in</a>
-      <a href="/register" class="block py-2 font-semibold text-indigo-700">Get started</a>
-    {% endif %}
+  {% if user %}
+  <div id="mobile-menu" class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 px-3 pb-4 dark:border-slate-800 md:hidden" hidden>
+    <a href="/dashboard" class="mobile-link mt-2" {% if path == '/dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+    <a href="/approvals" class="mobile-link" {% if path.startswith('/approvals') %}aria-current="page"{% endif %}>Approvals<span hx-get="/nav/approvals-badge" hx-trigger="load" hx-swap="outerHTML"></span></a>
+    {% for g in groups %}
+      <p class="mobile-heading">{{ g.label }}</p>
+      {% for href, label, hint, prefixes in g["items"] %}
+      <a href="{{ href }}" class="mobile-link" {% if active(href, prefixes) %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    {% endfor %}
+    <p class="mobile-heading">Account</p>
+    {% for href, label, prefixes in account %}
+    <a href="{{ href }}" class="mobile-link" {% if active(href, prefixes) %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <form method="post" action="/auth/logout" class="mt-3 px-3"><button class="btn-secondary w-full" type="submit">Log out</button></form>
   </div>
+  {% endif %}
 </header>
