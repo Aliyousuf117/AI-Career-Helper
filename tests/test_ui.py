@@ -42,7 +42,8 @@ async def test_grouped_nav_marks_the_current_section(auth_client):
 
 async def test_logged_out_nav_is_minimal(client):
     page = (await client.get("/login")).text
-    assert "Get started" in page and "menu-learn" not in page and "/nav/approvals-badge" not in page
+    assert "Create account" in page and "Get started" not in page
+    assert "menu-learn" not in page and "/nav/approvals-badge" not in page
 
 
 async def test_approvals_badge_counts_pending_requests(auth_client, db):
