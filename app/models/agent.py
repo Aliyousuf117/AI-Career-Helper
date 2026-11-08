@@ -55,6 +55,14 @@ class OutreachMessage(Base, UUIDMixin, TimestampMixin):
         ForeignKey("outreach_messages.id", ondelete="SET NULL")
     )
     error: Mapped[str | None] = mapped_column(Text)
+    # Phase 9: the tracker row it belongs to and the exact CV it attaches.
+    job_match_id: Mapped[str | None] = mapped_column(
+        ForeignKey("job_matches.id", ondelete="SET NULL"), index=True
+    )
+    cv_version_id: Mapped[str | None] = mapped_column(
+        ForeignKey("cv_versions.id", ondelete="SET NULL")
+    )
+    replied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class OptOutContact(Base, UUIDMixin):

@@ -19,7 +19,7 @@ do next, and where can I apply?"*
 | 6 | Quizzes / coding tasks, scoring, stage progression | ✅ done |
 | 7 | Job matching (legal providers + LinkedIn search links) | ✅ done |
 | 8 | Career agent: profile optimizer, CV generator, approval queue | ✅ done |
-| 9 | Recruiter outreach via Gmail with safety limits, application tracker | ⏳ |
+| 9 | Recruiter outreach via Gmail with safety limits, application tracker | ✅ done |
 | 10 | Testing, Docker, CI, README, demo script | ⏳ |
 
 ## Tech stack
@@ -72,6 +72,7 @@ See [.env.example](.env.example). The important ones:
 | `SEARCH_PROVIDER`, `TAVILY_API_KEY` | Web search for learning resources (Tavily, free tier 1,000 searches a month). Optional: without a key the built-in starter list is used. |
 | `LINKEDIN_CLIENT_ID/SECRET` | "Sign in with LinkedIn" (OpenID Connect). Redirect: `{BASE_URL}/auth/linkedin/callback` |
 | `CV_FONT_PATH` | Optional `.ttf` for CV PDFs (Arabic and other non-Latin names). DejaVu, Arial or Liberation are found automatically. |
+| `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Gmail sends per rolling 24 hours (default 10; every attempt counts) and the days before a follow-up *draft* appears (default 7). |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in. Calendar/Gmail scopes are requested later, only when needed. Redirect: `{BASE_URL}/auth/google/callback` |
 
 Generate a Fernet key:
@@ -266,7 +267,7 @@ searches the switched-on sources and keeps the best 25 matches.
 | Score | Skill fit 50 % (your level vs. the level the post likely expects: junior = beginner, senior = advanced, capped by your role's target; verified skills count fully, few named skills are pulled towards neutral) + title fit with your target role 25 % + seniority vs. your experience 15 % + location/remote 10 %. Senior posts with under two years' experience are scaled down. | `score_job` |
 | Relevance | A job is kept only if its title matches the role, or it mentions at least two of the role's skills including one of its three main skills (so "Mechanical Engineer" or customer-service posts don't appear). Copies of the same post (title + company) are shown once. | `title_fit`, `search` |
 | Explanation | Built from the computed facts only: which skills you have (and which are verified by a level/stage check), which are below the level needed ("level up"), which are missing, seniority and location notes. | `Scored.explanation` |
-| Tracking | Save a job, move it through applied / interview / offer / rejected, or hide it ("Not for me", never suggested again). Searching again keeps saved and hidden jobs. The full application tracker comes with Phase 9. | `/jobs/{id}/status` |
+| Tracking | Save a job, move it through applied / interview / offer / rejected, or hide it ("Not for me", never suggested again). Searching again keeps saved and hidden jobs. Saved jobs appear in the Applications tracker (Phase 9). | `/jobs/{id}/status` |
 
 JSON API: `POST /api/v1/jobs/search` (`keywords`, `location`, `remote_only`), `GET /api/v1/jobs/matches`.
 
@@ -291,6 +292,28 @@ PDF/DOCX output, per-user isolation, tool permission refusal and the agent loop 
 replies. The agent and AI rewording were not run against the live Claude API in this phase (no key in
 the dev `.env`); the template path was run live end to end.
 
+## Phase 9: recruiter outreach and application tracker
+
+| Part | How it works | Where |
+|------|--------------|-------|
+| Tracker | **Career → Applications** lists every saved job with its status (saved, recruiter contacted, applied, interview, offer, rejected, withdrawn), contact, notes, follow-up date, the CV to send and the messages written for it. A follow-up date you set becomes a reminder on that day. | `app/services/applications.py`, `/applications` |
+| Contacts | Only from the job data (its apply email, or an address written in the post; no-reply addresses are skipped) or typed by you with a tick confirming you found it in the post or on the company's own site. Never guessed. | `outreach.find_contact_email`, `emails_in_post` |
+| Message | From your records: name, status and target role, **verified skills only** (the ones the job asks for first), one recent achievement (certificate, completed course, passed stage check or project), the role and company, "My CV is attached." With `ANTHROPIC_API_KEY` Claude rewords it (prompt `outreach.v1`, job post fenced as data); the result is rejected for any unverified skill, number not in your records or the post, or link not in your profile, and the template is used instead. | `app/services/outreach.py` |
+| Approval and sending | **Review and send** creates an Approval Queue item for that exact message (recipient, subject, body, attachment hash). Any edit cancels it. **Approve and send** sends once from your Gmail (`gmail.send` scope only: the app can't read your mailbox) with the CV PDF attached, and records Gmail's message id. Sends are retried only when Gmail certainly didn't receive them; after a timeout or server error the message is marked *may or may not have been sent* and you check your Sent folder instead of the app resending. | `app/integrations/gmail.py` |
+| Safety limits | Daily cap (`OUTREACH_DAILY_CAP`, every attempt counts), one first message per contact (only its follow-up may go to the same address), a stop list of addresses or whole domains (`@company.com`), checked again right before sending. Every draft, edit, approval, attempt and result is in the audit log, and the **Outreach** page shows every message and its status (draft, sent, replied, not sent). | `/outreach` |
+| Without Gmail | Copy the subject and message (or open them in your email app), send it yourself on LinkedIn or by email, then press **I sent it myself** so follow-ups work. LinkedIn appears only as a normal people-search link you open. | `/outreach/{id}` |
+| Follow-ups | Seven days after a message with no reply, the scheduler creates a follow-up **draft** and a notification. It is never sent automatically, needs its own approval, and is discarded if you mark the first message as replied. | `outreach.create_due_follow_ups` |
+| Agent | New tool `draft_recruiter_message` (internal): drafts an email to the contact recorded for a saved job. Sending stays outside the agent. | `app/agents/tools.py`, prompt `agent.v2` |
+
+JSON API: `GET /api/v1/applications`, `GET /api/v1/outreach/messages`.
+
+Verified: tests cover contact detection, MIME building (no header injection, PDF attached), the Gmail
+client's retry rules with a mock transport (connection refused / 429 retried; timeout and 5xx never
+resent; token refresh), verified-only wording, AI grounding and prompt-injection fencing, approval of the
+exact message, edits cancelling approval, the cap, duplicate and stop-list rules, uncertain failures,
+follow-up drafts, the manual path, the tracker and per-user isolation. Sending through a real Gmail
+account was not run (no Google OAuth keys in the dev `.env`); the live run used the copy-and-send path.
+
 ## Navigation and dark mode
 
 The top bar groups the pages: **Dashboard**, **Learn** (Coach, Level check, Roadmap, Resources,
@@ -306,6 +329,16 @@ Pages keep their normal light-mode Tailwind classes. `app/static/css/dark.css` g
 class its dark value and is generated from the templates: after adding a new colour class, run
 `python -m scripts.build_dark_css` (a test fails if the file is out of date or a colour has no
 dark value).
+
+## Demo (Phase 9)
+
+1. On **Jobs**, save a job and choose **Track & contact** (or open **Career → Applications**).
+2. If the post contains an email it is filled in; otherwise add the contact from the post and tick the
+   confirmation. Press **Draft an email** and read it: only verified skills are named.
+3. Press **Review and send**: the exact email appears in the Approval queue. With Google configured,
+   **Connect Gmail** and **Approve and send**; otherwise use **Copy message** and **I sent it myself**.
+4. Open **Outreach** to see the log, today's send count and the stop list; add `@example.com` and try to
+   draft an email to that domain.
 
 ## Demo (Phase 8)
 

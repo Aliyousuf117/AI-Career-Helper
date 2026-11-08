@@ -315,6 +315,7 @@ def test_registry_exposes_only_safe_tools():
         "draft_profile_update",
         "generate_cv",
         "update_application_status",
+        "draft_recruiter_message",
     }
     for s in tools.specs():
         assert s["input_schema"]["type"] == "object" and "user_id" not in json.dumps(

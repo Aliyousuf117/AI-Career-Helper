@@ -102,7 +102,7 @@ async def test_landing_page_is_split_into_sections(client):
     for anchor in ("how", "features", "control", "faq"):
         assert f'id="{anchor}"' in page and f'href="#{anchor}"' in page, anchor
     assert page.count("<details") == 6 and "Create a free account" in page
-    assert "outreach" not in page.lower()  # Phase 9 isn't built yet: don't advertise it
+    assert "Recruiter emails" in page and "only after you approve" in page
     deleted = (await client.get("/?deleted=1")).text
     assert "Your account and all associated data have been deleted." in deleted
 

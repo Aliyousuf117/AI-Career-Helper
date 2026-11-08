@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
     JSON,
     Boolean,
+    Date,
     DateTime,
     Enum,
     Float,
@@ -62,5 +63,17 @@ class JobMatch(Base, UUIDMixin, TimestampMixin):
     )
     notes: Mapped[str | None] = mapped_column(Text)
     applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Application tracker (Phase 9). The contact comes from the job post or is entered by the
+    # user, who confirms it is a hiring contact; it is never guessed.
+    contact_email: Mapped[str | None] = mapped_column(String(255))
+    contact_name: Mapped[str | None] = mapped_column(String(255))
+    contact_source: Mapped[str | None] = mapped_column(String(20))  # job_post | user
+    follow_up_at: Mapped[date | None] = mapped_column(Date)
+    cv_version_id: Mapped[str | None] = mapped_column(
+        # cv_versions also points at job_matches; use_alter breaks the create/drop cycle.
+        ForeignKey(
+            "cv_versions.id", ondelete="SET NULL", use_alter=True, name="fk_job_matches_cv_version"
+        )
+    )
 
     job: Mapped[JobPosting] = relationship(back_populates="matches")

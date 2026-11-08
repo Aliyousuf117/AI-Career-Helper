@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import JobMatchStatus, User
-from app.services import career_profile, cv, job_matching
+from app.services import career_profile, cv, job_matching, outreach
 
 
 class Permission(enum.StrEnum):
@@ -65,7 +65,11 @@ class JobsInput(_Input):
 
 class StatusInput(_Input):
     job_match_id: str
-    status: Literal["saved", "applied", "interview", "rejected", "offer"]
+    status: Literal["saved", "applied", "interview", "rejected", "offer", "withdrawn"]
+
+
+class OutreachInput(_Input):
+    job_match_id: str = Field(description="A saved job match id from list_job_matches.")
 
 
 @dataclass
@@ -171,6 +175,38 @@ async def _status(db: AsyncSession, user: User, args: StatusInput) -> dict[str, 
     return {"job_match_id": match.id, "title": match.job.title, "from": old, "to": args.status}
 
 
+async def _outreach(db: AsyncSession, user: User, args: OutreachInput) -> dict[str, Any]:
+    match = await job_matching.get_match(db, user, args.job_match_id)
+    if match is None:
+        raise ToolError("No job match with that id.")
+    if not match.contact_email or not match.contact_source:
+        return {
+            "job_match_id": match.id,
+            "status": "No hiring contact is recorded for this job. Ask the user to add one from "
+            "the job post or the company's site on the job's Applications page; never guess one.",
+            "link": f"/applications/{match.id}",
+        }
+    try:
+        msg, notes = await outreach.create_draft(
+            db,
+            user,
+            match,
+            to_email=match.contact_email,
+            to_name=match.contact_name,
+            confirmed_basis=match.contact_source == "user",
+        )
+    except outreach.OutreachError as exc:
+        raise ToolError(exc.message) from exc
+    return {
+        "message_id": msg.id,
+        "to": msg.to_email,
+        "subject": msg.subject,
+        "review_link": f"/outreach/{msg.id}",
+        "notes": notes,
+        "status": "Draft saved. Nothing was sent: the user reviews, approves and sends it.",
+    }
+
+
 REGISTRY: dict[str, Tool] = {
     t.name: t
     for t in [
@@ -217,10 +253,18 @@ REGISTRY: dict[str, Tool] = {
         Tool(
             "update_application_status",
             "Move one of the user's job matches to saved / applied / interview / "
-            "rejected / offer, only when the user said so in their request.",
+            "rejected / offer / withdrawn, only when the user said so in their request.",
             StatusInput,
             Permission.INTERNAL,
             _status,
+        ),
+        Tool(
+            "draft_recruiter_message",
+            "Draft a short email to the hiring contact recorded for a saved job, from the user's "
+            "records (verified skills only). Only drafts: the user reviews, approves and sends.",
+            OutreachInput,
+            Permission.INTERNAL,
+            _outreach,
         ),
     ]
 }

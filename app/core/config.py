@@ -73,6 +73,10 @@ class Settings(BaseSettings):
     # A .ttf for PDFs (non-Latin names); common system fonts are found automatically.
     cv_font_path: str = ""
 
+    # --- Recruiter outreach (Phase 9) ---
+    outreach_daily_cap: int = 10  # Gmail sends per rolling 24 hours (attempts count too)
+    outreach_follow_up_days: int = 7  # a follow-up *draft* appears after this many days
+
     # --- Uploads ---
     upload_dir: Path = PROJECT_ROOT / "uploads"
     max_upload_mb: int = 10

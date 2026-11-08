@@ -91,6 +91,7 @@
             (I.briefcase, "Job matches", "Openings from public job boards, scored and explained against your skills."),
             (I.document, "CV", "Always up to date, tailored per job, as PDF or Word. It never adds skills you don't have."),
             (I.user, "LinkedIn profile", "A stronger headline and About section, ready to copy into LinkedIn."),
+            (I.chat, "Recruiter emails", "A short, honest note per job, sent from your own Gmail only after you approve it."),
             (I.sparkles, "Career agent", "Describe a task; it prepares drafts for you to review."),
           ]),
         ] %}
@@ -119,7 +120,7 @@
         <h2 data-reveal id="control-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">AI that prepares, you who decide</h2>
         <ul class="mt-8 space-y-6">
           {% for ic, title, text in [
-            (I.shield, "Nothing happens without your approval", "Calendar events, workshop sign-ups and profile changes wait in your Approval queue until you say yes."),
+            (I.shield, "Nothing happens without your approval", "Calendar events, workshop sign-ups, profile changes and recruiter emails wait for your approval of the exact details."),
             (I.ban, "No LinkedIn scraping", "The app never logs in to or reads LinkedIn. It only gives you search links and text to copy."),
             (I.check, "No made-up facts", "Your CV and profile use only your own records. AI wording is checked against them, and links are checked before you see them."),
             (I.trash, "Your data, your call", "Delete your account and every record linked to it from Settings, at any time."),
@@ -173,7 +174,7 @@
       <div class="divide-y divide-slate-200 border-y border-slate-200">
         {% for q, a in [
           ("Do I need experience to start?", "No. Students and career changers start with the coach and a short level check, and the roadmap begins from where you are."),
-          ("Will it apply to jobs or contact people for me?", "No. It prepares things such as calendar sessions, a CV or a profile draft. You approve each action, and you send applications yourself."),
+          ("Will it apply to jobs or contact people for me?", "Never on its own. It can draft a short email to a hiring contact from the job post; it goes out from your own Gmail only after you approve that exact message, at most " ~ settings.outreach_daily_cap ~ " a day and once per contact. Applications you submit yourself."),
           ("Does it use my LinkedIn account?", "Only if you choose to sign in with LinkedIn, which shares your name and email. The app never reads or changes anything else on LinkedIn."),
           ("Where do the jobs come from?", "From job boards with public interfaces, such as Arbeitnow and Adzuna. Every match links to the original post and names its source."),
           ("Are the course links real?", "Yes. Links come from web search or a checked starter list and are tested before you see them. The AI never writes links."),

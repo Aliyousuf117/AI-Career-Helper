@@ -17,6 +17,7 @@ from app.services import (
     approvals,
     career_profile,
     notifications,
+    outreach,
     profile_service,
     resources,
     scheduling,
@@ -284,6 +285,10 @@ async def approval_page(approval_id: str, request: Request, user: CurrentUser, d
         return RedirectResponse(
             f"/profile/drafts/{approval.payload.get('version_id')}", status_code=303
         )
+    if approval.action_type == outreach.GMAIL_SEND:
+        return RedirectResponse(
+            f"/outreach/{approval.payload.get('message_id')}#send", status_code=303
+        )
     account = await scheduling.google_account(db, user)
     return templates.TemplateResponse(
         request,
@@ -303,7 +308,12 @@ async def approval_page(approval_id: str, request: Request, user: CurrentUser, d
 
 @router.post("/approvals/{approval_id}/approve", dependencies=[Depends(rate_limit(10, 60))])
 async def approval_approve(approval_id: str, request: Request, user: CurrentUser, db: DB):
-    await _approval(db, user, approval_id)
+    approval = await _approval(db, user, approval_id)
+    if approval.action_type == outreach.GMAIL_SEND:
+        # Emails are approved on their own page, where the exact message and attachment are shown.
+        return RedirectResponse(
+            f"/outreach/{approval.payload.get('message_id')}#send", status_code=303
+        )
     try:
         await scheduling.approve(db, user, approval_id)
     except (SchedulingError, approvals.ApprovalError) as exc:
@@ -325,6 +335,8 @@ async def approval_decline(approval_id: str, user: CurrentUser, db: DB):
             )
             if version is not None:
                 await career_profile.discard(db, user, version)
+        elif approval.action_type == outreach.GMAIL_SEND:
+            await outreach.decline(db, user, approval_id)
         else:
             await scheduling.decline(db, user, approval_id)
     except (

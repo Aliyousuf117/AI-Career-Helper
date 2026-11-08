@@ -27,7 +27,7 @@ from app.services.audit import log_action
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "agent.v1"
+PROMPT_VERSION = "agent.v2"
 MAX_ROUNDS = 6
 STALE_AFTER = timedelta(minutes=15)
 

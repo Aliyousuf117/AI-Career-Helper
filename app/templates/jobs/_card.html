@@ -14,7 +14,7 @@
     </div>
     <div class="text-right">
       <span class="badge {% if m.score >= 70 %}bg-emerald-50 text-emerald-700{% elif m.score >= 50 %}bg-sky-50 text-sky-700{% else %}bg-slate-100 text-slate-700{% endif %} text-sm">{{ m.score | round | int }}% match</span>
-      {% if m.status.value != "suggested" %}<span class="badge mt-1 block bg-indigo-50 text-indigo-700">{{ m.status.value | capitalize }}</span>{% endif %}
+      {% if m.status.value != "suggested" %}<span class="badge mt-1 block bg-indigo-50 text-indigo-700">{{ {"contacted": "Contacted"}.get(m.status.value, m.status.value | capitalize) }}</span>{% endif %}
     </div>
   </div>
 
@@ -33,9 +33,10 @@
     <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"saved"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-indigo-700 hover:underline">Save</button>
     <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"dismissed"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-slate-500 hover:underline">Not for me</button>
     {% else %}
+    <a href="/applications/{{ m.id }}" class="text-indigo-700 hover:underline">Track &amp; contact</a>
     <label class="flex items-center gap-2 text-xs font-normal text-slate-600">Status
       <select name="status" class="input w-auto py-1 text-xs" hx-post="/jobs/{{ m.id }}/status" hx-target="#job-{{ m.id }}" hx-swap="outerHTML" hx-trigger="change">
-        {% for s in statuses %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ s.value | capitalize }}</option>{% endfor %}
+        {% for s in statuses %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ {"contacted": "Recruiter contacted"}.get(s.value, s.value | capitalize) }}</option>{% endfor %}
       </select>
     </label>
     {% endif %}

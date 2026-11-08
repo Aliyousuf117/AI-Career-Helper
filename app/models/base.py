@@ -118,10 +118,12 @@ class QuizKind(enum.StrEnum):
 class JobMatchStatus(enum.StrEnum):
     SUGGESTED = "suggested"
     SAVED = "saved"
+    CONTACTED = "contacted"  # a message to the recruiter was sent
     APPLIED = "applied"
     INTERVIEW = "interview"
     REJECTED = "rejected"
     OFFER = "offer"
+    WITHDRAWN = "withdrawn"
     DISMISSED = "dismissed"  # "not for me": never suggested again
 
 
@@ -139,3 +141,4 @@ class OutreachStatus(enum.StrEnum):
     SENT = "sent"
     REPLIED = "replied"
     FAILED = "failed"
+    DISCARDED = "discarded"

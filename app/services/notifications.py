@@ -11,9 +11,12 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models import (
     CalendarEvent,
+    JobMatch,
+    JobMatchStatus,
     Notification,
     Registration,
     RegistrationStatus,
@@ -109,6 +112,49 @@ async def run_checks(db: AsyncSession) -> int:
                 "or remove it from your plan.",
                 f"/schedule/workshops/{r.id}",
             )
+
+    # 3. Outreach: follow-up *drafts* for messages without a reply (never sent automatically).
+    from app.services import outreach  # local import: outreach imports this package's peers
+
+    for draft in await outreach.create_due_follow_ups(db):
+        created += await _add(
+            db,
+            draft.user_id,
+            "follow_up",
+            f"followup:{draft.id}",
+            f"Follow-up draft ready for {draft.to_email}",
+            "No reply yet. Review the follow-up, then approve it or discard it.",
+            f"/outreach/{draft.id}",
+        )
+
+    # 4. Application tracker: follow-up dates the user set on a job.
+    today = now.date()
+    due = await db.execute(
+        select(JobMatch)
+        .options(selectinload(JobMatch.job))
+        .where(
+            JobMatch.follow_up_at.is_not(None),
+            JobMatch.follow_up_at <= today,
+            JobMatch.status.in_(
+                [
+                    JobMatchStatus.SAVED,
+                    JobMatchStatus.CONTACTED,
+                    JobMatchStatus.APPLIED,
+                    JobMatchStatus.INTERVIEW,
+                ]
+            ),
+        )
+    )
+    for m in due.scalars():
+        created += await _add(
+            db,
+            m.user_id,
+            "follow_up",
+            f"match:{m.id}:followup:{m.follow_up_at}",
+            f"Follow up: {m.job.title}" + (f" at {m.job.company}" if m.job.company else ""),
+            "You planned to follow up on this application today.",
+            f"/applications/{m.id}",
+        )
     await db.commit()
     return created
 

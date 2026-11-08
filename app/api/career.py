@@ -225,6 +225,7 @@ SUGGESTIONS = [
     "Make a CV tailored to my best saved job.",
     "What should I improve before applying for jobs?",
     "I applied to my top saved job; mark it as applied.",
+    "Draft an email to the recruiter for my best saved job.",
 ]
 
 

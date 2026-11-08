@@ -27,6 +27,7 @@ from app.api import (
     health,
     jobs,
     me,
+    outreach,
     pages,
     resources,
     roadmap,
@@ -97,6 +98,7 @@ def create_app() -> FastAPI:
     app.include_router(stage_checks.router)
     app.include_router(jobs.router)
     app.include_router(career.router)
+    app.include_router(outreach.router)
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)
