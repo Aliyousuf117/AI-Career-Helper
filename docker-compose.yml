@@ -12,20 +12,52 @@ services:
       interval: 5s
       retries: 10
 
+  # Runs learners' code for stage checks. No network, no secrets (no env_file), read-only
+  # file system, no Linux capabilities, capped memory/CPU/processes. The web container
+  # reaches it only through the Unix socket on the shared `sandbox-sock` volume.
+  sandbox:
+    build: .
+    command: ["uvicorn", "app.sandbox_service:app", "--uds", "/run/sandbox/sandbox.sock"]
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - sandbox-sock:/run/sandbox
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+
   web:
     build: .
     env_file: .env
     environment:
       DATABASE_URL: postgresql+asyncpg://career:career@db:5432/career
       AUTO_CREATE_TABLES: "false"   # Alembic manages the schema in Docker
+      SANDBOX_SOCKET: /run/sandbox/sandbox.sock
     ports:
       - "8000:8000"
     volumes:
       - uploads:/app/uploads
+      - sandbox-sock:/run/sandbox
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+      sandbox:
+        condition: service_started
 
 volumes:
   pgdata:
   uploads:
+  sandbox-sock:

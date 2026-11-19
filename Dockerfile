@@ -1,4 +1,4 @@
-# AI Career Helper - production image
+# AI Career Helper - production image (used by both the web and the code-check containers)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -18,10 +18,14 @@ RUN pip install -r requirements.txt
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN python -m playwright install --with-deps chromium && chmod -R a+rx /ms-playwright
 
+# The Tailwind CSS is pre-built and committed (app/static/css/tailwind.css), so no Node here.
 COPY . .
 
-# Run as an unprivileged user.
-RUN useradd --create-home appuser && mkdir -p /app/uploads /app/data && chown -R appuser /app
+# Run as an unprivileged user. /run/sandbox holds the Unix socket of the isolated code-check
+# container (see docker-compose.yml).
+RUN useradd --create-home appuser \
+    && mkdir -p /app/uploads /app/data /run/sandbox \
+    && chown -R appuser /app /run/sandbox
 USER appuser
 
 EXPOSE 8000

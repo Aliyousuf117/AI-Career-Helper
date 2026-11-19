@@ -1,0 +1,106 @@
+{
+  "synthetic": true,
+  "notice": "SYNTHETIC TEST DATA. Every person, company, CV and job listing here is fictional and was written for evaluation only. None of the jobs is a real vacancy. Relevance labels were assigned by the author by reading each title and description, before running the system.",
+  "profiles": [
+    {
+      "id": "P1",
+      "name": "Aisha (synthetic)",
+      "role_key": "python_developer",
+      "target_role": "Python developer",
+      "status": "job_seeker",
+      "location": "Muscat, Oman",
+      "weekly_hours": 8,
+      "skills": {"python.syntax": "intermediate", "db.sql": "beginner", "tools.git": "beginner"}
+    },
+    {
+      "id": "P2",
+      "name": "Omar (synthetic)",
+      "role_key": "data_analyst",
+      "target_role": "Data analyst",
+      "status": "student",
+      "location": "Muscat, Oman",
+      "weekly_hours": 10,
+      "skills": {"data.excel": "intermediate", "data.statistics": "beginner", "db.sql": "beginner"}
+    },
+    {
+      "id": "P3",
+      "name": "Lina (synthetic)",
+      "role_key": "frontend_developer",
+      "target_role": "Frontend developer",
+      "status": "job_seeker",
+      "location": "Muscat, Oman",
+      "weekly_hours": 6,
+      "skills": {"web.html_css": "intermediate", "web.javascript": "beginner", "tools.git": "beginner"}
+    },
+    {
+      "id": "P4",
+      "name": "Yusuf (synthetic)",
+      "role_key": "backend_developer",
+      "target_role": "Backend developer",
+      "status": "job_seeker",
+      "location": "Muscat, Oman",
+      "weekly_hours": 12,
+      "skills": {
+        "python.syntax": "advanced",
+        "web.frameworks": "intermediate",
+        "db.sql": "intermediate",
+        "web.http_apis": "intermediate",
+        "devops.docker": "beginner"
+      }
+    }
+  ],
+  "jobs": [
+    {"id": "J01", "title": "Junior Python Developer", "company": "Example Labs", "location": "Muscat, Oman", "remote": false,
+     "description": "Junior role. Python, SQL and Git. Send your CV to hiring@example.com.", "relevant_for": ["P1", "P4"]},
+    {"id": "J02", "title": "Python Backend Engineer", "company": "Sample Systems", "location": "Remote", "remote": true,
+     "description": "Python, FastAPI, Docker and PostgreSQL. REST API design.", "relevant_for": ["P1", "P4"]},
+    {"id": "J03", "title": "Backend Developer (Django)", "company": "Demo Soft", "location": "Muscat, Oman", "remote": false,
+     "description": "Build REST APIs with Python and Django. PostgreSQL, Git, unit testing with pytest.", "relevant_for": ["P1", "P4"]},
+    {"id": "J04", "title": "Data Analyst", "company": "Fictional Retail", "location": "Muscat, Oman", "remote": false,
+     "description": "Excel, SQL and Power BI dashboards. Basic statistics.", "relevant_for": ["P2"]},
+    {"id": "J05", "title": "Junior Data Analyst", "company": "Placeholder Bank", "location": "Remote", "remote": true,
+     "description": "Spreadsheets and pivot tables, SQL queries, Tableau visualization.", "relevant_for": ["P2"]},
+    {"id": "J06", "title": "Business Intelligence Analyst", "company": "Mock Logistics", "location": "Muscat, Oman", "remote": false,
+     "description": "SQL, Power BI, Excel, statistics and stakeholder communication.", "relevant_for": ["P2"]},
+    {"id": "J07", "title": "Frontend Developer", "company": "Pretend Media", "location": "Muscat, Oman", "remote": false,
+     "description": "HTML, CSS, JavaScript and React. Git workflow.", "relevant_for": ["P3"]},
+    {"id": "J08", "title": "Junior Web Developer (React)", "company": "Sample Studio", "location": "Remote", "remote": true,
+     "description": "React, JavaScript, CSS and HTML for a small product team.", "relevant_for": ["P3"]},
+    {"id": "J09", "title": "UI Developer", "company": "Demo Design", "location": "Muscat, Oman", "remote": false,
+     "description": "HTML5, CSS3, Tailwind and JavaScript. Accessibility.", "relevant_for": ["P3"]},
+    {"id": "J10", "title": "Principal Backend Architect", "company": "Imaginary Cloud", "location": "Muscat, Oman", "remote": false,
+     "description": "10+ years. Python, Kubernetes, AWS, system design leadership.", "relevant_for": []},
+    {"id": "J11", "title": "Customer Service Advocate", "company": "Gamma Calls", "location": "Muscat, Oman", "remote": false,
+     "description": "Talk to customers by phone and email. Communication skills.", "relevant_for": []},
+    {"id": "J12", "title": "Mechanical Engineer", "company": "Delta Works", "location": "Muscat, Oman", "remote": false,
+     "description": "CAD design, Git for drawings, site visits.", "relevant_for": []},
+    {"id": "J13", "title": "Sales Executive", "company": "Epsilon Trading", "location": "Muscat, Oman", "remote": false,
+     "description": "Sell to new clients, Excel reports, presentation skills.", "relevant_for": []},
+    {"id": "J14", "title": "Registered Nurse", "company": "Zeta Clinic", "location": "Muscat, Oman", "remote": false,
+     "description": "Patient care in a busy ward.", "relevant_for": []},
+    {"id": "J15", "title": "Marketing Specialist", "company": "Eta Brands", "location": "Remote", "remote": true,
+     "description": "Social media campaigns, Excel reporting, copywriting.", "relevant_for": []},
+    {"id": "J16", "title": "Accountant", "company": "Theta Finance", "location": "Muscat, Oman", "remote": false,
+     "description": "Bookkeeping, Excel, statistics for monthly reports.", "relevant_for": []}
+  ],
+  "cvs": [
+    {
+      "id": "C1",
+      "format": "docx",
+      "text": "Aisha Example (synthetic)\nJunior developer\n\nSkills: Python, SQL, Git, HTML and CSS\n\nProjects\nExpense tracker: a command-line app in Python that stores data in SQLite.\n\nEducation\nBSc Computer Science (fictional university), 2025",
+      "skills": ["python.syntax", "db.sql", "tools.git", "web.html_css"]
+    },
+    {
+      "id": "C2",
+      "format": "pdf",
+      "text": "Omar Example (synthetic)\nData analysis student\n\nTools: Excel and pivot tables, Power BI, pandas\nCoursework: statistics and hypothesis testing\nTeam project using Scrum with four classmates\n\nInterests: football, reading",
+      "skills": ["data.excel", "data.visualization", "data.pandas", "data.statistics", "soft.teamwork"]
+    },
+    {
+      "id": "C3",
+      "format": "pdf",
+      "text": "Yusuf Example (synthetic)\nBackend developer\n\nExperience: built REST APIs with FastAPI and PostgreSQL, deployed with Docker, set up GitHub Actions for continuous integration.\nWrote unit tests with pytest.\nComfortable on the Linux command line.",
+      "skills": ["web.http_apis", "web.frameworks", "db.sql", "devops.docker", "devops.ci_cd", "python.testing", "tools.linux", "tools.git"]
+    }
+  ]
+}

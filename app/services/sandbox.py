@@ -1,7 +1,8 @@
 """Run a learner's code against trusted tests in a restricted subprocess (stage checks).
 
-Layers (best effort, not a full security boundary; use a container for untrusted multi-user
-production, see README):
+Layers (best effort, not a full security boundary on their own; in Docker the subprocess runs in
+a separate `sandbox` container with no network, no secrets and a read-only file system, reached
+over a Unix socket - see app/sandbox_service.py and docker-compose.yml):
 - a separate `python -I -B -S` process in a fresh temporary directory, with an empty
   environment (no secrets), a wall-clock timeout and capped output;
 - on Linux/macOS: CPU, memory, file-size and process limits (resource.setrlimit);
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import secrets
 import sys
@@ -23,6 +25,12 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+import httpx
+
+from app.core.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 6.0
 MAX_OUTPUT = 200_000
@@ -179,7 +187,49 @@ def _env(workdir: str) -> dict[str, str]:
 
 
 async def run(task: dict[str, Any], code: str, *, include_hidden: bool) -> RunResult:
-    """Run `code` for a bank task. Visible tests only, unless grading the final submission."""
+    """Run `code` for a bank task. Visible tests only, unless grading the final submission.
+
+    Uses the isolated code-check service when SANDBOX_SOCKET is set (Docker), otherwise a
+    local restricted subprocess."""
+    socket_path = get_settings().sandbox_socket
+    if socket_path:
+        return await _run_remote(socket_path, task, code, include_hidden)
+    return await run_local(task, code, include_hidden=include_hidden)
+
+
+def _transport(socket_path: str) -> httpx.AsyncBaseTransport:
+    return httpx.AsyncHTTPTransport(uds=socket_path)
+
+
+async def _run_remote(
+    socket_path: str, task: dict[str, Any], code: str, include_hidden: bool
+) -> RunResult:
+    try:
+        async with httpx.AsyncClient(
+            transport=_transport(socket_path),
+            base_url="http://sandbox",
+            timeout=TIMEOUT_SECONDS + 10,
+        ) as client:
+            resp = await client.post(
+                "/run", json={"task": task, "code": code, "include_hidden": include_hidden}
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        return RunResult(
+            ok=data["ok"],
+            load_error=data["load_error"],
+            tests=[TestOutcome(**t) for t in data["tests"]],
+            output=data["output"],
+            error=data["error"],
+        )
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        logger.exception("code-check service unavailable at %s", socket_path)
+        return RunResult(
+            ok=False, error="The code checker isn't available right now. Try again in a minute."
+        )
+
+
+async def run_local(task: dict[str, Any], code: str, *, include_hidden: bool) -> RunResult:
     if len(code) > MAX_CODE:
         return RunResult(ok=False, error="Your code is too long (limit 20,000 characters).")
     tests = [t for t in task["tests"] if include_hidden or t.get("visible")]

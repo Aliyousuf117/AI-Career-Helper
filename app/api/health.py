@@ -23,4 +23,5 @@ async def health(db: DB) -> dict:
         "claude_configured": bool(settings.anthropic_api_key),
         "linkedin_oauth": settings.linkedin_enabled,
         "google_oauth": settings.google_enabled,
+        "code_checker": "container" if settings.sandbox_socket else "local",
     }

@@ -11,3 +11,6 @@ uploads/*
 .ruff_cache/
 install.log
 *.log
+node_modules/
+.coverage
+coverage.xml

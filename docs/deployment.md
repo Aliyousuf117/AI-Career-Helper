@@ -1,0 +1,131 @@
+# Setup and deployment
+
+Two supported ways to run the app: **locally** with Python (SQLite, quickest for development and
+demos) and with **Docker Compose** (PostgreSQL, the isolated code checker, closest to production).
+
+## 1. Local (Windows, macOS, Linux)
+
+Needs Python 3.11+.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env                    # every key is optional for a local demo
+python -m scripts.seed --demo           # taxonomy + demo@example.com / demo12345
+uvicorn app.main:app --reload           # http://localhost:8000
+```
+
+With `AUTO_CREATE_TABLES=true` (the default in `.env.example`) the tables are created on start.
+To use migrations instead, set it to `false` and run `alembic upgrade head`.
+
+Optional extras:
+
+| For | Install |
+|---|---|
+| Image CVs (OCR) | Tesseract: `apt install tesseract-ocr`; on Windows the UB Mannheim build |
+| Workshop registration | `python -m playwright install chromium`, or `PLAYWRIGHT_CHANNEL=msedge` / `chrome` |
+| Arabic and other non-Latin names in CV PDFs | Found automatically (DejaVu, Arial, Liberation); or set `CV_FONT_PATH` |
+
+`.env` is read once at start-up. After editing it, restart the server (`--reload` doesn't watch it).
+
+## 2. Docker Compose
+
+```bash
+cp .env.example .env        # fill in the keys you have
+docker compose up --build   # http://localhost:8000
+```
+
+Three services start:
+
+| Service | What it is | Notes |
+|---|---|---|
+| `db` | PostgreSQL 16 | Data in the `pgdata` volume |
+| `sandbox` | The code checker (`app.sandbox_service`) | No network, no `.env`, read-only file system, no Linux capabilities, 768 MB, 1 CPU, 128 processes |
+| `web` | The app | Runs `alembic upgrade head`, seeds the taxonomy, then Uvicorn; uploads in the `uploads` volume |
+
+`web` reaches `sandbox` only through a Unix socket on the shared `sandbox-sock` volume
+(`SANDBOX_SOCKET=/run/sandbox/sandbox.sock`). `GET /api/v1/health` shows
+`"code_checker": "container"` when this is in use.
+
+Create a demo user inside the container: `docker compose exec web python -m scripts.seed --demo`.
+
+## 3. Configuration
+
+All settings come from environment variables or `.env`; see [.env.example](../.env.example) for every
+one with a comment. A test fails if a setting is missing from that file.
+
+| Variable | Needed for | Notes |
+|---|---|---|
+| `SECRET_KEY` | Always | Signs JWTs and the session cookie. **Production refuses to start with the example value.** |
+| `TOKEN_ENCRYPTION_KEY` | Production | Fernet key for OAuth tokens at rest. Generate: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
+| `APP_ENV` | Production | `production` turns on Secure cookies and the checks above |
+| `BASE_URL` | OAuth | Public URL; OAuth redirects are built from it |
+| `DATABASE_URL` | | SQLite (`sqlite+aiosqlite:///./data/dev.db`) or PostgreSQL (`postgresql+asyncpg://...`) |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | AI features | Without a key every feature uses its deterministic path |
+| `GOOGLE_CLIENT_ID/SECRET` | Google sign-in, Calendar, Gmail | Redirect `{BASE_URL}/auth/google/callback`; enable the Calendar and Gmail APIs |
+| `LINKEDIN_CLIENT_ID/SECRET` | Sign in with LinkedIn | Redirect `{BASE_URL}/auth/linkedin/callback` |
+| `TAVILY_API_KEY` | Live resource search | Otherwise the starter list |
+| `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key |
+| `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Recruiter email limits | Defaults 10 and 7 |
+| `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
+| `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process |
+
+## 4. Production checklist
+
+- [ ] `APP_ENV=production`, a long random `SECRET_KEY`, a `TOKEN_ENCRYPTION_KEY` (keep it: losing it
+      makes stored OAuth tokens unreadable).
+- [ ] HTTPS in front (Caddy, nginx or a platform load balancer). Cookies are `Secure` in production,
+      so plain HTTP logins won't work.
+- [ ] Behind a reverse proxy, set `FORWARDED_ALLOW_IPS` to the proxy's address so Uvicorn trusts its
+      `X-Forwarded-For`. The app never reads that header itself, so a client can't forge its IP to
+      get around rate limits.
+- [ ] PostgreSQL, `AUTO_CREATE_TABLES=false`, `alembic upgrade head` on each release (the Docker
+      image does this on start).
+- [ ] Run a single web process (one Uvicorn worker): rate limits and the scheduler live in memory.
+      Scaling out needs a shared store (for example Redis) first.
+- [ ] Keep the `sandbox` service; don't set `SANDBOX_SOCKET` empty on a public server.
+- [ ] OAuth redirect URIs registered for the public `BASE_URL`; for Google, the app's consent screen
+      published or test users added.
+- [ ] Back up the database and the `uploads` volume.
+- [ ] Real keys only in the server's environment, never in the repository (`.env` is git-ignored).
+
+## 5. Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+| Job | Steps |
+|---|---|
+| test | ruff lint and format check, mypy, `alembic upgrade head` + `alembic check` on a fresh database, pytest with coverage, the evaluation script (fails on any duplicate send) with its report in the run summary |
+| css | `npm ci && npm run build:css`, then fails if `app/static/css/tailwind.css` differs from the committed file |
+| docker | `docker compose config`, image build, then starts the code checker with `--network none` and checks that learner code can't open a connection |
+
+No secrets are used in CI; every outside service is mocked in the tests.
+
+## 6. Changing the look
+
+The page styles are Tailwind classes in the templates, built into `app/static/css/tailwind.css`
+(committed, so running the app needs no Node). After adding or changing classes:
+
+```bash
+npm install                      # once
+npm run build:css                # rebuild tailwind.css
+python -m scripts.build_dark_css # dark-mode values for any new colour class
+```
+
+Component classes (`.btn`, `.card`, `.input`, navigation, ...) live in
+`app/static/css/tailwind.input.css`.
+
+## 7. Troubleshooting
+
+**Windows: "DLL load failed ... An Application Control policy has blocked this file".** Windows Smart
+App Control blocks unsigned compiled Python modules (seen with `jiter`, which `anthropic` needs,
+SQLAlchemy's `*_cy` speedups and mypy). Run in Docker or WSL, use another machine, or turn Smart App
+Control off in Windows Security > App & browser control (Windows may not let you turn it back on
+without a reset).
+
+**A key in `.env` isn't picked up.** Restart the server; check `GET /api/v1/health`, which reports
+which services are configured without showing the keys.
+
+**"Port 8000 is already in use".** Another server is running. Stop it, or start this one with
+`--port 8001` (OAuth redirects then need `BASE_URL=http://localhost:8001`).

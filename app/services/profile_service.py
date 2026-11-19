@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -118,7 +120,7 @@ def _dump(data: CertificateIn | ExperienceIn | ProjectIn) -> dict:
     return out
 
 
-async def _delete_owned(db: AsyncSession, model: type, user: User, obj_id: str) -> bool:
+async def _delete_owned(db: AsyncSession, model: type[Any], user: User, obj_id: str) -> bool:
     result = await db.execute(select(model).where(model.id == obj_id, model.user_id == user.id))
     obj = result.scalar_one_or_none()
     if obj is None:

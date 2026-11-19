@@ -127,27 +127,28 @@ async def upsert_oauth_account(
     elif current_user is not None:
         user = current_user
     else:
-        user = await get_user_by_email(db, email) if email else None
-        if user is None:
+        found = await get_user_by_email(db, email) if email else None
+        if found is None:
             if not email:
                 raise AuthError(
                     f"{provider.title()} did not share an email address; "
                     "please register with email first and link the account from Settings.",
                     400,
                 )
-            user = User(
+            found = User(
                 email=email.lower(),
                 password_hash=None,
                 full_name=display_name or email.split("@")[0],
                 is_verified=True,
                 consent_accepted_at=datetime.now(UTC),
             )
-            user.profile = Profile()
-            db.add(user)
+            found.profile = Profile()
+            db.add(found)
             await db.flush()
             await log_action(
-                db, "auth.register", user_id=user.id, details={"via": provider}, request=request
+                db, "auth.register", user_id=found.id, details={"via": provider}, request=request
             )
+        user = found
 
     if account is None:
         account = OAuthAccount(

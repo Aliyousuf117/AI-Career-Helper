@@ -1,0 +1,11 @@
+{
+  "name": "ai-career-helper-css",
+  "private": true,
+  "description": "Builds the Tailwind stylesheet. Only needed when templates change; the built CSS is committed.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./app/static/css/tailwind.input.css -o ./app/static/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

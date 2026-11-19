@@ -11,7 +11,7 @@ Tokens are set as httpOnly cookies; the browser never sees them from JS.
 from __future__ import annotations
 
 import logging
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -42,7 +42,12 @@ api = APIRouter(prefix="/api/v1/auth", tags=["auth-api"])
 # ---------- Cookie helpers ----------
 def set_auth_cookies(response: Response, user: User) -> None:
     settings = get_settings()
-    common = {"httponly": True, "samesite": "lax", "secure": settings.cookies_secure, "path": "/"}
+    common: dict[str, Any] = {
+        "httponly": True,
+        "samesite": "lax",
+        "secure": settings.cookies_secure,
+        "path": "/",
+    }
     response.set_cookie(
         ACCESS_COOKIE,
         create_token(user.id, "access"),

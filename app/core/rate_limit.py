@@ -19,9 +19,8 @@ _store: dict[str, deque[float]] = defaultdict(deque)
 
 
 def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    # Never read X-Forwarded-For here: any client can set it. Behind a reverse proxy, Uvicorn's
+    # --proxy-headers applies it only from FORWARDED_ALLOW_IPS and puts the result in client.host.
     return request.client.host if request.client else "unknown"
 
 

@@ -413,3 +413,40 @@ async def test_ai_questions_and_fenced_grading(auth_client, seeded, db, monkeypa
 async def test_memory_limit_on_posix():
     r = await sandbox.run(PLAIN, "x = bytearray(2 * 1024**3)", include_hidden=True)
     assert r.passed == 0
+
+
+# ---------------------------------------------------------------- isolated code-check service
+async def test_container_checker_gives_same_results_as_local(monkeypatch):
+    """With SANDBOX_SOCKET set, code goes to the code-check service (Docker), not a local
+    subprocess; the results must be the same."""
+    from app.core.config import get_settings
+    from app.sandbox_service import app as checker
+
+    monkeypatch.setattr(get_settings(), "sandbox_socket", "/run/sandbox/sandbox.sock")
+    monkeypatch.setattr(sandbox, "_transport", lambda path: httpx.ASGITransport(app=checker))
+    called = []
+    real_local = sandbox.run_local
+
+    async def spy(*a, **kw):
+        called.append(1)
+        return await real_local(*a, **kw)
+
+    monkeypatch.setattr(sandbox, "run_local", spy)
+    task = stage_check.task_by_id(BANK["code"][0]["id"])
+    good = await sandbox.run(task, task["solution"], include_hidden=True)
+    assert called and good.ok and good.passed == len(task["tests"])
+    escape = "import socket\nsocket.create_connection(('example.com', 80))"
+    blocked = await sandbox.run(PLAIN, escape, include_hidden=True)
+    assert "not allowed" in (blocked.load_error or "")
+
+
+async def test_container_checker_down_is_a_clear_error(monkeypatch):
+    from app.core.config import get_settings
+
+    def broken(path):
+        return httpx.MockTransport(lambda request: (_ for _ in ()).throw(httpx.ConnectError("x")))
+
+    monkeypatch.setattr(get_settings(), "sandbox_socket", "/run/sandbox/sandbox.sock")
+    monkeypatch.setattr(sandbox, "_transport", broken)
+    r = await sandbox.run(PLAIN, "x = 1", include_hidden=True)
+    assert not r.ok and "isn't available" in r.error

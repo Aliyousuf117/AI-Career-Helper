@@ -62,9 +62,7 @@ async def test_settings_offers_system_light_and_dark(auth_client):
     page = (await auth_client.get("/settings")).text
     assert "Appearance" in page and "Match my device" in page
     assert len(re.findall(r'name="theme" value="(system|light|dark)"', page)) == 3
-    assert (
-        "prefers-color-scheme: dark" in page and 'tailwind.config = { darkMode: "class" }' in page
-    )
+    assert "prefers-color-scheme: dark" in page
 
 
 def test_dark_css_is_up_to_date_and_covers_every_colour_class():
@@ -119,3 +117,21 @@ async def test_motion_is_light_and_respects_reduced_motion(client):
     page = (await client.get("/")).text
     assert page.count("data-reveal") >= 10
     assert 'classList.remove("reveal-on")' in page  # content can't stay hidden if app.js fails
+
+
+def test_styles_and_scripts_are_served_locally():
+    """No CDN at run time (works offline at a demo), and the built CSS has every component."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    base = (root / "app/templates/base.html").read_text(encoding="utf-8")
+    assert "cdn.tailwindcss.com" not in base and "unpkg.com" not in base
+    assert "/static/css/tailwind.css" in base and "/static/js/htmx.min.js" in base
+    config = (root / "tailwind.config.js").read_text(encoding="utf-8")
+    assert 'darkMode: "class"' in config  # the theme switch toggles html.dark
+    source = (root / "app/static/css/tailwind.input.css").read_text(encoding="utf-8")
+    built = (root / "app/static/css/tailwind.css").read_text(encoding="utf-8")
+    components = set(re.findall(r"^\s*\.([a-z][\w-]*)\s*[{\[:]", source, re.M))
+    assert components and all(f".{c}" in built for c in components), components
+    assert (root / "app/static/js/htmx.min.js").stat().st_size > 10_000

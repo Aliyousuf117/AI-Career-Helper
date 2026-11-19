@@ -92,7 +92,7 @@ class CertificateOut(CertificateIn):
 
     id: str
     verified: bool
-    credential_url: str | None = None
+    credential_url: str | None = None  # type: ignore[assignment]
 
 
 class ExperienceIn(BaseModel):
@@ -139,4 +139,4 @@ class ProjectOut(ProjectIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
-    url: str | None = None
+    url: str | None = None  # type: ignore[assignment]

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, types, migrations, tests, evaluation
+    runs-on: ubuntu-latest
+    env:
+      # Never real keys in CI: every external service is mocked in the tests.
+      ANTHROPIC_API_KEY: ""
+      SECRET_KEY: ci-only-secret-0123456789abcdef
+      DATABASE_URL: sqlite+aiosqlite:///./data/ci.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Ruff (lint + format)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: mypy
+        run: mypy app scripts
+      - name: Migrations apply cleanly and match the models
+        run: |
+          alembic upgrade head
+          alembic check
+      - name: Tests with coverage
+        run: pytest -q --cov=app --cov-report=term --cov-report=xml
+      - name: Evaluation on the synthetic dataset
+        run: |
+          python -m scripts.evaluate
+          cat docs/evaluation-results.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-and-evaluation
+          path: |
+            coverage.xml
+            docs/evaluation-results.md
+
+  css:
+    name: Built CSS is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run build:css
+      - name: tailwind.css matches the templates
+        run: git diff --exit-code -- app/static/css/tailwind.css || (echo "Run npm run build:css and commit the result." && exit 1)
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid
+        run: cp .env.example .env && docker compose config --quiet
+      - name: Build the image
+        run: docker build -t ai-career-helper:ci .
+      - name: The code-check service starts with no network
+        run: |
+          docker run -d --name checker --network none --read-only --tmpfs /tmp \
+            -v checker-sock:/run/sandbox ai-career-helper:ci \
+            uvicorn app.sandbox_service:app --uds /run/sandbox/sandbox.sock
+          sleep 5
+          docker run --rm -v checker-sock:/run/sandbox ai-career-helper:ci python -c "
+          import httpx
+          t = httpx.HTTPTransport(uds='/run/sandbox/sandbox.sock')
+          r = httpx.Client(transport=t, base_url='http://sandbox').post('/run', timeout=30, json={'task': {'tests': [{'name': 'net', 'code': 'pass', 'visible': True}]}, 'code': 'import socket\nsocket.create_connection((\"example.com\", 80))', 'include_hidden': True})
+          d = r.json(); print(d)
+          assert d['ok'] and 'not allowed' in (d['load_error'] or '')
+          "
+          docker logs checker

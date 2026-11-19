@@ -9,3 +9,6 @@ __pycache__
 data/*.db
 uploads/*
 install.log
+node_modules
+.github
+.vscode

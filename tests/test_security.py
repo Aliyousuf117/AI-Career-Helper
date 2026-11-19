@@ -37,3 +37,26 @@ def test_token_encryption_roundtrip():
     assert crypto.decrypt(enc) == secret
     assert crypto.encrypt(None) is None
     assert crypto.decrypt("not-a-valid-token") is None
+
+
+async def test_forged_forwarded_for_does_not_bypass_rate_limits(client):
+    creds = {"email": "nobody@example.com", "password": "wrong-password"}
+    codes = []
+    for i in range(12):
+        resp = await client.post(
+            "/api/v1/auth/login", json=creds, headers={"X-Forwarded-For": f"203.0.113.{i}"}
+        )
+        codes.append(resp.status_code)
+    assert 429 in codes
+
+
+def test_production_refuses_placeholder_secret_keys(monkeypatch):
+    import pytest
+    from pydantic import ValidationError
+
+    from app.core.config import PLACEHOLDER_SECRETS, Settings
+
+    for secret in PLACEHOLDER_SECRETS:
+        with pytest.raises(ValidationError, match="SECRET_KEY"):
+            Settings(app_env="production", secret_key=secret, _env_file=None)
+    assert Settings(app_env="production", secret_key="x" * 40, _env_file=None).is_production

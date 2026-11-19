@@ -20,7 +20,19 @@ do next, and where can I apply?"*
 | 7 | Job matching (legal providers + LinkedIn search links) | ✅ done |
 | 8 | Career agent: profile optimizer, CV generator, approval queue | ✅ done |
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ✅ done |
-| 10 | Testing, Docker, CI, README, demo script | ⏳ |
+| 10 | Testing, Docker, CI, documentation, evaluation, demo script | ✅ done |
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [User guide](docs/user-guide.md) | People using the app |
+| [Architecture](docs/architecture.md) | Components, data model (ERD), approval flow, AI guards, dependencies |
+| [API reference](docs/api.md) | The `/api/v1` JSON API (interactive docs at `/api/docs`) |
+| [Setup and deployment](docs/deployment.md) | Local, Docker, configuration, production checklist, CI, troubleshooting |
+| [Requirements](docs/requirements.md) | Every requirement traced to code, tests and its status |
+| [Evaluation plan](docs/evaluation.md) and [results](docs/evaluation-results.md) | Method, synthetic dataset, limitations, user-study and live-integration plans |
+| [Demo script](docs/demo-script.md) | The 15-minute graduation demo, with fallbacks |
 
 ## Tech stack
 
@@ -42,11 +54,13 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000. API docs are at http://localhost:8000/api/docs.
 
-Run the tests and linters:
+Run the checks (the same ones CI runs):
 
 ```bash
-pytest -q
-ruff check app tests scripts
+pytest -q                                  # unit, integration and end-to-end tests
+ruff check . && ruff format --check .      # lint and format
+mypy app scripts                           # types
+python -m scripts.evaluate                 # evaluation on the synthetic dataset
 ```
 
 ### With Docker (PostgreSQL)
@@ -56,7 +70,9 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The container runs `alembic upgrade head`, seeds the taxonomy, and starts Uvicorn on port 8000.
+Three containers start: PostgreSQL, the app (runs `alembic upgrade head`, seeds the taxonomy, serves
+port 8000) and an isolated code checker for stage checks (no network, no secrets). See
+[docs/deployment.md](docs/deployment.md).
 
 ## Environment variables
 
@@ -86,39 +102,23 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 ```mermaid
 flowchart LR
     Browser["Browser<br/>(Jinja2 + HTMX + Tailwind)"] -->|HTML / HTMX / SSE| API
-    subgraph FastAPI app
+    subgraph web["FastAPI app"]
       API["app/api<br/>routers"] --> Services["app/services<br/>business logic"]
       Services --> Models["app/models<br/>SQLAlchemy"]
       Services --> Agents["app/agents<br/>chatbot + career agent<br/>(Claude tool use)"]
-      Agents --> Integrations["app/integrations<br/>search, jobs, calendar,<br/>gmail, registration"]
+      Services --> Approvals["Approval Queue"]
+      Approvals --> Integrations["app/integrations<br/>search, jobs, calendar,<br/>gmail, registration"]
     end
+    Services -->|Unix socket| Sandbox["code checker<br/>(no network)"]
     Models --> DB[(SQLite / PostgreSQL)]
     Agents --> Claude[[Claude API]]
     Integrations --> Ext[[Search API · Job APIs ·<br/>Google Calendar · Gmail · Playwright]]
     API --> OAuth[[LinkedIn OIDC · Google OAuth]]
 ```
 
-```
-app/
-  api/           routers: auth (pages + JSON + OAuth), me (JSON), pages (HTML), health
-  core/          config, database, security (bcrypt/JWT), crypto (Fernet), rate limit, deps,
-                 scheduler (APScheduler reminders)
-  models/        24 tables: User, Profile, Skill, UserSkill, Certificate, Experience, Project,
-                 Document, Roadmap, Stage, Resource, CalendarEvent, Registration, Quiz,
-                 QuizAttempt, JobPosting, JobMatch, OutreachMessage, ApprovalRequest, AuditLog, ...
-  schemas/       Pydantic request/response models
-  services/      auth, profile, audit
-  agents/        Claude client (prompts/ holds versioned prompt files)
-  integrations/  OAuth clients, web search (search.py), safe link checker (link_check.py),
-                 Google Calendar (google_calendar.py), .ics export (ics.py),
-                 Playwright registration (registration.py); jobs/gmail in later phases
-  templates/     Jinja2 pages + HTMX partials
-  static/        CSS / JS
-alembic/         migrations
-data/            taxonomy.json (skills + target roles + required levels)
-scripts/seed.py  idempotent taxonomy seed (+ --demo user)
-tests/           pytest suite
-```
+Routers stay thin, services hold the logic (structure, scores and limits are computed in code, not
+by the model), agents handle Claude, and each outside service sits behind its own adapter. The full
+picture, with the data model and the approval flow, is in [docs/architecture.md](docs/architecture.md).
 
 ## Security and privacy (Phase 1)
 
@@ -250,8 +250,9 @@ At the end of each roadmap stage, open **Roadmap** and press **Take the stage ch
 | Pass rule | At least 70% overall **and** at least 50% in every skill. | `decide` |
 | Progression | Passing completes the stage, unlocks the next one and saves the stage level as quiz evidence for skills scored 70%+ (levels only go up; quiz evidence doesn't mark the roadmap as out of date). Failing shows each weak skill with resources saved for it and a link to find more. Three attempts per stage per 24 hours. | `_advance`, `_record_skills` |
 
-The sandbox is a reasonable guard for a single-server demo, not a hard security boundary. For a public
-multi-user deployment, run the checks in a container with no network (planned for Phase 10).
+Run locally, the sandbox is a reasonable guard for a single-user demo, not a hard security boundary.
+With Docker Compose the checks run in a separate container with no network, no secrets and a read-only
+file system (Phase 10).
 
 ## Phase 7: job matching
 
@@ -317,7 +318,8 @@ account was not run (no Google OAuth keys in the dev `.env`); the live run used 
 ## Navigation and dark mode
 
 The top bar groups the pages: **Dashboard**, **Learn** (Coach, Level check, Roadmap, Resources,
-Schedule), **Career** (Jobs, CV, LinkedIn profile, Career agent), **Approvals** (with a count of
+Schedule), **Career** (Jobs, Applications, Outreach, CV, LinkedIn profile, Career agent),
+**Approvals** (with a count of
 pending requests) and the account menu (Profile, My documents, Settings, theme, Log out). It stays at
 the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,
 Escape). Phones get the same groups in a drawer, and a back-to-top button appears on long pages.
@@ -326,89 +328,37 @@ Escape). Phones get the same groups in a drawer, and a back-to-top button appear
 and switches when it changes), *Light* or *Dark*. The choice is saved in the browser.
 
 Pages keep their normal light-mode Tailwind classes. `app/static/css/dark.css` gives each colour
-class its dark value and is generated from the templates: after adding a new colour class, run
-`python -m scripts.build_dark_css` (a test fails if the file is out of date or a colour has no
-dark value).
+class its dark value and is generated from the templates. The Tailwind stylesheet itself is built
+into `app/static/css/tailwind.css` and committed, so the app needs no CDN or Node to run. After
+adding or changing classes, run `npm run build:css` and `python -m scripts.build_dark_css` (a test
+fails if dark.css is out of date or a colour has no dark value; CI fails if tailwind.css is).
 
-## Demo (Phase 9)
+## Phase 10: testing, Docker, CI, documentation and evaluation
 
-1. On **Jobs**, save a job and choose **Track & contact** (or open **Career → Applications**).
-2. If the post contains an email it is filled in; otherwise add the contact from the post and tick the
-   confirmation. Press **Draft an email** and read it: only verified skills are named.
-3. Press **Review and send**: the exact email appears in the Approval queue. With Google configured,
-   **Connect Gmail** and **Approve and send**; otherwise use **Copy message** and **I sent it myself**.
-4. Open **Outreach** to see the log, today's send count and the stop list; add `@example.com` and try to
-   draft an email to that domain.
+| Part | What it adds | Where |
+|---|---|---|
+| End-to-end test | The whole journey through HTTP: register, goal, level check, roadmap, records, CV, job search, recruiter email, approval (sent once), tracker | `tests/test_e2e_journey.py` |
+| Evaluation | Synthetic dataset (4 profiles, 16 listings, 3 CVs, all fictional) and a script that measures roadmap relevance, resources, assessment consistency, CV extraction, job matching, messages and duplicate sends through the real code | `eval/dataset.json`, `scripts/evaluate.py`, [results](docs/evaluation-results.md) |
+| Isolated code checks | Stage-check code runs in its own container: no network, no secrets, read-only, capped memory/CPU/processes, reached over a Unix socket | `app/sandbox_service.py`, `docker-compose.yml` |
+| Offline-ready UI | Tailwind built into a static file and htmx served locally: no CDN at run time | `tailwind.config.js`, `app/static/css/tailwind.css`, `app/static/js/htmx.min.js` |
+| CI | Lint, format, types, migrations, tests with coverage, evaluation, built-CSS check, Docker build and a no-network check of the code checker | `.github/workflows/ci.yml` |
+| Hardening | Rate limits can't be bypassed with a forged `X-Forwarded-For`; production refuses the example `SECRET_KEY` | `core/rate_limit.py`, `core/config.py` |
+| Documentation | User guide, architecture and ERD, API reference, deployment, requirements traceability, evaluation plan, demo script | `docs/` |
 
-## Demo (Phase 8)
+Verified locally (Windows, Python 3.13): 281 tests pass and 2 are skipped (the opt-in real-browser
+test and a Linux-only memory-limit test); line coverage of `app/` is 74%; ruff, mypy and
+`alembic check` are clean; the evaluation sends exactly one email per approval when five sends arrive
+at once. Pages were compared in screenshots before and after the CSS build, light and dark: no
+visible change. **Not run yet:** the Docker build and the CI workflow (Docker isn't installed on the
+development machine and the repository has no remote). They run on GitHub once it is pushed.
 
-1. Log in as the demo user, add an experience, a project and a certificate on **Profile**, then press
-   **Improve for LinkedIn**.
-2. Edit the proposed headline, press **Approve and update my profile**, copy a section with **Copy**,
-   then try **Undo: restore my previous profile**.
-3. Open **CV**: download the PDF and Word files, save a version tailored to a saved job, and edit it.
-4. With `ANTHROPIC_API_KEY` set, open **Agent** and ask "Make a CV tailored to my best saved job"; watch
-   the tool calls appear, then check the Approval queue for anything it drafted.
+## Demo
 
-## Demo (Phase 7)
-
-1. Log in as the demo user, set a target role and take the level check (or pass a stage check) so you
-   have some skills, then open **Jobs**.
-2. Press **Find jobs** (Arbeitnow needs no key). Read a card's explanation, open the job, try
-   **Search similar on LinkedIn**, **Save** one and move it to *Applied*, and hide another with **Not for me**.
-3. Press **Find jobs** again: the saved job keeps its status and the hidden one stays hidden.
-
-## Demo (Phase 6)
-
-1. Build a roadmap (Phase 3 demo) and open **Roadmap** → **Take the stage check** → **Start the check**.
-2. In a coding task, press **Run example tests** with the starter code (fails), then write a solution and run again.
-3. Submit. Answer some questions badly to see the weak-skill feedback; pass to see stage 2 unlock on the roadmap.
-
-## Demo (Phase 5)
-
-1. Log in as the demo user (with a roadmap from the Phase 3 demo) and open **Schedule**.
-2. Save your free times (e.g. Mon/Wed/Fri 18:00-21:00, 90 minutes), choose 2 weeks and press
-   **Preview sessions**. Check the list, then **Download .ics file** (or, with Google connected,
-   **Approve and add to Google Calendar** and open an event from the page).
-3. On **Resources**, add a workshop to your plan and press **Schedule or register**: confirm its time to
-   add it to the calendar, or press **Read the registration form** to see the registration preview.
-
-## Demo (Phase 4)
-
-1. Log in as the demo user and build a roadmap (Phase 3 demo).
-2. On the roadmap, click **Find resources** under stage 1, then **Find resources** on the Resources page.
-   Without a search key the starter list appears in about a second; with `TAVILY_API_KEY` the search takes up
-   to a minute.
-3. Open a card's link, press **Add to my plan** on one and **Not for me** on another, then **Search again**:
-   your choice stays and the hidden one doesn't return. Tick *Show only resources known to be free*.
-
-## Demo (Phase 3)
-
-1. Log in as the demo user, take the level check, then open **Roadmap**.
-2. Choose *Python Developer* and 6 hours a week: the gap table, readiness, three stages and the
-   week-by-week plan appear. Set a goal date on your profile to see whether you're on track.
-3. Retake the level check and do better: the roadmap page offers a rebuild, and the plan gets shorter.
-
-## Demo (Phase 2)
-
-1. `python -m scripts.seed --demo`, then `uvicorn app.main:app --reload`, and log in as `demo@example.com` / `demo12345`.
-2. **Coach** (needs `ANTHROPIC_API_KEY`): say "I'm a job seeker aiming for Python developer, 6 hours a week,
-   free courses only". Green chips show what was saved; the sidebar checklist updates.
-3. **Upload a CV** from the chat sidebar, review the extracted items, untick anything wrong, and save.
-4. **Level check**: answer 5-10 questions; see levels per skill, an answer review, and the dashboard summary.
-
-## Demo (Phase 1)
-
-1. Run the seed with `--demo`, start the server, and open the home page.
-2. Register a new account, or log in as `demo@example.com` / `demo12345`.
-3. Edit the profile: status, target role, weekly hours, goal date, budget.
-4. Add a certificate, an experience and a project from the profile page. The lists update in place.
-5. In Settings, change the password, view the connected accounts, and try account deletion.
+The graduation demo, step by step with timings and fallbacks, is in
+[docs/demo-script.md](docs/demo-script.md). Quick version: `python -m scripts.seed --demo`, start the
+server, log in as `demo@example.com` / `demo12345`.
 
 ## Troubleshooting
 
-**Windows: "DLL load failed ... An Application Control policy has blocked this file".** Windows Smart App
-Control is blocking unsigned compiled Python modules (seen with `jiter`, which `anthropic` needs, SQLAlchemy's
-`*_cy` speedups and mypy's `ast_serialize`). The app can't start until they load. Options: run it in Docker
-(`docker compose up --build`) or in WSL; use another machine; or turn Smart App Control off in Windows
-Security > App & browser control. Note that Windows may not let you turn it back on without a reset.
+See [docs/deployment.md](docs/deployment.md#7-troubleshooting) (Windows Smart App Control, `.env` not
+picked up, port in use).

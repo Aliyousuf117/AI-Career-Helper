@@ -10,10 +10,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEV_SECRET_KEY = "dev-only-insecure-secret-change-me"
+PLACEHOLDER_SECRETS = {DEV_SECRET_KEY, "change-me-to-a-long-random-string"}  # .env.example
 
 
 class Settings(BaseSettings):
@@ -28,7 +30,7 @@ class Settings(BaseSettings):
     app_env: Literal["development", "production", "test"] = "development"
     debug: bool = True
     base_url: str = "http://localhost:8000"
-    secret_key: str = Field(default="dev-only-insecure-secret-change-me", min_length=16)
+    secret_key: str = Field(default=DEV_SECRET_KEY, min_length=16)
     token_encryption_key: str = ""  # Fernet key; derived from SECRET_KEY in dev if empty
     auto_create_tables: bool = True
 
@@ -69,6 +71,11 @@ class Settings(BaseSettings):
     # or an installed one such as "msedge" / "chrome".
     playwright_channel: str = ""
 
+    # --- Stage checks (Phase 6) ---
+    # Unix socket of the isolated code-check container (Docker: no network, no secrets).
+    # Empty = run learner code in a local restricted subprocess.
+    sandbox_socket: str = ""
+
     # --- CV export (Phase 8) ---
     # A .ttf for PDFs (non-Latin names); common system fonts are found automatically.
     cv_font_path: str = ""
@@ -86,6 +93,12 @@ class Settings(BaseSettings):
     def _abs_upload_dir(cls, v: str | Path) -> Path:
         p = Path(v)
         return p if p.is_absolute() else PROJECT_ROOT / p
+
+    @model_validator(mode="after")
+    def _no_dev_secret_in_production(self) -> Settings:
+        if self.app_env == "production" and self.secret_key in PLACEHOLDER_SECRETS:
+            raise ValueError("Set SECRET_KEY to a long random value before running in production.")
+        return self
 
     # --- Derived helpers ---
     @property
