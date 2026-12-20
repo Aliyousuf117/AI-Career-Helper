@@ -99,6 +99,19 @@
   transition: transform 160ms var(--ease-out);
 }
 .dark .lang-flag { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2); }
+/* Narrow phones: flag only (the link keeps its aria-label) and tighter header buttons. Arabic labels
+   are wider, so it needs this up to 400px. */
+@media (max-width: 359.98px) {
+  .site-header .lang-switch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .site-header nav > div > :is(.nav-link, .btn-primary) { padding-inline: 0.5rem; }
+  .site-header nav > div.gap-2 { gap: 0.25rem; }
+  html[lang="ar"] .site-header nav { padding-inline: 0.75rem; gap: 0.5rem; }
+}
+@media (min-width: 360px) and (max-width: 399.98px) {
+  html[lang="ar"] .site-header .lang-switch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html[lang="ar"] .site-header nav > div > :is(.nav-link, .btn-primary) { padding-inline: 0.5rem; }
+  html[lang="ar"] .site-header nav > div.gap-2 { gap: 0.25rem; }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .lang-switch:hover .lang-flag { transform: scale(1.08); }
 }
@@ -111,13 +124,28 @@
   font-weight: 160 700;
   font-style: normal;
   font-display: swap;
+  /* Arabic letter bodies are ~12% shorter than Segoe UI's x-height while alef already outgrows its
+     capitals; 105% balances the two so mixed words (AI Career Helper, LinkedIn) sit evenly. */
+  size-adjust: 105%;
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+00AB, U+00BB;
 }
 html[lang="ar"] body {
   font-family: "Readex Pro Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", system-ui, sans-serif;
+  font-synthesis: none; /* Arabic has no italic, and faux bold smears the joins */
+  font-kerning: normal;
+  word-spacing: 0.03em;
 }
 html[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
-html[lang="ar"] h1 { line-height: 1.3; }
+html[lang="ar"] :is(em, i, .italic) { font-style: normal; }
+/* Marks above and below (hamza, shadda, kasra) reach ~1.5em, so lines need more room than Latin. */
+html[lang="ar"] :is(h1, h2) { line-height: 1.5; text-wrap: balance; }
+/* Phones: a slightly smaller hero lets "from «…»" and "to «…»" each fit on one line. */
+@media (max-width: 639.98px) { html[lang="ar"] h1 { font-size: 1.875rem; } }
+html[lang="ar"] h3 { line-height: 1.6; }
+html[lang="ar"] :is(p, li, dd, summary):not(.badge) { line-height: 1.8; text-wrap: pretty; }
+html[lang="ar"] .text-center p { text-wrap: balance; }
+html[lang="ar"] :is(p, li, dd, summary):is(.text-xs, .text-sm):not(.badge) { line-height: 1.7; }
+html[lang="ar"] .badge { line-height: 1.6; }
 [dir="rtl"] .landing-hero {
   background-image:
     radial-gradient(60rem 30rem at 15% -10%, rgb(99 102 241 / 0.12), transparent 70%),
