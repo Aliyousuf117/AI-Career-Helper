@@ -1,5 +1,7 @@
+{%- set i18n_on = translated is defined and translated and request is defined -%}
+{%- set ui_lang = request_lang(request) if i18n_on else "en" -%}
 <!doctype html>
-<html lang="en" class="h-full">
+<html lang="{{ ui_lang }}" dir="{{ 'rtl' if ui_lang == 'ar' else 'ltr' }}" class="h-full">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,7 +50,7 @@
   <script src="/static/js/htmx.min.js"></script>
 </head>
 <body class="flex min-h-full flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100" hx-boost="false">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-white">{{ _("Skip to content") }}</a>
   {% include "partials/nav.html" %}
 
   {% block main %}
@@ -59,17 +61,15 @@
 
   <footer class="{% block footer_gap %}mt-12{% endblock %} border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
     <div class="mx-auto max-w-6xl px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
-      <p class="font-medium text-slate-600">Disclaimer</p>
-      <p class="mt-1">AI recommendations in {{ settings.app_name }} are guidance, not guarantees. Always review
-        suggestions, course links, and job matches yourself before acting on them. Nothing is sent or
-        registered on your behalf without your explicit approval.</p>
-      <p class="mt-3">&copy; {{ settings.app_name }} &middot; Graduation project</p>
+      <p class="font-medium text-slate-600">{{ _("Disclaimer") }}</p>
+      <p class="mt-1">{{ _("AI recommendations in {app} are guidance, not guarantees. Always review suggestions, course links, and job matches yourself before acting on them. Nothing is sent or registered on your behalf without your explicit approval.", app=settings.app_name) }}</p>
+      <p class="mt-3">&copy; {{ settings.app_name }} &middot; {{ _("Graduation project") }}</p>
     </div>
   </footer>
 
   <button type="button" data-back-to-top hidden
-          class="fixed bottom-5 right-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg hover:bg-slate-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
-          aria-label="Back to top" title="Back to top">
+          class="fixed bottom-5 end-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg hover:bg-slate-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
+          aria-label="{{ _('Back to top') }}" title="{{ _('Back to top') }}">
     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
   </button>
 

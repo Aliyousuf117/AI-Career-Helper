@@ -18,7 +18,7 @@ from app.core.database import SessionLocal
 from app.services import notifications
 
 logger = logging.getLogger(__name__)
-_scheduler: "AsyncIOScheduler | None" = None
+_scheduler: AsyncIOScheduler | None = None
 
 
 async def reminder_job() -> None:

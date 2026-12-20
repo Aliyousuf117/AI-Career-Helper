@@ -26,7 +26,7 @@
   .nav-item-desc { @apply text-xs text-slate-500 dark:text-slate-400; }
   .nav-item[aria-current="page"] { @apply bg-indigo-50 dark:bg-indigo-500/15; }
   .nav-item[aria-current="page"] .nav-item-title { @apply text-indigo-700 dark:text-indigo-300; }
-  .nav-count { @apply ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-indigo-600 px-1.5 text-[11px] font-semibold leading-5 text-white dark:bg-indigo-500; }
+  .nav-count { @apply ms-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-indigo-600 px-1.5 text-[11px] font-semibold leading-5 text-white dark:bg-indigo-500; }
   .mobile-link { @apply flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800; }
   .mobile-link[aria-current="page"] { @apply bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300; }
   .mobile-heading { @apply px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500; }

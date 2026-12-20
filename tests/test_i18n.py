@@ -1,0 +1,69 @@
+"""English/Arabic landing page and the language switch."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from app.core.i18n import AR
+from app.core.templating import TEMPLATES_DIR
+
+
+async def test_landing_defaults_to_english_with_arabic_switch(client):
+    page = (await client.get("/")).text
+    assert '<html lang="en" dir="ltr"' in page
+    assert "Personal AI career coach" in page
+    assert 'href="/lang/ar?next=/"' in page and "<span>AR</span>" in page
+    assert "<span>EN</span>" not in page
+
+
+async def test_switching_to_arabic_sets_cookie_and_renders_rtl(client):
+    resp = await client.get("/lang/ar", params={"next": "/"})
+    assert resp.status_code == 303 and resp.headers["location"] == "/"
+    assert "lang=ar" in resp.headers["set-cookie"].replace('"', "")
+
+    page = (await client.get("/")).text
+    assert '<html lang="ar" dir="rtl"' in page
+    assert AR["Personal AI career coach"] in page
+    assert AR["Create account"] in page and AR["Log in"] in page
+    assert 'href="/lang/en?next=/"' in page and "<span>EN</span>" in page
+    assert "<span>AR</span>" not in page
+
+    await client.get("/lang/en")
+    assert '<html lang="en" dir="ltr"' in (await client.get("/")).text
+
+
+@pytest.mark.parametrize("target", ["//evil.example", "/\\evil.example", "https://evil.example"])
+async def test_language_switch_never_redirects_off_site(client, target):
+    resp = await client.get("/lang/ar", params={"next": target})
+    assert resp.headers["location"] == "/"
+
+
+async def test_unknown_language_is_ignored(client):
+    resp = await client.get("/lang/fr")
+    assert resp.status_code == 303 and "set-cookie" not in resp.headers
+
+
+async def test_untranslated_pages_stay_english(client):
+    await client.get("/lang/ar")
+    page = (await client.get("/login")).text
+    assert '<html lang="en" dir="ltr"' in page
+    assert "data-lang-switch" not in page and "Create account" in page
+
+
+async def test_logged_in_nav_is_translated_on_landing(auth_client):
+    await auth_client.get("/lang/ar")
+    page = (await auth_client.get("/")).text
+    assert AR["Dashboard"] in page and AR["Career agent"] in page
+    assert 'data-lang-switch="en"' in page
+
+
+def test_every_template_string_has_an_arabic_entry():
+    literal = re.compile(r"""_\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
+    missing = set()
+    for path in TEMPLATES_DIR.rglob("*.html"):
+        for dq, sq in literal.findall(path.read_text(encoding="utf-8")):
+            if (dq or sq) not in AR:
+                missing.add(f"{path.name}: {dq or sq}")
+    assert not missing, sorted(missing)

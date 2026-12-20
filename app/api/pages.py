@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Form, Request, Response
+from fastapi import APIRouter, Form, Query, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import ValidationError
 
 from app.api.auth import clear_auth_cookies
+from app.core.config import get_settings
 from app.core.deps import DB, CurrentUser, OptionalUser
+from app.core.i18n import LANG_COOKIE, LANGUAGES
 from app.core.templating import is_htmx, templates
 from app.integrations import oauth as oauth_mod
 from app.models import Budget, ExperienceKind, UserStatus
@@ -33,6 +35,24 @@ def _errors(exc: ValidationError) -> list[str]:
 @router.get("/", response_class=HTMLResponse)
 async def landing(request: Request, user: OptionalUser):
     return templates.TemplateResponse(request, "index.html", {"user": user})
+
+
+@router.get("/lang/{code}")
+async def set_language(code: str, next_path: Annotated[str, Query(alias="next")] = "/"):
+    # Only same-site paths: "//host" and "/\host" are treated as external by browsers.
+    safe = next_path.startswith("/") and not next_path.startswith(("//", "/\\"))
+    response = RedirectResponse(next_path if safe else "/", status_code=303)
+    if code in LANGUAGES:
+        response.set_cookie(
+            LANG_COOKIE,
+            code,
+            max_age=365 * 86400,
+            httponly=True,
+            samesite="lax",
+            secure=get_settings().cookies_secure,
+            path="/",
+        )
+    return response
 
 
 # ---------- Dashboard ----------

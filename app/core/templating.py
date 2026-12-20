@@ -10,11 +10,14 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 
 from app.core.config import get_settings
+from app.core.i18n import gettext, request_lang
 
 TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 templates.env.globals["settings"] = get_settings()
+templates.env.globals["_"] = gettext
+templates.env.globals["request_lang"] = request_lang
 
 
 def md_lite(text: str | None) -> Markup:
