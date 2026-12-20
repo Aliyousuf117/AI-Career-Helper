@@ -59,6 +59,23 @@ async def test_logged_in_nav_is_translated_on_landing(auth_client):
     assert 'data-lang-switch="en"' in page
 
 
+async def test_arabic_font_is_preloaded_only_in_arabic(client):
+    font = "/static/fonts/readex-pro-arabic.woff2"
+    assert font not in (await client.get("/")).text
+    await client.get("/lang/ar")
+    assert f'<link rel="preload" href="{font}"' in (await client.get("/")).text
+    assert (await client.get(font)).status_code == 200
+
+
+def test_arabic_font_covers_every_translated_character():
+    from fontTools.ttLib import TTFont
+
+    font = TEMPLATES_DIR.parent / "static" / "fonts" / "readex-pro-arabic.woff2"
+    cmap = TTFont(font).getBestCmap()
+    used = {ord(ch) for text in AR.values() for ch in text if 0x0600 <= ord(ch) <= 0x06FF}
+    assert not used - set(cmap), sorted(hex(c) for c in used - set(cmap))
+
+
 def test_every_template_string_has_an_arabic_entry():
     literal = re.compile(r"""_\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
     missing = set()

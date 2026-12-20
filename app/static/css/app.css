@@ -103,9 +103,18 @@
   .lang-switch:hover .lang-flag { transform: scale(1.08); }
 }
 
-/* Arabic: a font with Arabic glyphs, and no letter-spacing (it breaks the joins between letters). */
+/* Arabic: Readex Pro (SIL OFL, see fonts/OFL-ReadexPro.txt), subset to Arabic so Latin words keep the
+   system font; and no letter-spacing (it breaks the joins between letters). */
+@font-face {
+  font-family: "Readex Pro Arabic";
+  src: url("/static/fonts/readex-pro-arabic.woff2") format("woff2");
+  font-weight: 160 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+00AB, U+00BB;
+}
 html[lang="ar"] body {
-  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", "Arabic UI Text", system-ui, sans-serif;
+  font-family: "Readex Pro Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", system-ui, sans-serif;
 }
 html[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
 html[lang="ar"] h1 { line-height: 1.3; }
