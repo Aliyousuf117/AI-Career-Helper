@@ -1,0 +1,16 @@
+.venv
+.git
+.env
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+data/*.db
+uploads/*
+node_modules
+.github
+tests/
+eval/
+docs/
+package-lock.json

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb",
+        "runtime": "python3.12",
+        "maxDuration": 60
+      }
+    },
+    {
+      "src": "app/static/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/static/(.*)",
+      "dest": "/app/static/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.py"
+    }
+  ],
+  "env": {
+    "APP_ENV": "production",
+    "AUTO_CREATE_TABLES": "true",
+    "SCHEDULER_ENABLED": "false",
+    "REGISTRATION_ENABLED": "false",
+    "DATABASE_URL": "sqlite+aiosqlite:////tmp/aich.db",
+    "UPLOAD_DIR": "/tmp/uploads"
+  }
+}

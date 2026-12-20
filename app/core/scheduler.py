@@ -8,15 +8,17 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
+if TYPE_CHECKING:
+    from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.services import notifications
 
 logger = logging.getLogger(__name__)
-_scheduler: AsyncIOScheduler | None = None
+_scheduler: "AsyncIOScheduler | None" = None
 
 
 async def reminder_job() -> None:
@@ -34,6 +36,7 @@ def start() -> None:
     settings = get_settings()
     if not settings.scheduler_enabled or _scheduler is not None:
         return
+    from apscheduler.schedulers.asyncio import AsyncIOScheduler  # noqa: PLC0415
     _scheduler = AsyncIOScheduler(timezone="UTC")
     _scheduler.add_job(
         reminder_job,
