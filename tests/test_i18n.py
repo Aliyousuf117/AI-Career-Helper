@@ -59,18 +59,26 @@ async def test_logged_in_nav_is_translated_on_landing(auth_client):
     assert 'data-lang-switch="en"' in page
 
 
+FONT_WEIGHTS = (400, 500, 600, 700)
+
+
 async def test_arabic_font_is_preloaded_only_in_arabic(client):
-    font = "/static/fonts/readex-pro-arabic.woff2"
-    assert font not in (await client.get("/")).text
+    assert "ibm-plex-sans-arabic" not in (await client.get("/")).text
     await client.get("/lang/ar")
-    assert f'<link rel="preload" href="{font}"' in (await client.get("/")).text
-    assert (await client.get(font)).status_code == 200
+    page = (await client.get("/")).text
+    for weight in (400, 700):
+        font = f"/static/fonts/ibm-plex-sans-arabic-{weight}.woff2"
+        assert f'<link rel="preload" href="{font}"' in page
+    for weight in FONT_WEIGHTS:
+        font = f"/static/fonts/ibm-plex-sans-arabic-{weight}.woff2"
+        assert (await client.get(font)).status_code == 200
 
 
-def test_arabic_font_covers_every_translated_character():
+@pytest.mark.parametrize("weight", FONT_WEIGHTS)
+def test_arabic_font_covers_every_translated_character(weight):
     from fontTools.ttLib import TTFont
 
-    font = TEMPLATES_DIR.parent / "static" / "fonts" / "readex-pro-arabic.woff2"
+    font = TEMPLATES_DIR.parent / "static" / "fonts" / f"ibm-plex-sans-arabic-{weight}.woff2"
     cmap = TTFont(font).getBestCmap()
     used = {ord(ch) for text in AR.values() for ch in text if 0x0600 <= ord(ch) <= 0x06FF}
     assert not used - set(cmap), sorted(hex(c) for c in used - set(cmap))
