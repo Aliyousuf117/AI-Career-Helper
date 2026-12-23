@@ -13,7 +13,7 @@ from app.agents import llm
 from app.core.deps import DB, CurrentUser
 from app.core.rate_limit import rate_limit
 from app.core.templating import is_htmx, templates
-from app.models import Role, User
+from app.models import User
 from app.schemas.roadmap import RoadmapOut, RoadmapRequest
 from app.services import gap_analysis, profile_service, stage_check, taxonomy_service
 from app.services import resources as resources_service
@@ -25,13 +25,19 @@ router = APIRouter(tags=["roadmap"])
 DEFAULT_WEEKLY_HOURS = 5
 
 
-async def _resolve(db, user: User, data: RoadmapRequest) -> tuple[Role, int]:
+async def _resolve(db, user: User, data: RoadmapRequest) -> tuple[taxonomy_service.AnyRole, int]:
     profile = await profile_service.get_or_create_profile(db, user)
-    role = (
-        await taxonomy_service.get_role(db, data.role_key)
-        if data.role_key
-        else await taxonomy_service.match_role(db, profile.target_role or profile.target_field)
-    )
+    role: taxonomy_service.AnyRole | None
+    if data.role_key == taxonomy_service.CUSTOM_ROLE_KEY:
+        role = await taxonomy_service.custom_role(db, profile.learning_skills)
+        if role is None:
+            raise RoadmapError("Choose the skills you want to learn first (Setup, step 1).", 422)
+    elif data.role_key:
+        role = await taxonomy_service.get_role(db, data.role_key)
+    else:
+        role = await taxonomy_service.match_role(
+            db, profile.target_role or profile.target_field
+        ) or await taxonomy_service.custom_role(db, profile.learning_skills)
     if role is None:
         raise RoadmapError("Choose a target role to build your roadmap.", 422)
     return role, data.weekly_hours or profile.weekly_hours or DEFAULT_WEEKLY_HOURS
@@ -57,7 +63,21 @@ async def _page(request: Request, user: User, db, error: str | None = None, stat
             "report": (roadmap.gap_report or {}) if roadmap else {},
             "stale": await roadmap_service.is_stale(db, user, roadmap) if roadmap else False,
             "roles": await taxonomy_service.all_roles(db),
-            "selected_role": roadmap.role_key if roadmap else (matched.key if matched else None),
+            "custom_skills": [
+                r.skill.name
+                for r in (
+                    await taxonomy_service.custom_role(db, profile.learning_skills)
+                    or taxonomy_service.CustomRole()
+                ).requirements
+            ],
+            "custom_key": taxonomy_service.CUSTOM_ROLE_KEY,
+            "selected_role": roadmap.role_key
+            if roadmap
+            else (
+                matched.key
+                if matched
+                else (taxonomy_service.CUSTOM_ROLE_KEY if profile.learning_skills else None)
+            ),
             "weekly_hours": profile.weekly_hours or DEFAULT_WEEKLY_HOURS,
             "llm_ready": llm.llm_configured(),
             "today": date.today(),
@@ -70,6 +90,30 @@ async def _page(request: Request, user: User, db, error: str | None = None, stat
             else {},
         },
         status_code=status,
+    )
+
+
+@router.get("/roadmap/weeks", response_class=HTMLResponse)
+async def roadmap_weeks(request: Request, user: CurrentUser, db: DB, stage: int | None = None):
+    """The week-by-week plan on its own page, one stage at a time or all of them."""
+    roadmap = await roadmap_service.active_roadmap(db, user)
+    if roadmap is None:
+        return RedirectResponse("/roadmap", status_code=303)
+    planned = [s for s in roadmap.stages if s.weekly_plan]
+    shown = [s for s in planned if s.order == stage] or planned
+    now = roadmap_service.current_week(roadmap, date.today())
+    return templates.TemplateResponse(
+        request,
+        "roadmap/weeks.html",
+        {
+            "user": user,
+            "roadmap": roadmap,
+            "planned": planned,
+            "shown": shown,
+            "stage": stage if any(s.order == stage for s in planned) else None,
+            "starts": roadmap_service.week_starts(roadmap),
+            "current_week": now["week"]["week"] if now else None,
+        },
     )
 
 

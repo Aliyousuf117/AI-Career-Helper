@@ -1,14 +1,14 @@
 {% if not run.ok %}
-<p class="alert-error">{{ run.error }}</p>
+<p class="alert-error">{{ run.error | t }}</p>
 {% else %}
 <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-  {% if run.load_error %}<p class="font-medium text-rose-700">Your code didn't run: <span class="whitespace-pre-wrap font-mono">{{ run.load_error }}</span></p>{% endif %}
+  {% if run.load_error %}<p class="font-medium text-rose-700">{{ _("Your code didn't run:") }} <span class="whitespace-pre-wrap font-mono">{{ run.load_error | t }}</span></p>{% endif %}
   <ul class="space-y-1">
     {% for t in run.tests %}
-    <li>{% if t.passed %}<span class="font-semibold text-emerald-700">✓ Passed</span>{% else %}<span class="font-semibold text-rose-700">✗ Failed</span>{% endif %} {{ t.name }}{% if t.message and not t.passed %}: <span class="font-mono">{{ t.message }}</span>{% endif %}</li>
+    <li>{% if t.passed %}<span class="font-semibold text-emerald-700">{{ _("✓ Passed") }}</span>{% else %}<span class="font-semibold text-rose-700">{{ _("✗ Failed") }}</span>{% endif %} {{ t.name }}{% if t.message and not t.passed %}: <span class="font-mono">{{ t.message }}</span>{% endif %}</li>
     {% endfor %}
   </ul>
-  <p class="mt-1 text-slate-500">{{ run.passed }} of {{ run.tests|length }} example tests passed. Your code is saved.</p>
-  {% if run.output %}<details class="mt-1"><summary class="cursor-pointer text-slate-600">Printed output</summary><pre class="mt-1 whitespace-pre-wrap">{{ run.output }}</pre></details>{% endif %}
+  <p class="mt-1 text-slate-500">{{ run.passed }} {{ _("of") }} {{ run.tests|length }} {{ _("example tests passed. Your code is saved.") }}</p>
+  {% if run.output %}<details class="mt-1"><summary class="cursor-pointer text-slate-600">{{ _("Printed output") }}</summary><pre class="mt-1 whitespace-pre-wrap">{{ run.output }}</pre></details>{% endif %}
 </div>
 {% endif %}

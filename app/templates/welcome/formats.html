@@ -1,0 +1,39 @@
+{% extends "welcome/_layout.html" %}
+{% set icons = {
+  "video": "M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664zM21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+  "text": "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+  "documentation": "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+  "interactive": "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
+  "slides": "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v14a2 2 0 01-2 2z",
+} %}
+{% block heading %}{{ _("How do you like to learn?") }}{% endblock %}
+{% block step %}
+<form method="post" action="/welcome/formats" class="mt-6">
+  <fieldset>
+    <legend class="text-sm text-slate-600">{{ _("Choose one or more. Resources in these formats are shown first; you'll still see the rest.") }}</legend>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      {% for f in formats %}
+      <label class="choice-card group">
+        <input type="checkbox" name="formats" value="{{ f.key }}" class="sr-only" {% if f.key in chosen %}checked{% endif %}>
+        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 group-has-[:checked]:bg-indigo-600 group-has-[:checked]:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ icons[f.key] }}"/></svg>
+        </span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900">{{ f.label | t }}</span>
+          <span class="block text-sm text-slate-600">{{ f.hint | t }}</span>
+        </span>
+        <svg class="absolute end-3 top-3 hidden h-5 w-5 text-indigo-600 group-has-[:checked]:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="mt-6 flex items-center justify-between gap-3">
+    <a href="/welcome/skills" class="btn-secondary">{{ _("Back") }}</a>
+    <div class="flex items-center gap-4">
+      <a href="/welcome/schedule" class="text-sm font-medium text-slate-600 hover:text-slate-900">{{ _("Skip for now") }}</a>
+      <button type="submit" class="btn-primary">{{ _("Continue") }}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

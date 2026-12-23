@@ -34,7 +34,6 @@ from app.models import (
     Resource,
     ResourceStatus,
     Roadmap,
-    Role,
     SkillLevel,
     SkillSource,
     Stage,
@@ -43,7 +42,7 @@ from app.models import (
     UserSkill,
 )
 from app.schemas.roadmap import RoadmapNarrative, StageNarrative
-from app.services import gap_analysis, profile_service
+from app.services import gap_analysis, profile_service, taxonomy_service
 from app.services.audit import log_action
 
 logger = logging.getLogger(__name__)
@@ -244,10 +243,16 @@ def template_narrative(
                 ],
             }
         )
-    summary = (
-        f"About {plan['total_weeks']} weeks at {plan['weekly_hours']} hours a week to go from "
-        f"where you are now to {role_name} readiness, in three stages."
-    )
+    if role_key == taxonomy_service.CUSTOM_ROLE_KEY:
+        summary = (
+            f"About {plan['total_weeks']} weeks at {plan['weekly_hours']} hours a week to take "
+            "the skills you chose from where you are now to intermediate level."
+        )
+    else:
+        summary = (
+            f"About {plan['total_weeks']} weeks at {plan['weekly_hours']} hours a week to go "
+            f"from where you are now to {role_name} readiness, in three stages."
+        )
     return {"summary": summary, "stages": stages, "source": "template"}
 
 
@@ -262,11 +267,13 @@ def _usable(n: StageNarrative) -> bool:
 
 
 async def ai_narrative(
-    plan: dict[str, Any], profile: Profile, role: Role, report: dict[str, Any]
+    plan: dict[str, Any], profile: Profile, role: taxonomy_service.AnyRole, report: dict[str, Any]
 ) -> dict[str, Any] | None:
     """Ask Claude to word the plan. Returns None (caller uses the template) on any problem."""
     payload = {
-        "target_role": role.name,
+        "target_role": "the skills the learner chose (each to intermediate level)"
+        if role.key == taxonomy_service.CUSTOM_ROLE_KEY
+        else role.name,
         "learner": {
             "status": profile.status.value if profile.status else None,
             "readiness_percent": report["readiness"],
@@ -319,6 +326,52 @@ class RoadmapError(Exception):
         self.status_code = status_code
 
 
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
+def _active_stage(roadmap: Roadmap) -> Stage | None:
+    return next(
+        (s for s in roadmap.stages if s.status == StageStatus.ACTIVE and s.weekly_plan), None
+    )
+
+
+def current_week(roadmap: Roadmap, today: date) -> dict[str, Any] | None:
+    """The active stage's week for today: weeks since the stage began, kept within the plan.
+
+    Progress, not the calendar, decides the stage: someone ahead of or behind the plan
+    sees the week of the stage they are actually in.
+    """
+    stage = _active_stage(roadmap)
+    if stage is None:
+        return None
+    began = _aware(stage.started_at or roadmap.created_at).date()
+    elapsed = (today - began).days // 7
+    index = max(0, min(len(stage.weekly_plan) - 1, elapsed))
+    return {
+        "stage": stage,
+        "week": stage.weekly_plan[index],
+        "index": index + 1,
+        "of": len(stage.weekly_plan),
+        "starts": began + timedelta(weeks=index),
+        "overdue": elapsed >= len(stage.weekly_plan),
+    }
+
+
+def week_starts(roadmap: Roadmap) -> dict[int, date]:
+    """Planned start date of every plan week, counted from when the active stage began."""
+    stage = _active_stage(roadmap)
+    if stage is None:
+        return {}
+    began = _aware(stage.started_at or roadmap.created_at).date()
+    first = int(stage.weekly_plan[0]["week"])
+    return {
+        int(w["week"]): began + timedelta(weeks=int(w["week"]) - first)
+        for s in roadmap.stages
+        for w in s.weekly_plan or []
+    }
+
+
 async def active_roadmap(db: AsyncSession, user: User) -> Roadmap | None:
     result = await db.execute(
         select(Roadmap)
@@ -363,7 +416,9 @@ async def _carry_over_resources(db: AsyncSession, old: Roadmap | None, new: Road
             resource.stage_id = stage.id
 
 
-async def generate(db: AsyncSession, user: User, role: Role, weekly_hours: int) -> Roadmap:
+async def generate(
+    db: AsyncSession, user: User, role: taxonomy_service.AnyRole, weekly_hours: int
+) -> Roadmap:
     """Run gap analysis, plan the stages and save a new active roadmap."""
     if not 1 <= weekly_hours <= 80:
         raise RoadmapError("Weekly hours must be between 1 and 80.")
@@ -446,7 +501,7 @@ async def generate(db: AsyncSession, user: User, role: Role, weekly_hours: int) 
     await _carry_over_resources(db, previous, roadmap)
 
     changed: dict[str, Any] = {}
-    if not profile.target_role:
+    if not profile.target_role and role.key != taxonomy_service.CUSTOM_ROLE_KEY:
         profile.target_role, changed["target_role"] = role.name, role.name
     if profile.weekly_hours != weekly_hours:
         profile.weekly_hours, changed["weekly_hours"] = weekly_hours, weekly_hours

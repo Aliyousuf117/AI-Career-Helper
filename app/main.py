@@ -34,11 +34,12 @@ from app.api import (
     roadmap,
     schedule,
     stage_checks,
+    welcome,
 )
-from app.core import scheduler
+from app.core import scheduler, security
 from app.core.config import get_settings
 from app.core.database import create_all_tables
-from app.core.deps import LoginRedirect
+from app.core.deps import RENEW_STATE, LoginRedirect
 from app.core.logging import setup_logging
 from app.core.templating import templates
 
@@ -90,6 +91,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.api)
     app.include_router(me.router)
     app.include_router(pages.router)
+    app.include_router(welcome.router)
     app.include_router(chat.router)
     app.include_router(documents.router)
     app.include_router(assessment.router)
@@ -132,6 +134,16 @@ def create_app() -> FastAPI:
             for err in exc.errors()
         ]
         return JSONResponse({"detail": errors}, status_code=422)
+
+    @app.middleware("http")
+    async def _renew_login(request: Request, call_next):
+        # The user was recognised by the refresh cookie: give them a fresh pair of cookies,
+        # unless the route itself just set or cleared them (log in, log out, delete account).
+        response = await call_next(request)
+        user_id = getattr(request.state, RENEW_STATE, None)
+        if user_id and not security.sets_auth_cookie(response):
+            security.set_auth_cookies(response, user_id)
+        return response
 
     @app.middleware("http")
     async def _security_headers(request: Request, call_next):

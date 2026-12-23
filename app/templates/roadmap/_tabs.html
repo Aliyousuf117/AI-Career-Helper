@@ -1,0 +1,6 @@
+{#- Roadmap views. `tab` is "overview" or "weeks". -#}
+<nav class="mt-5 flex gap-1 border-b border-slate-200" aria-label="{{ _("Roadmap views") }}">
+  {% for key, href, label in [("overview", "/roadmap", _("Overview")), ("weeks", "/roadmap/weeks", _("Week by week"))] %}
+  <a href="{{ href }}" class="-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors {% if tab == key %}border-indigo-600 text-indigo-700{% else %}border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900{% endif %}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

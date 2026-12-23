@@ -1,4 +1,4 @@
-{%- set i18n_on = translated is defined and translated and request is defined -%}
+{%- set i18n_on = request is defined -%}
 {%- set ui_lang = request_lang(request) if i18n_on else "en" -%}
 <!doctype html>
 <html lang="{{ ui_lang }}" dir="{{ 'rtl' if ui_lang == 'ar' else 'ltr' }}" class="h-full">
@@ -64,7 +64,7 @@
     <div class="mx-auto max-w-6xl px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8">
       <p class="font-medium text-slate-600">{{ _("Disclaimer") }}</p>
       <p class="mt-1">{{ _("AI recommendations in {app} are guidance, not guarantees. Always review suggestions, course links, and job matches yourself before acting on them. Nothing is sent or registered on your behalf without your explicit approval.", app=settings.app_name) }}</p>
-      <p class="mt-3">&copy; {{ settings.app_name }} &middot; {{ _("Graduation project") }}</p>
+      <p class="mt-3">{{ _("©") }} {{ settings.app_name }} {{ _("·") }} {{ _("Graduation project") }}</p>
     </div>
   </footer>
 
@@ -74,6 +74,7 @@
     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
   </button>
 
+  <script>window.APP_TEXT = {{ {"Thinking…": _("Thinking…"), "Send": _("Send"), "Done.": _("Done."), "Please write a message of up to 4000 characters.": _("Please write a message of up to 4000 characters."), "You're sending messages quickly. Wait a moment and try again.": _("You're sending messages quickly. Wait a moment and try again."), "The connection was lost. Please try again.": _("The connection was lost. Please try again."), "Too many requests. Please wait a moment and try again.": _("Too many requests. Please wait a moment and try again.")} | tojson }};</script>
   <script src="/static/js/app.js"></script>
   {% block scripts %}{% endblock %}
 </body>

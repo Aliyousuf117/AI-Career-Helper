@@ -64,7 +64,6 @@ one with a comment. A test fails if a setting is missing from that file.
 | `DATABASE_URL` | | SQLite (`sqlite+aiosqlite:///./data/dev.db`) or PostgreSQL (`postgresql+asyncpg://...`) |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | AI features | Without a key every feature uses its deterministic path |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in, Calendar, Gmail | Redirect `{BASE_URL}/auth/google/callback`; enable the Calendar and Gmail APIs |
-| `LINKEDIN_CLIENT_ID/SECRET` | Sign in with LinkedIn | Redirect `{BASE_URL}/auth/linkedin/callback` |
 | `TAVILY_API_KEY` | Live resource search | Otherwise the starter list |
 | `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Recruiter email limits | Defaults 10 and 7 |
@@ -93,18 +92,19 @@ than Claude, so more answers are rejected by the grounding checks and fall back 
 Claude-only options (effort, refusal fallback) don't apply. Llama 3.1 is under the Llama 3.1
 Community License.
 
-### Google and LinkedIn sign-in
+### Google sign-in
 
-Each button appears once its two keys are set (in development an unconfigured one shows greyed out).
+The Google button appears once its two keys are set (in development an unconfigured one shows greyed out).
 Register both redirect URLs, local and public, for example
 `http://localhost:8000/auth/google/callback` and `https://<your-site>/auth/google/callback`.
 
 - **Google:** Google Cloud Console → APIs & Services → OAuth consent screen (External; add yourself
   as a test user while it is in testing) → Credentials → Create OAuth client ID → *Web application*
   → add the redirect URLs → copy the client ID and secret into `GOOGLE_CLIENT_ID/SECRET`.
-- **LinkedIn:** linkedin.com/developers → Create app (it needs a LinkedIn company page) → Products →
-  add *Sign In with LinkedIn using OpenID Connect* → Auth → add the redirect URLs → copy the client
-  ID and primary client secret into `LINKEDIN_CLIENT_ID/SECRET`.
+  For **Google Calendar** (the week view's busy times and adding approved study sessions), in the
+  same project enable the *Google Calendar API* and add the scope
+  `https://www.googleapis.com/auth/calendar.events` on the consent screen. While the app is in
+  testing mode, only the test users you list can connect their calendar.
 
 How accounts are matched:
 
@@ -113,8 +113,6 @@ How accounts are matched:
 - An email is used only if the provider marks it verified. A verified email that already has an
   account signs into that account; an unverified one is refused, so nobody can take over an
   address through a provider.
-- LinkedIn's ID token carries no email or name, so they come from its userinfo endpoint and must
-  belong to the same user (`sub`) as the ID token.
 - Signing in, signing up and logging out all start a fresh session, so the next person on a
   shared browser never sees the previous person's messages or job-search summary.
 
@@ -128,7 +126,9 @@ How accounts are matched:
       `X-Forwarded-For`. The app never reads that header itself, so a client can't forge its IP to
       get around rate limits.
 - [ ] PostgreSQL, `AUTO_CREATE_TABLES=false`, `alembic upgrade head` on each release (the Docker
-      image does this on start).
+      image does this on start). A persistent database is also what keeps people logged in: the
+      login cookies last `REFRESH_TOKEN_DAYS` (30, renewed on every visit), but on a host whose
+      database resets (SQLite in `/tmp` on Vercel) the account itself disappears at each restart.
 - [ ] Run a single web process (one Uvicorn worker): rate limits and the scheduler live in memory.
       Scaling out needs a shared store (for example Redis) first.
 - [ ] Keep the `sandbox` service; don't set `SANDBOX_SOCKET` empty on a public server.

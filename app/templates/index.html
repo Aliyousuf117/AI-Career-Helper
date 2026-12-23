@@ -22,12 +22,7 @@
   {# ------------------------------------------------------------------ hero #}
   <section id="top" class="landing-hero relative overflow-hidden">
     <div class="mx-auto max-w-3xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pt-24 lg:pb-28 lg:px-8">
-      <p class="badge bg-indigo-100 text-indigo-700" data-reveal>{{ _("Personal AI career coach") }}</p>
-      <h1 data-reveal data-reveal-delay="70" class="mt-5 text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl sm:leading-tight lg:text-5xl">{{ _("Your step-by-step path from learning to your first job.") }}</h1>
-      <p data-reveal data-reveal-delay="140" class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
-        {{ _("{app} finds the gaps between your skills and your target role, then guides you through a three-stage plan with real courses, practice checks and matched jobs.", app=settings.app_name) }}
-      </p>
-      <p data-reveal data-reveal-delay="210" class="mt-4 text-sm text-slate-500">{{ _("For students, graduates and career changers. Nothing is sent or booked without your approval.") }}</p>
+      <h1 data-reveal class="text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl sm:leading-tight lg:text-5xl">{{ _("Your step-by-step path from learning to your first job.") }}</h1>
       {% if request.query_params.get("deleted") %}
         <p class="alert-ok mx-auto mt-6 max-w-xl text-start" role="status">{{ _("Your account and all associated data have been deleted.") }}</p>
       {% endif %}
@@ -118,7 +113,7 @@
         {% for q, a in [
           (_("Do I need experience to start?"), _("No. Students and career changers start with the coach and a short level check, and the roadmap begins from where you are.")),
           (_("Will it apply to jobs or contact people for me?"), _("Never on its own. It can draft a short email to a hiring contact from the job post; it goes out from your own Gmail only after you approve that exact message, at most {cap} a day and once per contact. Applications you submit yourself.", cap=settings.outreach_daily_cap)),
-          (_("Does it use my LinkedIn account?"), _("Only if you choose to sign in with LinkedIn, which shares your name and email. The app never reads or changes anything else on LinkedIn.")),
+          (_("Does it use my LinkedIn account?"), _("No. The app never signs in to, reads or changes anything on LinkedIn. It only gives you search links and text to copy.")),
           (_("Where do the jobs come from?"), _("From job boards with public interfaces, such as Arbeitnow and Adzuna. Every match links to the original post and names its source.")),
           (_("Are the course links real?"), _("Yes. Links come from web search or a checked starter list and are tested before you see them. The AI never writes links.")),
           (_("Can I delete my data?"), _("Yes. Settings → Delete account removes your profile, documents, plans, results, job matches and linked accounts.")),

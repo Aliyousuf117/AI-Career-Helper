@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Form, Query, Request, Response
+from fastapi import APIRouter, Form, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
+from starlette.datastructures import UploadFile  # what request.form() returns
 
 from app.api.auth import clear_auth_cookies
 from app.core.config import get_settings
@@ -16,8 +17,8 @@ from app.core.templating import is_htmx, templates
 from app.integrations import oauth as oauth_mod
 from app.models import Budget, ExperienceKind, UserStatus
 from app.schemas.profile import CertificateIn, ExperienceIn, ProfileUpdate, ProjectIn
-from app.services import auth_service, onboarding, profile_service
-from app.services import roadmap as roadmap_service
+from app.services import attachments, auth_service, documents, profile_service, setup
+from app.services import dashboard as dashboard_service
 from app.services.auth_service import AuthError
 
 router = APIRouter(tags=["pages"])
@@ -56,33 +57,73 @@ async def set_language(code: str, next_path: Annotated[str, Query(alias="next")]
 
 
 # ---------- Dashboard ----------
-@router.get("/dashboard", response_class=HTMLResponse)
-async def dashboard(request: Request, user: CurrentUser, db: DB):
+class LayoutOrder(BaseModel):
+    order: list[str] = Field(max_length=len(dashboard_service.WIDGETS))
+
+
+async def _dashboard_context(db, user, *, edit: bool, show: str | None = None) -> dict[str, Any]:
     profile = await profile_service.get_or_create_profile(db, user)
-    certs = await profile_service.list_certificates(db, user)
-    exps = await profile_service.list_experiences(db, user)
-    projects = await profile_service.list_projects(db, user)
-    return templates.TemplateResponse(
-        request,
-        "dashboard.html",
-        {
-            "user": user,
-            "profile": profile,
-            "progress": await onboarding.compute_progress(db, user, profile),
-            "roadmap": await roadmap_service.active_roadmap(db, user),
-            "counts": {
-                "certificates": len(certs),
-                "experiences": len(exps),
-                "projects": len(projects),
-            },
-        },
-    )
+    items = dashboard_service.layout_of(profile)
+    # /chat (and links like it) ask for a widget the person has hidden: show it, unsaved.
+    if show in dashboard_service.WIDGETS and all(i["key"] != show for i in items):
+        items = [{"key": show, "size": dashboard_service.WIDGETS[show].size}, *items]
+    return {
+        "user": user,
+        "profile": profile,
+        "items": items,
+        "widgets": dashboard_service.WIDGETS,
+        "hidden_widgets": dashboard_service.hidden(items),
+        "edit": edit,
+        "initials": setup.initials(user),
+        **await dashboard_service.context(db, user, profile, {i["key"] for i in items}),
+    }
+
+
+@router.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(
+    request: Request, user: CurrentUser, db: DB, edit: bool = False, show: str | None = None
+):
+    ctx = await _dashboard_context(db, user, edit=edit, show=show)
+    ctx["welcome_done"] = request.query_params.get("welcome") == "done"
+    ctx["welcome_skipped"] = request.query_params.get("welcome") == "skipped"
+    return templates.TemplateResponse(request, "dashboard.html", ctx)
+
+
+@router.post("/dashboard/layout", response_class=HTMLResponse)
+async def dashboard_layout(
+    request: Request,
+    user: CurrentUser,
+    db: DB,
+    action: Annotated[str, Form()],
+    key: Annotated[str, Form()] = "",
+):
+    """One edit: up, down, top, hide, show, resize or reset. HTMX gets the widgets back."""
+    profile = await profile_service.get_or_create_profile(db, user)
+    try:
+        items = dashboard_service.apply(dashboard_service.layout_of(profile), action, key)
+    except dashboard_service.LayoutError as exc:
+        return Response(exc.message, status_code=exc.status_code)
+    await dashboard_service.save(db, user, items)
+    if not is_htmx(request):
+        return RedirectResponse("/dashboard?edit=1", status_code=303)
+    ctx = await _dashboard_context(db, user, edit=True)
+    return templates.TemplateResponse(request, "dashboard/_widgets.html", ctx)
+
+
+@router.post("/dashboard/layout/order", status_code=204)
+async def dashboard_order(user: CurrentUser, db: DB, body: LayoutOrder) -> Response:
+    """Drag and drop: save the new order of the shown widgets."""
+    profile = await profile_service.get_or_create_profile(db, user)
+    items = dashboard_service.reorder(dashboard_service.layout_of(profile), body.order)
+    await dashboard_service.save(db, user, items)
+    return Response(status_code=204)
 
 
 # ---------- Profile ----------
 async def _profile_context(request: Request, user, db) -> dict:
     return {
         "user": user,
+        "docs": {d.id: d for d in await documents.list_documents(db, user)},
         "profile": await profile_service.get_or_create_profile(db, user),
         "certificates": await profile_service.list_certificates(db, user),
         "experiences": await profile_service.list_experiences(db, user),
@@ -124,15 +165,77 @@ async def profile_edit_submit(request: Request, user: CurrentUser, db: DB):
 
 
 # ----- Background items: each POST/DELETE returns the refreshed list partial -----
+def _split_upload(form: Any) -> tuple[dict[str, Any], UploadFile | None]:
+    """Form fields without the file, and the uploaded file if one was chosen."""
+    upload = form.get("file")
+    fields = {k: v for k, v in form.items() if k != "file"}
+    return fields, upload if isinstance(upload, UploadFile) and upload.filename else None
+
+
+async def _attach_upload(
+    db, user, kind: attachments.Kind, obj_id: str, upload: UploadFile | None
+) -> list[str]:
+    if upload is None:
+        return []
+    try:
+        await attachments.attach(db, user, kind, obj_id, upload.filename or "", await upload.read())
+    except attachments.AttachmentError as exc:
+        return [f"file: {exc.message}"]
+    return []
+
+
 @router.post("/profile/certificates", response_class=HTMLResponse)
 async def add_certificate(request: Request, user: CurrentUser, db: DB):
-    form = dict(await request.form())
+    fields, upload = _split_upload(await request.form())
     errors: list[str] = []
     try:
-        await profile_service.add_certificate(db, user, CertificateIn(**form))
+        cert = await profile_service.add_certificate(db, user, CertificateIn(**fields))
+        errors = await _attach_upload(db, user, "certificate", cert.id, upload)
     except ValidationError as exc:
         errors = _errors(exc)
     return await _list_partial(request, user, db, "certificates", errors)
+
+
+async def _file_edit(
+    request: Request, user, db, kind: attachments.Kind, obj_id: str, remove: bool = False
+):
+    block = f"{kind}s"
+    if remove:
+        try:
+            await attachments.detach(db, user, kind, obj_id)
+        except attachments.AttachmentError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+        return await _list_partial(request, user, db, block)
+    _, upload = _split_upload(await request.form())
+    if upload is None:
+        return await _list_partial(request, user, db, block, ["file: Choose a file to upload."])
+    try:
+        await attachments.attach(db, user, kind, obj_id, upload.filename or "", await upload.read())
+    except attachments.AttachmentError as exc:
+        if exc.status_code == 404:
+            raise HTTPException(status_code=404, detail=exc.message) from exc
+        return await _list_partial(request, user, db, block, [f"file: {exc.message}"])
+    return await _list_partial(request, user, db, block)
+
+
+@router.post("/profile/certificates/{cert_id}/file", response_class=HTMLResponse)
+async def certificate_file(cert_id: str, request: Request, user: CurrentUser, db: DB):
+    return await _file_edit(request, user, db, "certificate", cert_id)
+
+
+@router.delete("/profile/certificates/{cert_id}/file", response_class=HTMLResponse)
+async def certificate_file_remove(cert_id: str, request: Request, user: CurrentUser, db: DB):
+    return await _file_edit(request, user, db, "certificate", cert_id, remove=True)
+
+
+@router.post("/profile/projects/{project_id}/file", response_class=HTMLResponse)
+async def project_file(project_id: str, request: Request, user: CurrentUser, db: DB):
+    return await _file_edit(request, user, db, "project", project_id)
+
+
+@router.delete("/profile/projects/{project_id}/file", response_class=HTMLResponse)
+async def project_file_remove(project_id: str, request: Request, user: CurrentUser, db: DB):
+    return await _file_edit(request, user, db, "project", project_id, remove=True)
 
 
 @router.delete("/profile/certificates/{cert_id}", response_class=HTMLResponse)
@@ -160,10 +263,11 @@ async def remove_experience(exp_id: str, request: Request, user: CurrentUser, db
 
 @router.post("/profile/projects", response_class=HTMLResponse)
 async def add_project(request: Request, user: CurrentUser, db: DB):
-    form = dict(await request.form())
+    fields, upload = _split_upload(await request.form())
     errors: list[str] = []
     try:
-        await profile_service.add_project(db, user, ProjectIn(**form))
+        proj = await profile_service.add_project(db, user, ProjectIn(**fields))
+        errors = await _attach_upload(db, user, "project", proj.id, upload)
     except ValidationError as exc:
         errors = _errors(exc)
     return await _list_partial(request, user, db, "projects", errors)

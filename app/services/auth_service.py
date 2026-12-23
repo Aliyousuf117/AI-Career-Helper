@@ -104,7 +104,7 @@ async def upsert_oauth_account(
     request: Request | None,
     current_user: User | None = None,
     email_verified: bool = False,
-) -> User:
+) -> tuple[User, bool]:
     """Link an OAuth identity to the current user, or find/create a user for it.
 
     Resolution order:
@@ -116,8 +116,10 @@ async def upsert_oauth_account(
        starts empty: only the name and email come from the provider.
     An unverified email is never matched or used for a new account, so nobody can
     claim someone else's address through a provider. Tokens are stored encrypted.
+    Returns the user and whether this sign-in created the account.
     """
     label = provider_label(provider)
+    created = False
     result = await db.execute(
         select(OAuthAccount)
         .options(selectinload(OAuthAccount.user))
@@ -153,6 +155,7 @@ async def upsert_oauth_account(
             found.profile = Profile()
             db.add(found)
             await db.flush()
+            created = True
             await log_action(
                 db, "auth.register", user_id=found.id, details={"via": provider}, request=request
             )
@@ -182,7 +185,7 @@ async def upsert_oauth_account(
     )
     await db.commit()
     await db.refresh(user)
-    return user
+    return user, created
 
 
 async def unlink_oauth_account(db: AsyncSession, user: User, provider: str) -> bool:

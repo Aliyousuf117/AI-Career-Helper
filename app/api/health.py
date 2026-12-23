@@ -25,7 +25,6 @@ async def health(db: DB) -> dict:
         "llm_model": settings.ollama_model
         if settings.llm_provider == "ollama"
         else settings.claude_model,
-        "linkedin_oauth": settings.linkedin_enabled,
         "google_oauth": settings.google_enabled,
         "code_checker": "container" if settings.sandbox_socket else "local",
     }

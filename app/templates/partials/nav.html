@@ -2,7 +2,6 @@
 {% set path = request.url.path if request is defined else "" %}
 {% set groups = [
   {"key": "learn", "label": _("Learn"), "items": [
-    ("/chat", _("Coach"), _("Ask questions and plan your path"), ["/chat"]),
     ("/assessment", _("Level check"), _("Find out where you stand"), ["/assessment"]),
     ("/roadmap", _("Roadmap"), _("Your three stages and stage checks"), ["/roadmap", "/checks"]),
     ("/resources", _("Resources"), _("Courses and workshops picked for you"), ["/resources"]),

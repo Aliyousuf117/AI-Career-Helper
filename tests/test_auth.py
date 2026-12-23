@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from sqlalchemy import select
 
-from app.core.security import ACCESS_COOKIE, REFRESH_COOKIE
+from app.core.security import ACCESS_COOKIE, REFRESH_COOKIE, create_token
 from app.models import AuditLog, User
 from tests.conftest import register
 
@@ -102,3 +104,38 @@ async def test_password_stored_hashed(client, db):
     await register(client)
     user = (await db.execute(select(User))).scalar_one()
     assert user.password_hash and "s3cret-pass" not in user.password_hash
+
+
+# ---------------------------------------------------------------- staying logged in
+def _expired_access(user_id: str) -> str:
+    return create_token(user_id, "access", timedelta(seconds=-5))
+
+
+async def test_expired_access_token_is_renewed_from_the_refresh_cookie(auth_client):
+    user_id = (await auth_client.get("/api/v1/auth/me")).json()["id"]
+    auth_client.cookies.set("access_token", _expired_access(user_id), domain="test.local")
+
+    page = await auth_client.get("/dashboard")  # no login page in between
+    assert page.status_code == 200
+    renewed = " ".join(page.headers.get_list("set-cookie"))
+    assert "access_token=" in renewed and "refresh_token=" in renewed and "HttpOnly" in renewed
+    assert (await auth_client.get("/api/v1/auth/me")).status_code == 200  # the new pair works
+
+
+async def test_without_a_valid_refresh_cookie_you_log_in_again(auth_client):
+    user_id = (await auth_client.get("/api/v1/auth/me")).json()["id"]
+    auth_client.cookies.clear()
+    auth_client.cookies.set("access_token", _expired_access(user_id), domain="test.local")
+    auth_client.cookies.set("refresh_token", "not-a-token", domain="test.local")
+    resp = await auth_client.get("/dashboard")
+    assert resp.status_code == 302 and resp.headers["location"].startswith("/login")
+    assert (await auth_client.get("/api/v1/auth/me")).status_code == 401
+
+
+async def test_renewal_never_undoes_deleting_the_account(auth_client):
+    user_id = (await auth_client.get("/api/v1/auth/me")).json()["id"]
+    auth_client.cookies.set("access_token", _expired_access(user_id), domain="test.local")
+    resp = await auth_client.delete("/settings/account")
+    cookies = resp.headers.get_list("set-cookie")
+    assert cookies and all('access_token=""' in c or "refresh_token=" in c for c in cookies)
+    assert not any(c.startswith("access_token=ey") for c in cookies)

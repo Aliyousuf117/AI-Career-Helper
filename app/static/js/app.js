@@ -126,7 +126,7 @@ document.body.addEventListener("htmx:confirm", (evt) => {
 document.body.addEventListener("htmx:responseError", (evt) => {
   const status = evt.detail.xhr.status;
   if (status === 429) {
-    alert("Too many requests. Please wait a moment and try again.");
+    alert((window.APP_TEXT || {})["Too many requests. Please wait a moment and try again."] || "Too many requests. Please wait a moment and try again.");
   } else if (status === 401) {
     window.location.href = "/login";
   }

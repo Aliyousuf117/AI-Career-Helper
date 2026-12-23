@@ -1,0 +1,26 @@
+{% set kind_cls = {"learn": "bg-indigo-500", "project": "bg-amber-500", "checkpoint": "bg-emerald-500"} %}
+<section class="card flex-1" aria-labelledby="w-week">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="w-week" class="font-semibold">{{ _("This week") }}</h2>
+    {% if this_week %}<span class="badge bg-indigo-50 text-indigo-700 tabular-nums">{{ _("Week") }} {{ this_week.index }} {{ _("of") }} {{ this_week.of }}</span>{% endif %}
+  </div>
+  {% if this_week %}
+  {% set wk = this_week.week %}
+  <p class="mt-1 text-sm text-slate-600">{{ _("Stage") }} {{ this_week.stage.order }}: {{ this_week.stage.name | t }} {{ _("· from") }} {{ this_week.starts | short_date }} · {{ _("{n} h", n=wk.hours) }}</p>
+  <ul class="mt-3 divide-y divide-slate-100">
+    {% for it in wk["items"] %}
+    <li class="flex items-center justify-between gap-3 py-2 text-sm">
+      <span class="flex min-w-0 items-center gap-2"><span class="h-2 w-2 shrink-0 rounded-full {{ kind_cls.get(it.kind, 'bg-slate-400') }}" aria-hidden="true"></span><span class="truncate">{{ it.label | t }}</span></span>
+      <span class="shrink-0 text-xs text-slate-500 tabular-nums">{{ _("{n} h", n=it.hours) }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if this_week.overdue %}<p class="mt-2 text-sm text-amber-700">{{ _("You've reached the end of this stage's planned weeks. Take the stage check when you're ready.") }}</p>{% endif %}
+  <a href="/roadmap/weeks#week-{{ wk.week }}" class="mt-3 inline-block text-sm font-medium text-indigo-700 hover:underline">{{ _("See every week →") }}</a>
+  {% elif roadmap %}
+  <p class="mt-2 text-sm text-slate-600">{{ _("Every stage is done. Well done!") }}</p>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-600">{{ _("Build a roadmap and this shows what to study each week.") }}</p>
+  <a href="/roadmap" class="mt-3 inline-block text-sm font-medium text-indigo-700 hover:underline">{{ _("Build my roadmap →") }}</a>
+  {% endif %}
+</section>

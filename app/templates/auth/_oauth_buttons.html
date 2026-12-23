@@ -1,13 +1,12 @@
-{#- Google / LinkedIn sign-in. A provider shows once its keys are set; in development an
+{#- Google sign-in. A provider shows once its keys are set; in development an
     unconfigured one shows disabled with a hint, in production it is left out. -#}
 {% set providers = [
-  ("google", "Google", settings.google_enabled, "GOOGLE_CLIENT_ID / SECRET"),
-  ("linkedin", "LinkedIn", settings.linkedin_enabled, "LINKEDIN_CLIENT_ID / SECRET"),
+  ("google", _("Google"), settings.google_enabled, "GOOGLE_CLIENT_ID / SECRET"),
 ] %}
 {% set shown = providers | selectattr("2") | list if settings.is_production else providers %}
 {% if shown %}
 <div class="my-5 flex items-center gap-3 text-xs text-slate-400">
-  <span class="h-px flex-1 bg-slate-200"></span>or continue with<span class="h-px flex-1 bg-slate-200"></span>
+  <span class="h-px flex-1 bg-slate-200"></span>{{ _("or continue with") }}<span class="h-px flex-1 bg-slate-200"></span>
 </div>
 <div class="grid gap-2">
   {% for key, label, enabled, env in shown %}
@@ -19,11 +18,11 @@
     {% endif %}
   {% endset %}
   {% if enabled %}
-    <a href="/auth/{{ key }}/login" class="btn-secondary gap-2">{{ icon }}<span>Continue with {{ label }}</span></a>
+    <a href="/auth/{{ key }}/login" class="btn-secondary gap-2">{{ icon }}<span>{{ _("Continue with") }} {{ label }}</span></a>
   {% else %}
-    <button class="btn-secondary gap-2" type="button" disabled title="Set {{ env }} in .env">{{ icon }}<span>{{ label }} (not configured)</span></button>
+    <button class="btn-secondary gap-2" type="button" disabled title="Set {{ env }} in .env">{{ icon }}<span>{{ label }} {{ _("(not configured)") }}</span></button>
   {% endif %}
   {% endfor %}
 </div>
-<p class="mt-3 text-xs text-slate-500">We receive only your name, email address and profile photo. A new account starts empty.</p>
+<p class="mt-3 text-xs text-slate-500">{{ _("We receive only your name, email address and profile photo. A new account starts empty.") }}</p>
 {% endif %}

@@ -1,0 +1,20 @@
+<section class="card flex-1" aria-labelledby="w-library">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="w-library" class="font-semibold">{{ _("Open library picks") }}</h2>
+    <a href="/library{% if library_skills %}?skill={{ library_skills[0] }}{% endif %}" class="link-action">{{ _("Browse all") }}</a>
+  </div>
+  {% if library_picks %}
+  {% if library_matched %}<p class="mt-1 text-xs text-slate-500">{{ _("In the formats you prefer.") }}</p>{% endif %}
+  <ul class="mt-3 space-y-3">
+    {% for r in library_picks %}
+    <li class="min-w-0">
+      <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-slate-900 hover:text-indigo-700 hover:underline">{{ r.title }}</a>
+      <p class="text-xs text-slate-500">{{ r.provider }} · {{ r.format.value | capitalize | t }} · {{ r.level.value | capitalize | t }} · {{ r.license | license_label }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-600">{{ _("Choose the skills you want to learn to see free courses and books for them.") }}</p>
+  <a href="/welcome/skills" class="btn-secondary mt-3">{{ _("Choose skills") }}</a>
+  {% endif %}
+</section>

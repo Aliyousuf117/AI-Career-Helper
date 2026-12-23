@@ -1,133 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Dashboard · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Dashboard ·") }} {{ settings.app_name }}{% endblock %}
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4">
-  <div>
-    <h1 class="text-2xl font-bold">Welcome, {{ user.full_name or user.email }}</h1>
-    <p class="text-sm text-slate-600">
-      {% if profile.status %}{{ profile.status.value.replace("_", " ").title() }}{% else %}Status not set{% endif %}
-      {% if profile.target_role %} · Target: <span class="font-medium">{{ profile.target_role }}</span>{% endif %}
-    </p>
-  </div>
-  <a href="/profile/edit" class="btn-secondary">Edit profile</a>
-</div>
-
-<!-- Profile completeness -->
-<div class="card mt-6">
-  <div class="flex items-center justify-between">
-    <h2 class="font-semibold">Profile completeness</h2>
-    <span class="text-sm font-medium text-slate-700">{{ profile.completeness }}%</span>
-  </div>
-  <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-    <div class="h-2 rounded-full bg-indigo-600" style="width: {{ profile.completeness }}%"></div>
-  </div>
-  {% if profile.completeness < 100 %}
-  <p class="mt-3 text-sm text-slate-600">Fill in your status, target role, weekly hours and goal date so the
-    coach can build an accurate roadmap. <a href="/profile/edit" class="text-indigo-700 underline">Complete it now</a>.</p>
-  {% endif %}
-</div>
-
-<!-- Coach onboarding + level check -->
-{% set level_cls = {"none": "bg-slate-100 text-slate-700", "beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
-<div class="mt-6 grid gap-4 lg:grid-cols-2">
-  <div class="card">
-    <div class="flex items-center justify-between">
-      <h2 class="font-semibold">Coach onboarding</h2>
-      <span class="text-sm font-medium text-slate-700">{{ progress.done }}/{{ progress.total }}</span>
-    </div>
-    <ul class="mt-3 space-y-1.5 text-sm">
-      {% for step in progress.steps %}
-      <li class="flex items-center gap-2 {% if step.done %}text-slate-500{% endif %}">
-        <span class="inline-block h-2 w-2 rounded-full {% if step.done %}bg-emerald-500{% else %}bg-slate-300{% endif %}"></span>{{ step.label }}
-      </li>
-      {% endfor %}
-    </ul>
-    <a href="/chat" class="btn-primary mt-4">{% if progress.done == 0 %}Start with the coach{% elif progress.next %}Continue with the coach{% else %}Open the coach{% endif %}</a>
-  </div>
-  <div class="card">
-    <div class="flex items-center justify-between">
-      <h2 class="font-semibold">Skill levels</h2>
-      {% if profile.level_summary %}<span class="text-xs text-slate-500">Level check {{ profile.level_summary.assessed_at[:10] }}</span>{% endif %}
-    </div>
-    {% if profile.level_summary %}
-    <ul class="mt-3 space-y-2 text-sm">
-      {% for key, s in profile.level_summary.skills.items() %}
-      <li class="flex items-center justify-between gap-3"><span>{{ s.name }}</span><span class="badge {{ level_cls.get(s.level) }}">{{ s.level | capitalize }}</span></li>
-      {% endfor %}
-    </ul>
-    <a href="/assessment/{{ profile.level_summary.attempt_id }}/result" class="btn-secondary mt-4">View details</a>
-    {% else %}
-    <p class="mt-3 text-sm text-slate-600">Take the 5-minute adaptive level check to see where you stand in the skills your target role needs.</p>
-    <a href="/assessment" class="btn-secondary mt-4">Take the level check</a>
-    {% endif %}
-  </div>
-</div>
-
-<!-- Roadmap -->
-<div class="card mt-6">
-  {% if roadmap %}
-  {% set current = roadmap.stages | selectattr("status.value", "equalto", "active") | first %}
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div class="flex min-w-0 items-center gap-3">
+    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold tracking-wide text-white" aria-hidden="true">{{ initials }}</span>
     <div class="min-w-0">
-      <h2 class="font-semibold">Roadmap: {{ roadmap.target_role }}</h2>
-      <p class="text-sm text-slate-600">
-        {{ roadmap.total_weeks }} weeks at {{ roadmap.weekly_hours }} h/week · readiness {{ roadmap.gap_report.readiness }}%
-        {% if current %} · now in stage {{ current.order }}: <span class="font-medium">{{ current.name }}</span>{% endif %}
+      <h1 class="page-title">{{ _("Welcome,") }} {{ user.full_name or user.email }}</h1>
+      <p class="page-lead">
+        {% if profile.status %}{{ profile.status.value.replace("_", " ").title() | t }}{% else %}{{ _("Status not set") }}{% endif %}
+        {% if profile.target_role %} {{ _("· Target:") }} <span class="font-medium">{{ profile.target_role }}</span>{% endif %}
       </p>
     </div>
-    <a href="/roadmap" class="btn-primary">Open roadmap</a>
   </div>
-  <div class="mt-3 flex gap-1" aria-hidden="true">
-    {% for s in roadmap.stages %}
-    <div class="h-2 flex-1 rounded-full {% if s.status.value == 'completed' %}bg-emerald-500{% elif s.status.value == 'active' %}bg-indigo-600{% else %}bg-slate-200{% endif %}"></div>
-    {% endfor %}
-  </div>
-  {% else %}
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h2 class="font-semibold">Roadmap</h2>
-      <p class="text-sm text-slate-600">See your skill gaps for your target role and get a three-stage plan sized to your weekly hours.</p>
-    </div>
-    <a href="/roadmap" class="btn-secondary">Build my roadmap</a>
-  </div>
-  {% endif %}
-</div>
-
-<!-- Background counts -->
-<div class="mt-6 grid gap-4 sm:grid-cols-3">
-  {% for label, n, anchor in [("Certificates", counts.certificates, "certificates"), ("Experience", counts.experiences, "experiences"), ("Projects", counts.projects, "projects")] %}
-  <a href="/profile#{{ anchor }}" class="card hover:border-indigo-300">
-    <p class="text-sm text-slate-500">{{ label }}</p>
-    <p class="mt-1 text-3xl font-bold">{{ n }}</p>
-  </a>
-  {% endfor %}
-</div>
-
-<!-- Journey steps (later phases light these up) -->
-<h2 class="mt-10 text-lg font-semibold">Your journey</h2>
-<div class="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-  {% for step, title, text, phase in [
-    (1, "Learning chatbot", "Tell the coach about yourself, upload your CV and take a short level check.", 2),
-    (2, "Gap analysis & roadmap", "See which skills your target role needs and get a 3-stage plan.", 3),
-    (3, "Learning resources", "Ranked courses and workshops for every gap, with verified links.", 4),
-    (4, "Schedule & register", "Add sessions to Google Calendar and auto-register, after your approval.", 5),
-    (5, "Stage quizzes", "Prove progress to unlock the next stage, or revisit weak areas.", 6),
-    (6, "Jobs & career agent", "Matched job openings, LinkedIn-ready profile content, recruiter outreach.", 7),
-  ] %}
-  {% set live = phase <= 7 %}
-  {% set link = {1: "/chat", 2: "/roadmap", 3: "/resources", 4: "/schedule", 5: "/roadmap", 6: "/jobs"}.get(step, "/dashboard") %}
-  <div class="card {% if not live %}opacity-80{% endif %}">
-    <div class="flex items-center gap-3">
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full {% if live %}bg-indigo-600 text-white{% else %}bg-slate-200 text-slate-700{% endif %} text-sm font-bold">{{ step }}</span>
-      <h3 class="font-semibold">{{ title }}</h3>
-    </div>
-    <p class="mt-2 text-sm text-slate-600">{{ text }}</p>
-    {% if live %}
-    <a href="{{ link }}" class="badge mt-3 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Available now &rarr;</a>
+  <div class="flex items-center gap-2">
+    {% if edit %}
+    <form method="post" action="/dashboard/layout" hx-post="/dashboard/layout" hx-target="#dashboard-widgets" hx-swap="outerHTML" hx-confirm="{{ _("Put every widget back where it started?") }}">
+      <input type="hidden" name="action" value="reset">
+      <button type="submit" class="btn-secondary">{{ _("Reset layout") }}</button>
+    </form>
+    <a href="/dashboard" class="btn-primary">{{ _("Done") }}</a>
     {% else %}
-    <span class="badge mt-3 bg-slate-100 text-slate-600">Coming in phase {{ phase }}</span>
+    <a href="/profile/edit" class="btn-secondary">{{ _("Edit profile") }}</a>
+    <a href="/dashboard?edit=1" class="btn-secondary">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+      {{ _("Customize") }}
+    </a>
     {% endif %}
   </div>
-  {% endfor %}
 </div>
+
+{% if welcome_done %}
+<p class="alert-ok mt-6" role="status">{{ _("You're all set. Your roadmap, resources and schedule now follow your choices.") }}</p>
+{% elif welcome_skipped %}
+<p class="alert-ok mt-6" role="status">{{ _("Setup finished. You can choose skills, formats and study times any time from the widgets below.") }}</p>
+{% elif setup_step and not edit %}
+{% set done_steps = setup_answered %}
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-5 py-4">
+  <div class="min-w-0">
+    <p class="font-semibold text-indigo-900">{{ _("Finish setting up your plan") }}</p>
+    <p class="text-sm text-indigo-800">{{ done_steps }} {{ _("of 4 steps done: the skills you want to learn, how you like to learn, when you can study, and a little about you.") }}</p>
+  </div>
+  <a href="/welcome" class="btn-primary">{% if done_steps %}{{ _("Continue setup") }}{% else %}{{ _("Start setup") }}{% endif %}</a>
+</div>
+{% endif %}
+
+{% if edit %}
+<p class="mt-6 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-3 text-sm text-indigo-900">
+  {{ _("Drag widgets to reorder them, or use the arrows. Make a widget wide or narrow, hide what you don't need, and add widgets back below. Changes save as you go.") }}
+</p>
+{% endif %}
+
+{% include "dashboard/_widgets.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/chat.js"></script>
+{% if edit %}<script src="/static/js/dashboard.js"></script>{% endif %}
 {% endblock %}

@@ -1,109 +1,109 @@
 {% extends "base.html" %}
-{% block title %}{{ j.title }} · Applications · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ j.title }} {{ _("· Applications ·") }} {{ settings.app_name }}{% endblock %}
 {% set msg_cls = {"drafted": "bg-slate-100 text-slate-700", "approved": "bg-sky-50 text-sky-700", "sent": "bg-emerald-50 text-emerald-700", "replied": "bg-indigo-50 text-indigo-700", "failed": "bg-rose-50 text-rose-700", "discarded": "bg-slate-100 text-slate-500"} %}
 {% block content %}
-<a href="/applications" class="text-sm text-indigo-700 hover:underline">&larr; Applications</a>
+<a href="/applications" class="text-sm text-indigo-700 hover:underline">{{ _("← Applications") }}</a>
 <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
   <div class="min-w-0">
-    <h1 class="text-2xl font-bold">{{ j.title }}</h1>
-    <p class="text-sm text-slate-600">{{ j.company or "Company not listed" }}{% if j.location %} · {{ j.location }}{% endif %} · match {{ m.score | round | int }}%</p>
+    <h1 class="page-title">{{ j.title }}</h1>
+    <p class="page-lead">{{ j.company or _("Company not listed") }}{% if j.location %} · {{ j.location }}{% endif %} {{ _("· match") }} {{ m.score | round | int }}%</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-secondary">Open the job post</a>
-    {% if j.apply_url and j.apply_url != j.url %}<a href="{{ j.apply_url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-secondary">Apply page</a>{% endif %}
+    <a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-secondary">{{ _("Open the job post") }}</a>
+    {% if j.apply_url and j.apply_url != j.url %}<a href="{{ j.apply_url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-secondary">{{ _("Apply page") }}</a>{% endif %}
   </div>
 </div>
-{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else 'alert-error' }} mt-4" role="status">{{ error }}</div>{% endif %}
+{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else 'alert-error' }} mt-4" role="status">{{ error | t }}</div>{% endif %}
 
 <div class="mt-6 grid gap-6 lg:grid-cols-5">
   {# ---------------------------------------------------------- tracker form #}
   <form method="post" action="/applications/{{ m.id }}" class="card space-y-4 lg:col-span-3">
-    <h2 class="font-semibold">Tracking</h2>
+    <h2 class="font-semibold">{{ _("Tracking") }}</h2>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label class="label" for="status">Status</label>
+        <label class="label" for="status">{{ _("Status") }}</label>
         <select class="input" id="status" name="status">
-          {% for s in pipeline %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ labels[s.value] }}</option>{% endfor %}
+          {% for s in pipeline %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ labels[s.value] | t }}</option>{% endfor %}
         </select>
       </div>
       <div>
-        <label class="label" for="follow_up_at">Follow up on <span class="font-normal text-slate-400">(optional)</span></label>
+        <label class="label" for="follow_up_at">{{ _("Follow up on") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label>
         <input class="input" type="date" id="follow_up_at" name="follow_up_at" value="{{ m.follow_up_at.isoformat() if m.follow_up_at else '' }}">
       </div>
     </div>
 
     <fieldset id="contact" class="grid gap-4 sm:grid-cols-2">
-      <legend class="label">Hiring contact</legend>
+      <legend class="label">{{ _("Hiring contact") }}</legend>
       <div>
-        <label class="sr-only" for="contact_email">Email</label>
-        <input class="input" type="email" id="contact_email" name="contact_email" value="{{ m.contact_email or '' }}" placeholder="recruiter@company.com" maxlength="255">
+        <label class="sr-only" for="contact_email">{{ _("Email") }}</label>
+        <input class="input" type="email" id="contact_email" name="contact_email" value="{{ m.contact_email or '' }}" placeholder="{{ _("recruiter@company.com") }}" maxlength="255">
       </div>
       <div>
-        <label class="sr-only" for="contact_name">Name</label>
-        <input class="input" id="contact_name" name="contact_name" value="{{ m.contact_name or '' }}" placeholder="Name (optional)" maxlength="255">
+        <label class="sr-only" for="contact_name">{{ _("Name") }}</label>
+        <input class="input" id="contact_name" name="contact_name" value="{{ m.contact_name or '' }}" placeholder="{{ _("Name (optional)") }}" maxlength="255">
       </div>
       <p class="text-xs text-slate-500 sm:col-span-2">
-        {% if m.contact_source == "job_post" %}Found in the job post.
-        {% elif m.contact_source == "user" %}Added by you.
-        {% else %}Only use an address from the job post or the company's own site. Never guess one.{% endif %}
+        {% if m.contact_source == "job_post" %}{{ _("Found in the job post.") }}
+        {% elif m.contact_source == "user" %}{{ _("Added by you.") }}
+        {% else %}{{ _("Only use an address from the job post or the company's own site. Never guess one.") }}{% endif %}
       </p>
       <label class="flex items-start gap-2 text-sm text-slate-700 sm:col-span-2">
         <input type="checkbox" name="contact_confirm" value="1" class="mt-1" {% if m.contact_source %}checked{% endif %}>
-        <span>I found this address in the job post or on the company's own site, and it's for hiring.</span>
+        <span>{{ _("I found this address in the job post or on the company's own site, and it's for hiring.") }}</span>
       </label>
     </fieldset>
 
     <div>
-      <label class="label" for="cv_version_id">CV to send</label>
+      <label class="label" for="cv_version_id">{{ _("CV to send") }}</label>
       <select class="input" id="cv_version_id" name="cv_version_id">
-        <option value="">Your live CV (always up to date)</option>
+        <option value="">{{ _("Your live CV (always up to date)") }}</option>
         {% for v in versions %}<option value="{{ v.id }}" {% if v.id == m.cv_version_id %}selected{% endif %}>{{ v.title }}</option>{% endfor %}
       </select>
-      <p class="mt-1 text-xs text-slate-500"><a class="underline" href="/cv">Make a version tailored to this job</a> on the CV page.</p>
+      <p class="mt-1 text-xs text-slate-500"><a class="underline" href="/cv">{{ _("Make a version tailored to this job") }}</a> {{ _("on the CV page.") }}</p>
     </div>
     <div>
-      <label class="label" for="notes">Notes</label>
-      <textarea class="input" id="notes" name="notes" rows="4" maxlength="5000" placeholder="Interview dates, people you spoke to, what to prepare…">{{ m.notes or '' }}</textarea>
+      <label class="label" for="notes">{{ _("Notes") }}</label>
+      <textarea class="input" id="notes" name="notes" rows="4" maxlength="5000" placeholder="{{ _("Interview dates, people you spoke to, what to prepare…") }}">{{ m.notes or '' }}</textarea>
     </div>
-    <button type="submit" class="btn-primary">Save</button>
+    <button type="submit" class="btn-primary">{{ _("Save") }}</button>
   </form>
 
   {# ---------------------------------------------------------- messages #}
   <section class="space-y-6 lg:col-span-2">
     <div class="card">
-      <h2 class="font-semibold">Write to the recruiter</h2>
+      <h2 class="font-semibold">{{ _("Write to the recruiter") }}</h2>
       {% if m.contact_email %}
-      <p class="mt-1 text-sm text-slate-600">A short, honest message from your records: only verified skills, one recent achievement, and your CV attached. You review it before anything is sent.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("A short, honest message from your records: only verified skills, one recent achievement, and your CV attached. You review it before anything is sent.") }}</p>
       <form method="post" action="/applications/{{ m.id }}/messages" class="mt-3 space-y-3">
         <input type="hidden" name="to_email" value="{{ m.contact_email }}">
         <input type="hidden" name="to_name" value="{{ m.contact_name or '' }}">
         {% if m.contact_source == "user" %}<input type="hidden" name="contact_confirm" value="1">{% endif %}
-        <p class="text-sm">To <span class="font-medium">{{ m.contact_name ~ " · " if m.contact_name }}{{ m.contact_email }}</span></p>
-        <button type="submit" class="btn-primary w-full">Draft an email</button>
+        <p class="text-sm">{{ _("To") }} <span class="font-medium">{{ m.contact_name ~ " · " if m.contact_name }}{{ m.contact_email }}</span></p>
+        <button type="submit" class="btn-primary w-full">{{ _("Draft an email") }}</button>
       </form>
       {% else %}
-      <p class="mt-1 text-sm text-slate-600">No email address yet. Add one under <a href="#contact" class="text-indigo-700 underline">Hiring contact</a> if the job post or company site gives one.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("No email address yet. Add one under") }} <a href="#contact" class="text-indigo-700 underline">{{ _("Hiring contact") }}</a> {{ _("if the job post or company site gives one.") }}</p>
       {% endif %}
       <div class="mt-4 border-t border-slate-100 pt-4">
-        <p class="text-sm text-slate-600">Prefer LinkedIn? Draft a message to copy and send yourself.</p>
+        <p class="text-sm text-slate-600">{{ _("Prefer LinkedIn? Draft a message to copy and send yourself.") }}</p>
         <form method="post" action="/applications/{{ m.id }}/messages" class="mt-2">
           <input type="hidden" name="channel" value="manual">
-          <button type="submit" class="btn-secondary w-full">Draft a message to copy</button>
+          <button type="submit" class="btn-secondary w-full">{{ _("Draft a message to copy") }}</button>
         </form>
-        {% if people_search %}<a href="{{ people_search }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-xs text-indigo-700 hover:underline">Search LinkedIn for recruiters at {{ j.company }} &rarr;</a>{% endif %}
+        {% if people_search %}<a href="{{ people_search }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-xs text-indigo-700 hover:underline">{{ _("Search LinkedIn for recruiters at") }} {{ j.company }} {{ _("→") }}</a>{% endif %}
       </div>
     </div>
 
     <div class="card">
-      <h2 class="font-semibold">Messages</h2>
+      <h2 class="font-semibold">{{ _("Messages") }}</h2>
       {% if messages %}
       <ul class="mt-3 divide-y divide-slate-100">
         {% for msg in messages %}
         <li class="py-2">
           <a href="/outreach/{{ msg.id }}" class="flex items-start justify-between gap-3 text-sm hover:text-indigo-700">
             <span class="min-w-0">
-              <span class="block truncate font-medium">{% if msg.follow_up_of_id %}Follow-up: {% endif %}{{ msg.subject }}</span>
-              <span class="block text-xs text-slate-500">{{ msg.to_email or "To send yourself" }} · {{ (msg.sent_at or msg.created_at).strftime("%d %b %Y") }}</span>
+              <span class="block truncate font-medium">{% if msg.follow_up_of_id %}{{ _("Follow-up:") }} {% endif %}{{ msg.subject }}</span>
+              <span class="block text-xs text-slate-500">{{ msg.to_email or _("To send yourself") }} · {{ (msg.sent_at or msg.created_at) | short_date(true) }}</span>
             </span>
             <span class="badge shrink-0 {{ msg_cls.get(msg.status.value, '') }}">{{ status_label.get(msg.status.value, msg.status.value) }}</span>
           </a>
@@ -111,7 +111,7 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p class="mt-1 text-sm text-slate-500">No messages for this job yet.</p>
+      <p class="mt-1 text-sm text-slate-500">{{ _("No messages for this job yet.") }}</p>
       {% endif %}
     </div>
   </section>

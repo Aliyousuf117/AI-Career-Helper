@@ -1,41 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Stage {{ stage.order }} check · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Stage {n} check", n=stage.order) }} · {{ settings.app_name }}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <a href="/roadmap" class="text-sm text-indigo-700 hover:underline">&larr; Roadmap</a>
-  <h1 class="mt-2 text-2xl font-bold">Stage {{ stage.order }} check: {{ stage.name }}</h1>
-  <p class="text-sm text-slate-600">Show what you've learned in this stage. Pass it to unlock the next stage; if not, you'll see exactly which skills to practise.</p>
+  <a href="/roadmap" class="text-sm text-indigo-700 hover:underline">{{ _("← Roadmap") }}</a>
+  <h1 class="mt-2 text-2xl font-bold">{{ _("Stage {n} check:", n=stage.order) }} {{ stage.name | t }}</h1>
+  <p class="text-sm text-slate-600">{{ _("Show what you've learned in this stage. Pass it to unlock the next stage; if not, you'll see exactly which skills to practise.") }}</p>
 
-  {% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
+  {% if error %}<div class="alert-error mt-4" role="alert">{{ error | t }}</div>{% endif %}
 
   {% if stage.status.value == "completed" %}
-  <div class="alert-ok mt-6">You've completed this stage.{% if last %} Last check: {{ last.score | round | int }}%.{% endif %}</div>
+  <div class="alert-ok mt-6">{{ _("You've completed this stage.") }}{% if last %} {{ _("Last check:") }} {{ last.score | round | int }}%.{% endif %}</div>
   {% elif stage.status.value != "active" %}
-  <div class="card mt-6"><p class="text-sm text-slate-700">This stage opens after you pass the previous one.</p></div>
+  <div class="card mt-6"><p class="text-sm text-slate-700">{{ _("This stage opens after you pass the previous one.") }}</p></div>
   {% else %}
   <section class="card mt-6">
-    <h2 class="font-semibold">What's in the check</h2>
-    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-      <li>For each main skill of this stage: one multiple-choice question and one short written answer (2 to 4 sentences).</li>
-      <li>Up to two small coding tasks, checked by automatic tests. You can run the example tests before submitting.</li>
-      <li>You pass with at least {{ pass_score | int }}% overall and at least {{ skill_min | int }}% in every skill.</li>
-      <li>There's no time limit. Your answers are saved when you press "Save answers" or run a coding task.</li>
+    <h2 class="font-semibold">{{ _("What's in the check") }}</h2>
+    <ul class="mt-2 list-disc space-y-1 ps-5 text-sm text-slate-700">
+      <li>{{ _("For each main skill of this stage: one multiple-choice question and one short written answer (2 to 4 sentences).") }}</li>
+      <li>{{ _("Up to two small coding tasks, checked by automatic tests. You can run the example tests before submitting.") }}</li>
+      <li>{{ _("You pass with at least") }} {{ pass_score | int }}{{ _("% overall and at least") }} {{ skill_min | int }}{{ _("% in every skill.") }}</li>
+      <li>{{ _("There's no time limit. Your answers are saved when you press \"Save answers\" or run a coding task.") }}</li>
     </ul>
-    <h3 class="mt-4 text-sm font-semibold">Skills covered</h3>
+    <h3 class="mt-4 text-sm font-semibold">{{ _("Skills covered") }}</h3>
     <ul class="mt-2 flex flex-wrap gap-1.5">
-      {% for t in targets %}<li class="badge bg-indigo-50 text-indigo-700">{{ t.name }} → {{ t.to }}</li>{% endfor %}
+      {% for t in targets %}<li class="badge bg-indigo-50 text-indigo-700">{{ t.name | t }} {{ _("→") }} {{ t.to | t }}</li>{% endfor %}
     </ul>
     {% if last %}
-    <p class="mt-4 text-sm text-slate-600">Last attempt: <a class="text-indigo-700 underline" href="/checks/{{ last.id }}/result">{{ last.score | round | int }}%</a>{% if not last.passed %}, not passed yet{% endif %}.</p>
+    <p class="mt-4 text-sm text-slate-600">{{ _("Last attempt:") }} <a class="text-indigo-700 underline" href="/checks/{{ last.id }}/result">{{ last.score | round | int }}%</a>{% if not last.passed %}{{ _(", not passed yet") }}{% endif %}.</p>
     {% endif %}
     {% if left %}
     <form method="post" action="/roadmap/stages/{{ stage.id }}/check" class="mt-5"
           onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Preparing your check…';">
-      <button type="submit" class="btn-primary">{% if last %}Take the check again{% else %}Start the check{% endif %}</button>
-      <span class="ml-3 text-xs text-slate-500">{{ left }} attempt{{ "" if left == 1 else "s" }} left today</span>
+      <button type="submit" class="btn-primary">{% if last %}{{ _("Take the check again") }}{% else %}{{ _("Start the check") }}{% endif %}</button>
+      <span class="ms-3 text-xs text-slate-500">{{ _n("{n} attempt left today", "{n} attempts left today", left) }}</span>
     </form>
     {% else %}
-    <p class="mt-5 text-sm text-amber-700">You've used today's attempts. Practise your weak skills and come back tomorrow.</p>
+    <p class="mt-5 text-sm text-amber-700">{{ _("You've used today's attempts. Practise your weak skills and come back tomorrow.") }}</p>
     {% endif %}
   </section>
   {% endif %}

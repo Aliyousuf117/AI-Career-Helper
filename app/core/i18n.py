@@ -1,15 +1,25 @@
 """English/Arabic interface text. Templates call ``_("English text")``; English is the key and the
-fallback, so a string without an Arabic entry still renders. Only pages that set
-``{% set translated = true %}`` switch language; every other page stays English and left-to-right.
+fallback, so a string without an Arabic entry still renders. Every page follows the ``lang``
+cookie (the switch in the header); Arabic pages are right-to-left.
+
+- ``_("...")`` for text written in a template (a test checks each has an Arabic entry), and
+  ``_n("{n} event", "{n} events", count)`` when the English changes with a number;
+- ``value | t`` for text that comes from Python (widget titles, skill names, messages): it is
+  translated when the catalogue has it, otherwise shown as it is;
+- ``date | short_date`` for "05 Jan" style dates with Arabic month names, and
+  ``local_when(dt, tz)`` for a weekday, date and time in the user's time zone.
 """
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import Request
 from jinja2 import pass_context
 from jinja2.runtime import Context
+from markupsafe import Markup
 
 LANG_COOKIE = "lang"
 LANGUAGES = ("en", "ar")
@@ -22,13 +32,171 @@ def request_lang(request: Request | None) -> str:
 
 
 def translate(text: str, lang: str, **values: Any) -> str:
-    out = AR.get(text, text) if lang == "ar" else text
+    out = AR.get(text, AR_APP.get(text, text)) if lang == "ar" else text
+    return out.format(**values) if values else out
+
+
+def context_lang(ctx: Context) -> str:
+    """The page's language; partials rendered on their own (HTMX) read the cookie."""
+    lang = ctx.get("ui_lang")
+    return lang if lang in LANGUAGES else request_lang(ctx.get("request"))
+
+
+def _markup(text: str, lang: str, **values: Any) -> Markup:
+    """Template text is written by us, so it renders as written (like literal template text);
+    values filled into it are escaped."""
+    out = Markup(AR.get(text, AR_APP.get(text, text)) if lang == "ar" else text)
     return out.format(**values) if values else out
 
 
 @pass_context
-def gettext(ctx: Context, text: str, **values: Any) -> str:
-    return translate(text, ctx.get("ui_lang", DEFAULT_LANG), **values)
+def gettext(ctx: Context, text: str, **values: Any) -> Markup:
+    return _markup(text, context_lang(ctx), **values)
+
+
+@pass_context
+def ngettext(ctx: Context, singular: str, plural: str, n: int, **values: Any) -> Markup:
+    """``_n("{n} event", "{n} events", count)``: English picks the form by count; each form has
+    its own Arabic entry, written so it reads correctly with any number."""
+    return _markup(singular if n == 1 else plural, context_lang(ctx), n=n, **values)
+
+
+@pass_context
+def translate_known(ctx: Context, value: Any) -> Any:
+    """`| t`: translate text from Python when the catalogue has it (or it is one of the sentences
+    the roadmap builder writes, below); anything else, such as AI-written text, unchanged."""
+    if isinstance(value, str) and context_lang(ctx) == "ar":
+        known = AR.get(value, AR_APP.get(value))
+        return known if known is not None else _generated(value)
+    return value
+
+
+def _known(text: str) -> str:
+    return AR.get(text, AR_APP.get(text, text))
+
+
+_LEVEL = {"beginner": "المبتدئ", "intermediate": "المتوسط", "advanced": "المتقدّم"}
+_WEEKS = ("أسبوع واحد", "أسبوعين", "أسابيع", "أسبوعًا", "أسبوع")
+_HOURS = ("ساعة واحدة", "ساعتين", "ساعات", "ساعة", "ساعة")
+
+
+def _count(number: str, forms: tuple[str, str, str, str, str]) -> str:
+    """An Arabic number and its noun after a preposition: 'أسبوعين', '5 أسابيع', '12 أسبوعًا',
+    '100 أسبوع', '4.5 ساعة'."""
+    value = float(number)
+    if not value.is_integer():
+        return f"{number} {forms[4]}"
+    n = int(value)
+    if n in (1, 2):
+        return forms[n - 1]
+    if 3 <= n % 100 <= 10:
+        return f"{n} {forms[2]}"
+    return f"{n} {forms[3] if n % 100 > 10 else forms[4]}"
+
+
+_LEVELS = "none|beginner|intermediate|advanced"
+# Sentences app/services/roadmap.py and gap_analysis.py store in English, rebuilt in Arabic with
+# the skill, level and project names translated.
+_GENERATED: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] = (
+    (
+        re.compile(rf"^(?P<skill>.+): (?P<a>{_LEVELS}) → (?P<b>{_LEVELS})(?P<opt> \(optional\))?$"),
+        lambda m: (
+            f"{_known(m['skill'])}: {_known(m['a'])} ← {_known(m['b'])}"
+            + (" (اختيارية)" if m["opt"] else "")
+        ),
+    ),
+    (
+        re.compile(r"^Reach (?P<level>beginner|intermediate|advanced) level in (?P<skill>.+)$"),
+        lambda m: f"الوصول إلى المستوى {_LEVEL[m['level']]} في {_known(m['skill'])}",
+    ),
+    (
+        re.compile(r"^Optional: get started with (?P<skill>.+)$"),
+        lambda m: f"اختياري: ابدأ بتعلّم {_known(m['skill'])}",
+    ),
+    (
+        re.compile(r"^Complete the learning topics \((?P<n>\d+) h\)$"),
+        lambda m: f"أكمل موضوعات التعلّم ({m['n']} س)",
+    ),
+    (
+        re.compile(r"^Build and publish the project: (?P<title>.+)$"),
+        lambda m: f"ابنِ المشروع وانشره: {_known(m['title'])}",
+    ),
+    (
+        re.compile(r"^Pass the stage check to finish your roadmap$"),
+        lambda m: "اجتز اختبار المرحلة لتُنهي خارطة طريقك",
+    ),
+    (
+        re.compile(r"^Pass the stage check to unlock the next stage$"),
+        lambda m: "اجتز اختبار المرحلة لتفتح المرحلة التالية",
+    ),
+    (
+        re.compile(
+            r"^About (?P<w>\d+) weeks at (?P<h>[\d.]+) hours a week to go from where you are now "
+            r"to (?P<role>.+) readiness, in three stages\.$"
+        ),
+        lambda m: (
+            f"نحو {_count(m['w'], _WEEKS)} بمعدل {_count(m['h'], _HOURS)} أسبوعيًا للانتقال "
+            f"من مستواك الحالي إلى الجاهزية لوظيفة {_known(m['role'])}، على ثلاث مراحل."
+        ),
+    ),
+    (
+        re.compile(
+            r"^About (?P<w>\d+) weeks at (?P<h>[\d.]+) hours a week to take the skills you chose "
+            r"from where you are now to intermediate level\.$"
+        ),
+        lambda m: (
+            f"نحو {_count(m['w'], _WEEKS)} بمعدل {_count(m['h'], _HOURS)} أسبوعيًا للارتقاء "
+            "بالمهارات التي اخترتها من مستواك الحالي إلى المستوى المتوسط."
+        ),
+    ),
+    (
+        re.compile(
+            r"^(?P<n>\d+) of your skill levels are self-reported or from your CV\. "
+            r"Take the level check to verify them\.$"
+        ),
+        lambda m: (
+            f"مستويات مهاراتك المقيّمة ذاتيًا أو المأخوذة من سيرتك الذاتية: {m['n']}. "
+            "خُض اختبار المستوى لتوثيقها."
+        ),
+    ),
+)
+
+
+def _generated(text: str) -> str:
+    for pattern, arabic in _GENERATED:
+        match = pattern.match(text)
+        if match:
+            return arabic(match)
+    return text
+
+
+AR_MONTHS = (
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+)  # fmt: skip
+AR_DAYS = ("الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+
+
+def format_date(
+    value: Any, lang: str, *, year: bool = False, time: bool = False, day: bool = False
+) -> str:
+    """'05 Jan', '05 Jan 2027', '05 Jan 2027, 18:00', 'Mon 05 Jan 2027, 18:00'; Arabic names on
+    Arabic pages."""
+    if value is None:
+        return ""
+    if lang == "ar":
+        out = f"{value.day} {AR_MONTHS[value.month - 1]}" + (f" {value.year}" if year else "")
+        out = f"{AR_DAYS[value.weekday()]} {out}" if day else out
+        return f"{out}، {value:%H:%M}" if time else out
+    fmt = ("%a " if day else "") + ("%d %b %Y" if year else "%d %b") + (", %H:%M" if time else "")
+    return value.strftime(fmt)
+
+
+@pass_context
+def short_date(ctx: Context, value: Any, year: bool = False, time: bool = False) -> str:
+    """`date | short_date`, `| short_date(true)` with the year, `| short_date(true, true)` with the
+    time as well."""
+    return format_date(value, context_lang(ctx), year=year, time=time)
 
 
 AR: dict[str, str] = {
@@ -94,16 +262,8 @@ AR: dict[str, str] = {
     "Open menu": "فتح القائمة",
     "Account": "الحساب",
     # ---- landing: hero
-    "Personal AI career coach": "مدرّبك المهني الشخصي بالذكاء الاصطناعي",
     "Your step-by-step path from learning to your first job.": "طريقك خطوة بخطوة من التعلّم إلى "
     "وظيفتك الأولى.",
-    "{app} finds the gaps between your skills and your target role, then guides you through a "
-    "three-stage plan with real courses, practice checks and matched jobs.": "يحدّد {app} الفجوات "
-    "بين مهاراتك والوظيفة التي تستهدفها، ثم يرشدك عبر خطة من ثلاث مراحل تضم دورات حقيقية "
-    "واختبارات تدريبية ووظائف مطابقة لك.",
-    "For students, graduates and career changers. Nothing is sent or booked without your "
-    "approval.": "للطلاب والخريجين ومن يرغبون في تغيير مسارهم المهني. لا يُرسَل أو يُحجَز أي شيء "
-    "دون موافقتك.",
     "Your account and all associated data have been deleted.": "تم حذف حسابك وجميع البيانات "
     "المرتبطة به.",
     # ---- landing: how it works
@@ -180,9 +340,9 @@ AR: dict[str, str] = {
     "موافقتك على نص الرسالة نفسه، وبحدٍّ أقصى {cap} يوميًا ومرة واحدة لكل جهة. أما طلبات التوظيف "
     "فتقدّمها بنفسك.",
     "Does it use my LinkedIn account?": "هل يستخدم حسابي في LinkedIn؟",
-    "Only if you choose to sign in with LinkedIn, which shares your name and email. The app never "
-    "reads or changes anything else on LinkedIn.": "فقط إذا اخترت تسجيل الدخول عبر LinkedIn، "
-    "وعندها يُشارَك اسمك وبريدك الإلكتروني فقط. لا يقرأ التطبيق أو يغيّر أي شيء آخر في LinkedIn.",
+    "No. The app never signs in to, reads or changes anything on LinkedIn. It only gives "
+    "you search links and text to copy.": "لا. لا يسجّل التطبيق الدخول إلى LinkedIn ولا يقرأ "
+    "أو يغيّر أي شيء فيه أبدًا؛ بل يمنحك روابط بحث ونصوصًا للنسخ فقط.",
     "Where do the jobs come from?": "من أين تأتي الوظائف؟",
     "From job boards with public interfaces, such as Arbeitnow and Adzuna. Every match links to "
     "the original post and names its source.": "من منصات توظيف ذات واجهات برمجية عامة مثل "
@@ -197,3 +357,6 @@ AR: dict[str, str] = {
     "وخططك ونتائجك ووظائفك المطابقة وحساباتك المرتبطة.",
     # ---- landing: closing CTA
 }
+
+
+from app.core.i18n_app import AR_APP  # noqa: E402  (after AR, keeps one source per area)

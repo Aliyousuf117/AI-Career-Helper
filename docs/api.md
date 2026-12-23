@@ -13,9 +13,12 @@ is added to the code but not listed here.
 
 - `POST /api/v1/auth/register` or `POST /api/v1/auth/login` sets two **httpOnly, SameSite=Lax cookies**:
   a short-lived access token (JWT, `ACCESS_TOKEN_MINUTES`, default 60) and a refresh token
-  (`REFRESH_TOKEN_DAYS`, default 14). Send the cookies with every request; there are no bearer tokens
+  (`REFRESH_TOKEN_DAYS`, default 30). Send the cookies with every request; there are no bearer tokens
   in JavaScript.
 - `POST /api/v1/auth/refresh` exchanges a valid refresh cookie for a new pair.
+- Pages and API calls also renew the pair automatically: when the access token has expired but the refresh
+  token is still valid, the request succeeds and the response carries fresh cookies, so you stay logged in
+  as long as you visit at least once every `REFRESH_TOKEN_DAYS`.
 - Cookies are `Secure` in production (`APP_ENV=production`, or `COOKIE_SECURE=true`).
 - Every endpoint except health, register and login needs a logged-in user, and returns only that
   user's data. Another user's id gives `404`, never someone else's record.
@@ -38,7 +41,7 @@ Errors use FastAPI's shape: `{"detail": "..."}` with `400/401/403/404/409/410/42
 | GET | `/api/v1/auth/me` | The current user. |
 | DELETE | `/api/v1/me` | Delete the account and all its data. |
 | POST | `/api/v1/me/password` | Change the password. |
-| GET | `/api/v1/me/oauth-accounts` | Linked LinkedIn / Google accounts. |
+| GET | `/api/v1/me/oauth-accounts` | Linked Google account. |
 | DELETE | `/api/v1/me/oauth-accounts/{provider}` | Unlink a provider (refused if it is the only way to log in). |
 | GET | `/api/v1/me/profile` | Profile: status, target role, weekly hours, goal date, budget, location, ... |
 | PATCH | `/api/v1/me/profile` | Update profile fields (only the ones sent). |

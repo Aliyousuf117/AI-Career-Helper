@@ -1,37 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Registration preview · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Registration preview ·") }} {{ settings.app_name }}{% endblock %}
 {% set st = reg.status.value %}
 {% set blockers = snapshot.get("blockers", []) %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <a href="/schedule/workshops/{{ reg.resource_id }}" class="text-sm text-indigo-700 hover:underline">&larr; {{ r.title if r else "Workshop" }}</a>
-  <h1 class="mt-2 text-2xl font-bold">{% if st == "preview" %}Check before registering{% elif st == "submitted" %}Registration sent{% elif st == "failed" %}Registration didn't go through{% else %}Registration {{ st }}{% endif %}</h1>
+  <a href="/schedule/workshops/{{ reg.resource_id }}" class="text-sm text-indigo-700 hover:underline">{{ _("←") }} {{ r.title if r else _("Workshop") }}</a>
+  <h1 class="mt-2 text-2xl font-bold">{% if st == "preview" %}{{ _("Check before registering") }}{% elif st == "submitted" %}{{ _("Registration sent") }}{% elif st == "failed" %}{{ _("Registration didn't go through") }}{% else %}{{ _("Registration") }} {{ st }}{% endif %}</h1>
 
   {% if st == "submitted" %}
   <div class="{% if reg.result and reg.result.get('confirmed') %}alert-ok{% else %}rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800{% endif %} mt-4" role="status">
-    {{ reg.result.get("message") if reg.result else "Submitted." }}
+    {{ reg.result.get("message") if reg.result else _("Submitted.") }}
   </div>
   {% elif st == "failed" %}
-  <div class="alert-error mt-4" role="alert">{{ reg.error }}</div>
-  <p class="mt-3 text-sm"><a href="{{ r.url if r else snapshot.get('page_url') }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 underline">Register on the event page yourself</a>, or <a href="/schedule/workshops/{{ reg.resource_id }}" class="text-indigo-700 underline">read the form again</a>.</p>
+  <div class="alert-error mt-4" role="alert">{{ reg.error | t }}</div>
+  <p class="mt-3 text-sm"><a href="{{ r.url if r else snapshot.get('page_url') }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 underline">{{ _("Register on the event page yourself") }}</a>{{ _(", or") }} <a href="/schedule/workshops/{{ reg.resource_id }}" class="text-indigo-700 underline">{{ _("read the form again") }}</a>.</p>
   {% elif st == "cancelled" %}
-  <p class="mt-2 text-sm text-slate-600">This preview was cancelled or replaced. Nothing was sent.</p>
+  <p class="mt-2 text-sm text-slate-600">{{ _("This preview was cancelled or replaced. Nothing was sent.") }}</p>
   {% endif %}
 
   {% if st == "preview" and blockers %}
   <div class="alert-error mt-4" role="alert">
-    <p class="font-semibold">We can't register you automatically:</p>
-    <ul class="mt-1 list-disc pl-5">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+    <p class="font-semibold">{{ _("We can't register you automatically:") }}</p>
+    <ul class="mt-1 list-disc ps-5">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
   </div>
-  <a href="{{ snapshot.get('page_url') }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-primary mt-4">Open the page and register yourself</a>
+  <a href="{{ snapshot.get('page_url') }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-primary mt-4">{{ _("Open the page and register yourself") }}</a>
   {% elif st == "preview" %}
   <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-    Form on <span class="break-all font-medium">{{ snapshot.get("page_url") }}</span>.<br>
-    Your details will be sent to <span class="font-semibold">{{ snapshot.get("action_host") }}</span>.
-    Only the values below are submitted, once. If the form changes before then, nothing is sent.
+    {{ _("Form on") }} <span class="break-all font-medium">{{ snapshot.get("page_url") }}</span>.<br>
+    {{ _("Your details will be sent to") }} <span class="font-semibold">{{ snapshot.get("action_host") }}</span>{{ _(". Only the values below are submitted, once. If the form changes before then, nothing is sent.") }}
   </div>
 
-  {% if problems %}<div class="alert-error mt-4" role="alert"><ul class="list-disc pl-5">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if problems %}<div class="alert-error mt-4" role="alert"><ul class="list-disc ps-5">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
 
   <form method="post" action="/registrations/{{ reg.id }}/confirm" class="card mt-6 space-y-4"
         onsubmit="const b=this.querySelector('button[type=submit]');b.disabled=true;b.textContent='Registering… (up to 30 s)';">
@@ -42,13 +41,13 @@
         <label class="flex items-start gap-2 text-sm">
           <input type="checkbox" name="tick" value="{{ f.key }}" class="mt-1 rounded border-slate-300" {% if f.key in ticks %}checked{% endif %}>
           <span>{{ f.label or f.name }}{% if f.required %} <span class="text-rose-700">*</span>{% endif %}
-            <span class="block text-xs text-slate-500">{% if f.required %}The site requires this. Tick it only if you agree.{% else %}{{ f.source | capitalize }}. Tick only if you want it.{% endif %}</span></span>
+            <span class="block text-xs text-slate-500">{% if f.required %}{{ _("The site requires this. Tick it only if you agree.") }}{% else %}{{ f.source | capitalize }}{{ _(". Tick only if you want it.") }}{% endif %}</span></span>
         </label>
       {% else %}
-        <label class="label" for="{{ f.key }}">{{ f.label or f.name or "Field" }}{% if f.required %} <span class="text-rose-700">*</span>{% endif %}</label>
+        <label class="label" for="{{ f.key }}">{{ f.label or f.name or _("Field") }}{% if f.required %} <span class="text-rose-700">*</span>{% endif %}</label>
         {% if f.options %}
         <select class="input" id="{{ f.key }}" name="{{ f.key }}">
-          <option value="">Choose…</option>
+          <option value="">{{ _("Choose…") }}</option>
           {% for o in f.options %}<option value="{{ o.value }}" {% if o.value == current %}selected{% endif %}>{{ o.text }}</option>{% endfor %}
         </select>
         {% elif f.type == "textarea" %}
@@ -56,20 +55,20 @@
         {% else %}
         <input class="input" id="{{ f.key }}" name="{{ f.key }}" value="{{ current }}" maxlength="500" type="{{ f.type if f.type in ('email', 'tel', 'url', 'number', 'date') else 'text' }}">
         {% endif %}
-        <p class="mt-1 text-xs text-slate-500">{% if f.value %}From {{ f.source }}{% elif f.required %}Required by the site; please fill it in{% else %}Optional; leave empty to share nothing{% endif %}</p>
+        <p class="mt-1 text-xs text-slate-500">{% if f.value %}{{ _("From") }} {{ f.source }}{% elif f.required %}{{ _("Required by the site; please fill it in") }}{% else %}{{ _("Optional; leave empty to share nothing") }}{% endif %}</p>
       {% endif %}
     </div>
     {% endfor %}
 
     <label class="flex items-start gap-2 border-t border-slate-100 pt-4 text-sm font-medium">
       <input type="checkbox" name="confirm" value="yes" class="mt-1 rounded border-slate-300" required>
-      <span>I confirm: register me with exactly these details on {{ snapshot.get("action_host") }}.</span>
+      <span>{{ _("I confirm: register me with exactly these details on") }} {{ snapshot.get("action_host") }}.</span>
     </label>
     <div class="flex flex-wrap gap-3">
-      <button type="submit" class="btn-primary">Register me</button>
+      <button type="submit" class="btn-primary">{{ _("Register me") }}</button>
     </div>
   </form>
-  <form method="post" action="/registrations/{{ reg.id }}/cancel" class="mt-3"><button type="submit" class="text-sm text-slate-600 hover:underline">Cancel, I'll register myself</button></form>
+  <form method="post" action="/registrations/{{ reg.id }}/cancel" class="mt-3"><button type="submit" class="text-sm text-slate-600 hover:underline">{{ _("Cancel, I'll register myself") }}</button></form>
   {% endif %}
 </div>
 {% endblock %}

@@ -1,0 +1,76 @@
+{% extends "welcome/_layout.html" %}
+{% set status_labels = {"student": _("Student"), "job_seeker": _("Job seeker")} %}
+{% set budget_labels = {"free": _("Free only"), "paid": _("Paid is fine"), "any": _("No preference")} %}
+{% block heading %}{{ _("Getting to know you") }}{% endblock %}
+{% block step %}
+<form method="post" action="/welcome/about" enctype="multipart/form-data" class="mt-6 space-y-4">
+  <p class="text-sm text-slate-600">{{ _("This helps the coach and your roadmap fit you. Every part is optional.") }}</p>
+
+  <section class="card" aria-labelledby="about-goal">
+    <h2 id="about-goal" class="flex items-center gap-2 font-semibold"><span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">1</span>{{ _("You and your target role") }}</h2>
+    <fieldset class="mt-4">
+      <legend class="label">{{ _("I'm a") }}</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for s in statuses %}
+        <label class="choice-chip group">
+          <input type="radio" name="status" value="{{ s.value }}" class="sr-only" {% if values.status == s.value %}checked{% endif %}>
+          {{ status_labels.get(s.value, s.value) }}
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="mt-4">
+      <label class="label" for="target_role">{{ _("Target role") }}</label>
+      <input class="input" id="target_role" name="target_role" maxlength="120" list="role-options" value="{{ values.target_role }}" placeholder="{{ _("e.g. Data analyst") }}">
+      <datalist id="role-options">{% for r in roles %}<option value="{{ r }}">{% endfor %}</datalist>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="about-background">
+    <h2 id="about-background" class="flex items-center gap-2 font-semibold"><span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">2</span>{{ _("Experience and skills") }}</h2>
+    <p class="mt-1 text-sm text-slate-600">{{ _("Upload your CV and we'll propose the skills, experience and projects we find. You review everything before it's saved.") }}</p>
+    <label class="mt-3 block text-sm text-slate-600" for="cv">{{ _("CV") }} <span class="text-slate-500">{{ _("(optional: PDF, Word, text or image, up to") }} {{ max_upload_mb }} {{ _("MB)") }}</span></label>
+    <input id="cv" type="file" name="cv" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" class="mt-1 block w-full text-sm text-slate-700 file:me-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+  </section>
+
+  <section class="card" aria-labelledby="about-time">
+    <h2 id="about-time" class="flex items-center gap-2 font-semibold"><span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">3</span>{{ _("Time and budget") }}</h2>
+    {% if profile.weekly_hours %}<p class="mt-1 text-sm text-slate-600">{{ _("You planned about") }} {{ profile.weekly_hours }} {{ _("hours a week.") }}</p>{% endif %}
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="label" for="goal_date">{{ _("Goal date") }}</label>
+        <input class="input" id="goal_date" name="goal_date" type="date" min="{{ today }}" value="{{ values.goal_date }}">
+      </div>
+      <fieldset>
+        <legend class="label">{{ _("Budget for courses") }}</legend>
+        <div class="flex flex-wrap gap-2">
+          {% for b in budgets %}
+          <label class="choice-chip group">
+            <input type="radio" name="budget" value="{{ b.value }}" class="sr-only" {% if values.budget == b.value %}checked{% endif %}>
+            {{ budget_labels.get(b.value, b.value) }}
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="about-level">
+    <h2 id="about-level" class="flex items-center gap-2 font-semibold"><span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">4</span>{{ _("Level check") }}</h2>
+    <label class="mt-3 flex items-start gap-3">
+      <input type="checkbox" name="level_check" value="1" class="mt-0.5 rounded border-slate-300">
+      <span class="text-sm"><span class="font-medium text-slate-900">{{ _("Take the 5-minute level check when I finish") }}</span>
+        <span class="block text-slate-600">{{ _("5 to 10 questions that adjust to your answers, so your roadmap starts at your real level.") }}</span></span>
+    </label>
+  </section>
+
+  <div class="flex items-center justify-between gap-3 pt-2">
+    <a href="/welcome/schedule" class="btn-secondary">{{ _("Back") }}</a>
+    <div class="flex items-center gap-4">
+      <button type="submit" form="skip-form" class="text-sm font-medium text-slate-600 hover:text-slate-900">{{ _("Skip for now") }}</button>
+      <button type="submit" class="btn-primary">{{ _("Finish setup") }}</button>
+    </div>
+  </div>
+</form>
+<form id="skip-form" method="post" action="/welcome/skip" hidden></form>
+{% endblock %}

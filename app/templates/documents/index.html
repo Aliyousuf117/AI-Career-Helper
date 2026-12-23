@@ -1,64 +1,64 @@
 {% extends "base.html" %}
-{% block title %}Documents · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Documents ·") }} {{ settings.app_name }}{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold">My documents</h1>
-<p class="text-sm text-slate-600">Upload your CV or certificates. The coach extracts your skills, experience and certificates, and you choose what to save.</p>
+<h1 class="page-title">{{ _("My documents") }}</h1>
+<p class="page-lead">{{ _("Upload your CV or certificates. The coach extracts your skills, experience and certificates, and you choose what to save.") }}</p>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="card lg:col-span-1">
-    <h2 class="font-semibold">Upload</h2>
-    {% if error %}<div class="alert-error mt-3" role="alert">{{ error }}</div>{% endif %}
+    <h2 class="font-semibold">{{ _("Upload") }}</h2>
+    {% if error %}<div class="alert-error mt-3" role="alert">{{ error | t }}</div>{% endif %}
     <form method="post" action="/documents" enctype="multipart/form-data" class="mt-3 space-y-4">
       <div>
-        <label class="label" for="kind">Document type</label>
+        <label class="label" for="kind">{{ _("Document type") }}</label>
         <select id="kind" name="kind" class="input">
-          <option value="cv">CV / résumé</option>
-          <option value="certificate">Certificate</option>
-          <option value="other">Other</option>
+          <option value="cv">{{ _("CV / résumé") }}</option>
+          <option value="certificate">{{ _("Certificate") }}</option>
+          <option value="other">{{ _("Other") }}</option>
         </select>
       </div>
       <div>
-        <label class="label" for="file">File</label>
+        <label class="label" for="file">{{ _("File") }}</label>
         <input id="file" type="file" name="file" required accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
-          class="block w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
-        <p class="mt-1 text-xs text-slate-500">PDF, DOCX, TXT, PNG or JPG, up to {{ max_mb }} MB.</p>
+          class="block w-full text-sm text-slate-700 file:me-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+        <p class="mt-1 text-xs text-slate-500">{{ _("PDF, DOCX, TXT, PNG or JPG, up to") }} {{ max_mb }} {{ _("MB.") }}</p>
       </div>
-      <button class="btn-primary w-full" type="submit">Upload and extract</button>
+      <button class="btn-primary w-full" type="submit">{{ _("Upload and extract") }}</button>
       {% if not llm_ready %}
-      <p class="text-xs text-amber-700">AI extraction is off (no API key). Skills are detected by keyword; add experience and certificates on your profile.</p>
+      <p class="text-xs text-amber-700">{{ _("AI extraction is off (no API key). Skills are detected by keyword; add experience and certificates on your profile.") }}</p>
       {% endif %}
     </form>
   </div>
 
   <div class="card lg:col-span-2">
-    <h2 class="font-semibold">Uploaded</h2>
+    <h2 class="font-semibold">{{ _("Uploaded") }}</h2>
     {% if documents %}
     <ul class="mt-3 divide-y divide-slate-100">
       {% for d in documents %}
       <li class="flex flex-wrap items-center justify-between gap-3 py-3">
         <div class="min-w-0">
           <a href="/documents/{{ d.id }}" class="block truncate font-medium text-indigo-700 hover:underline">{{ d.original_filename }}</a>
-          <p class="text-xs text-slate-500">{{ d.kind.value | upper }} · {{ (d.size_bytes / 1024) | round(0) | int }} KB · {{ d.created_at.strftime("%d %b %Y") }}</p>
+          <p class="text-xs text-slate-500">{{ d.kind.value | upper | t }} · {{ (d.size_bytes / 1024) | round(0) | int }} {{ _("KB ·") }} {{ d.created_at | short_date(true) }}</p>
         </div>
         <div class="flex items-center gap-2">
           {% if d.extraction_status.value == "done" %}
             {% if d.extracted_json and d.extracted_json.get("applied_at") %}
-            <span class="badge bg-emerald-50 text-emerald-700">Saved to profile</span>
+            <span class="badge bg-emerald-50 text-emerald-700">{{ _("Saved to profile") }}</span>
             {% else %}
-            <span class="badge bg-amber-50 text-amber-700">Needs review</span>
+            <span class="badge bg-amber-50 text-amber-700">{{ _("Needs review") }}</span>
             {% endif %}
           {% elif d.extraction_status.value == "failed" %}
-          <span class="badge bg-rose-50 text-rose-700">Couldn't read</span>
+          <span class="badge bg-rose-50 text-rose-700">{{ _("Couldn't read") }}</span>
           {% else %}
-          <span class="badge bg-slate-100 text-slate-600">Pending</span>
+          <span class="badge bg-slate-100 text-slate-600">{{ _("Pending") }}</span>
           {% endif %}
-          <button class="btn-secondary px-3 py-1.5" hx-delete="/documents/{{ d.id }}" hx-confirm="Delete {{ d.original_filename }}? Items already saved to your profile stay.">Delete</button>
+          <button class="btn-secondary px-3 py-1.5" hx-delete="/documents/{{ d.id }}" hx-confirm="Delete {{ d.original_filename }}? Items already saved to your profile stay.">{{ _("Delete") }}</button>
         </div>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="mt-3 text-sm text-slate-600">No documents yet. Upload your CV to fill in your profile in one step.</p>
+    <p class="mt-3 text-sm text-slate-600">{{ _("No documents yet. Upload your CV to fill in your profile in one step.") }}</p>
     {% endif %}
   </div>
 </div>

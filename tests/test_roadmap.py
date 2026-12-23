@@ -150,8 +150,15 @@ async def test_generate_roadmap_and_view_it(auth_client, seeded):
     assert data["total_weeks"] == sum(s["estimated_weeks"] for s in data["stages"])
 
     page = await auth_client.get("/roadmap")
-    assert "Gap analysis" in page.text and "Week-by-week plan" in page.text
-    assert "Command-line expense tracker" in page.text
+    assert "Gap analysis" in page.text and "Command-line expense tracker" in page.text
+    # Objectives, skills, project and milestones are grouped; the weekly plan has its own page.
+    for group in ("Objectives", "Skills in this stage", "Project", "Milestones"):
+        assert group in page.text, group
+    assert 'href="/roadmap/weeks?stage=1"' in page.text and "Week 1<" not in page.text
+    weeks = await auth_client.get("/roadmap/weeks")
+    assert weeks.status_code == 200 and 'id="week-1"' in weeks.text and "This week" in weeks.text
+    one = await auth_client.get("/roadmap/weeks?stage=2")
+    assert 'id="weeks-stage-2"' in one.text and 'id="weeks-stage-1"' not in one.text
     dash = await auth_client.get("/dashboard")
     assert "Roadmap: Python Developer" in dash.text
 

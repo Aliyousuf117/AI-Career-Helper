@@ -1,0 +1,36 @@
+<section class="card flex-1" aria-labelledby="w-schedule">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="w-schedule" class="font-semibold">{{ _("Study schedule") }}</h2>
+    <a href="/schedule" class="link-action">{% if profile.availability %}{{ _("Edit") }}{% else %}{{ _("Set up") }}{% endif %}</a>
+  </div>
+  {% set av = profile.availability %}
+  {% if av %}
+  <ul class="mt-3 grid grid-cols-7 gap-1" aria-label="{{ _("Study days") }}">
+    {% set short = {"Mon": _("Mo"), "Tue": _("Tu"), "Wed": _("We"), "Thu": _("Th"), "Fri": _("Fr"), "Sat": _("Sa"), "Sun": _("Su")} %}
+    {% for d in day_names %}
+    {% set on = loop.index0 in av.days %}
+    <li class="rounded-md py-1.5 text-center text-xs font-medium {% if on %}bg-indigo-600 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{{ short.get(d, d[:2]) }}<span class="sr-only">{% if on %}{{ _(": study day") }}{% else %}{{ _(": free") }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="mt-3 text-sm text-slate-700">
+    {{ av.start }}–{{ av.end }} · {{ av.session_minutes }}{{ _("-minute sessions") }}{% if av.sessions_per_week %} · {{ av.sessions_per_week }} {{ _("a week") }}{% endif %}
+    {% if profile.timezone %}<span class="text-slate-500">({{ profile.timezone }})</span>{% endif %}
+  </p>
+  {% if upcoming %}
+  <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ _("Next sessions") }}</p>
+  <ul class="mt-1 space-y-1 text-sm">
+    {% for e in upcoming %}<li class="flex justify-between gap-3"><span class="truncate">{{ e.title }}</span><span class="shrink-0 text-xs text-slate-500">{{ local_when(e.start_at, e.timezone) }}</span></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-3 text-sm text-slate-600">{{ _("No sessions in your calendar yet.") }} <a href="/schedule" class="font-medium text-indigo-700 hover:underline">{{ _("Plan study sessions") }}</a>.</p>
+  {% endif %}
+  <p class="mt-3 border-t border-slate-100 pt-3 text-sm">
+    {% if calendar_status == "ready" %}<span class="text-emerald-700">{{ _("Synced with Google Calendar.") }}</span> <a href="/schedule#week" class="font-medium text-indigo-700 hover:underline">{{ _("See your week") }}</a>
+    {% elif calendar_status in ("not_connected", "no_scope") %}<a href="/auth/google/login?calendar=true&next=/schedule" class="font-medium text-indigo-700 hover:underline">{{ _("Connect Google Calendar") }}</a> <span class="text-slate-600">{{ _("to add sessions to it and see your busy times.") }}</span>
+    {% else %}<a href="/schedule#week" class="font-medium text-indigo-700 hover:underline">{{ _("See your week") }}</a>{% endif %}
+  </p>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-600">{{ _("Tell us which days and times you can study, and how many sessions a week.") }}</p>
+  <a href="/welcome/schedule" class="btn-secondary mt-3">{{ _("Set my study times") }}</a>
+  {% endif %}
+</section>

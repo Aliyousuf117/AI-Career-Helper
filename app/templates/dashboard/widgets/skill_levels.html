@@ -1,0 +1,18 @@
+{% set level_cls = {"none": "bg-slate-100 text-slate-700", "beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
+<section class="card flex-1" aria-labelledby="w-levels">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="w-levels" class="font-semibold">{{ _("Skill levels") }}</h2>
+    {% if profile.level_summary %}<span class="text-xs text-slate-500">{{ _("Level check") }} {{ profile.level_summary.assessed_at[:10] }}</span>{% endif %}
+  </div>
+  {% if profile.level_summary %}
+  <ul class="mt-3 space-y-2 text-sm">
+    {% for key, s in profile.level_summary.skills.items() %}
+    <li class="flex items-center justify-between gap-3"><span>{{ s.name | t }}</span><span class="badge {{ level_cls.get(s.level) }}">{{ s.level | capitalize }}</span></li>
+    {% endfor %}
+  </ul>
+  <a href="/assessment/{{ profile.level_summary.attempt_id }}/result" class="btn-secondary mt-4">{{ _("View details") }}</a>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-600">{{ _("Take the 5-minute adaptive level check to see where you stand in the skills your target role needs.") }}</p>
+  <a href="/assessment" class="btn-secondary mt-4">{{ _("Take the level check") }}</a>
+  {% endif %}
+</section>

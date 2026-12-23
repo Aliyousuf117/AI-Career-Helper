@@ -1,13 +1,10 @@
-"""OAuth 2.0 / OpenID Connect clients (LinkedIn, Google) via Authlib.
+"""OAuth 2.0 / OpenID Connect sign-in with Google, via Authlib.
 
-Providers are registered only when their credentials exist in settings, so the
-app runs fine without them (the sign-in buttons render as "not configured").
+The provider is registered only when its credentials exist in settings, so the app runs
+fine without them (the sign-in button is hidden in production, greyed out in development).
 
-Google scopes are *incremental*: sign-in asks only for identity. Calendar and
-Gmail scopes are requested later (Phases 5 and 9) through `google_extra_scopes`.
-
-LinkedIn's ID token carries only iss/sub/aud/iat/exp (no email or name), so its
-identity always comes from the userinfo endpoint, matched to the ID token's `sub`.
+Google scopes are *incremental*: sign-in asks only for identity. Calendar and Gmail scopes
+are requested later (Phases 5 and 9) through `google_extra_scopes`.
 """
 
 from __future__ import annotations
@@ -15,12 +12,10 @@ from __future__ import annotations
 from typing import Any
 
 from authlib.integrations.starlette_client import OAuth
-from authlib.oidc.core import CodeIDToken
 from starlette.requests import Request
 
 from app.core.config import get_settings
 
-LINKEDIN_METADATA = "https://www.linkedin.com/oauth/.well-known/openid-configuration"
 GOOGLE_METADATA = "https://accounts.google.com/.well-known/openid-configuration"
 
 GOOGLE_BASE_SCOPES = "openid email profile"
@@ -29,19 +24,6 @@ GOOGLE_GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send"
 
 oauth = OAuth()
 _settings = get_settings()
-
-if _settings.linkedin_enabled:
-    oauth.register(
-        name="linkedin",
-        client_id=_settings.linkedin_client_id,
-        client_secret=_settings.linkedin_client_secret,
-        server_metadata_url=LINKEDIN_METADATA,
-        client_kwargs={
-            "scope": "openid profile email",
-            # LinkedIn expects client credentials in the POST body, not Basic auth.
-            "token_endpoint_auth_method": "client_secret_post",
-        },
-    )
 
 if _settings.google_enabled:
     oauth.register(
@@ -52,28 +34,12 @@ if _settings.google_enabled:
         client_kwargs={"scope": GOOGLE_BASE_SCOPES},
     )
 
-SUPPORTED_PROVIDERS = ("linkedin", "google")
-PROVIDER_LABELS = {"linkedin": "LinkedIn", "google": "Google"}
-# LinkedIn's discovery document says the first; its documentation says the second.
-LINKEDIN_ISSUERS = ["https://www.linkedin.com/oauth", "https://www.linkedin.com"]
+SUPPORTED_PROVIDERS = ("google",)
+PROVIDER_LABELS = {"google": "Google"}
 
 
 class IdentityError(Exception):
     """The provider's answer can't be trusted as a sign-in (shown as a failed sign-in)."""
-
-
-class _LinkedInIDToken(CodeIDToken):
-    """LinkedIn doesn't document a `nonce` claim in its ID token.
-
-    OpenID Connect makes the nonce optional for the code flow, where the token comes
-    straight from the token endpoint (with the client secret, after the `state` check).
-    The signature, issuer, audience and expiry are still checked, and a nonce that is
-    present must still match.
-    """
-
-    def validate_nonce(self) -> None:
-        if "nonce" in self:
-            super().validate_nonce()
 
 
 def provider_enabled(name: str) -> bool:
@@ -97,15 +63,9 @@ def provider_label(name: str) -> str:
 async def fetch_identity(provider: str, request: Request) -> tuple[dict, dict[str, Any]]:
     """Finish the callback: exchange the code, check the ID token, read the identity."""
     client = getattr(oauth, provider)
-    kwargs: dict[str, Any] = {}
-    if provider == "linkedin":
-        kwargs = {
-            "claims_cls": _LinkedInIDToken,
-            "claims_options": {"iss": {"values": LINKEDIN_ISSUERS}},
-        }
-    token = await client.authorize_access_token(request, **kwargs)
+    token = await client.authorize_access_token(request)
     claims = dict(token.get("userinfo") or {})
-    if provider == "linkedin" or not claims.get("email"):
+    if not claims.get("email"):  # the ID token normally carries it; ask userinfo if not
         info = dict(await client.userinfo(token=token))
         if claims.get("sub") and str(info.get("sub")) != str(claims["sub"]):
             raise IdentityError("userinfo belongs to a different user than the ID token")

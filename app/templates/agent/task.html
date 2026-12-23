@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Agent task · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Agent task ·") }} {{ settings.app_name }}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <a href="/agent" class="text-sm text-indigo-700 hover:underline">&larr; Career agent</a>
-  <h1 class="mt-2 text-2xl font-bold">Agent task</h1>
+  <a href="/agent" class="text-sm text-indigo-700 hover:underline">{{ _("← Career agent") }}</a>
+  <h1 class="mt-2 text-2xl font-bold">{{ _("Agent task") }}</h1>
   <p class="mt-1 whitespace-pre-line rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">{{ t.request }}</p>
   {% include "agent/_progress.html" %}
 </div>

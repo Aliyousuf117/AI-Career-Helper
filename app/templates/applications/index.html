@@ -1,32 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Applications · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Applications ·") }} {{ settings.app_name }}{% endblock %}
 {% set status_cls = {"saved": "bg-slate-100 text-slate-700", "contacted": "bg-sky-50 text-sky-700", "applied": "bg-indigo-50 text-indigo-700", "interview": "bg-amber-50 text-amber-800", "offer": "bg-emerald-50 text-emerald-700", "rejected": "bg-rose-50 text-rose-700", "withdrawn": "bg-slate-100 text-slate-500"} %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-bold">Applications</h1>
-    <p class="text-sm text-slate-600">Every job you saved, where it stands, who you contacted and what's next.</p>
+    <h1 class="page-title">{{ _("Applications") }}</h1>
+    <p class="page-lead">{{ _("Every job you saved, where it stands, who you contacted and what's next.") }}</p>
   </div>
   <div class="flex gap-2">
-    <a href="/outreach" class="btn-secondary">Outreach log</a>
-    <a href="/jobs" class="btn-primary">Find jobs</a>
+    <a href="/outreach" class="btn-secondary">{{ _("Outreach log") }}</a>
+    <a href="/jobs" class="btn-primary">{{ _("Find jobs") }}</a>
   </div>
 </div>
-{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else 'alert-error' }} mt-4" role="status">{{ error }}</div>{% endif %}
+{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else 'alert-error' }} mt-4" role="status">{{ error | t }}</div>{% endif %}
 
 {% if total %}
-<nav class="mt-6 flex flex-wrap gap-2" aria-label="Filter by status">
-  <a href="/applications" class="badge px-3 py-1 text-sm {{ 'bg-indigo-600 text-white' if not filter else 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if not filter %}aria-current="page"{% endif %}>All <span class="ml-1 opacity-70">{{ total }}</span></a>
+<nav class="mt-6 flex flex-wrap gap-2" aria-label="{{ _("Filter by status") }}">
+  <a href="/applications" class="badge px-3 py-1 text-sm {{ 'bg-indigo-600 text-white' if not filter else 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if not filter %}aria-current="page"{% endif %}>{{ _("All") }} <span class="ms-1 opacity-70">{{ total }}</span></a>
   {% for key, n in counts.items() if n %}
-  <a href="/applications?status={{ key }}" class="badge px-3 py-1 text-sm {{ 'bg-indigo-600 text-white' if filter == key else 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if filter == key %}aria-current="page"{% endif %}>{{ labels[key] }} <span class="ml-1 opacity-70">{{ n }}</span></a>
+  <a href="/applications?status={{ key }}" class="badge px-3 py-1 text-sm {{ 'bg-indigo-600 text-white' if filter == key else 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}" {% if filter == key %}aria-current="page"{% endif %}>{{ labels[key] | t }} <span class="ms-1 opacity-70">{{ n }}</span></a>
   {% endfor %}
 </nav>
 
 {% if due %}
 <section class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-  <p class="font-semibold">Follow up today</p>
-  <ul class="mt-1 list-disc pl-5">
-    {% for m in due %}<li><a class="underline" href="/applications/{{ m.id }}">{{ m.job.title }}{% if m.job.company %} at {{ m.job.company }}{% endif %}</a> (planned for {{ m.follow_up_at.strftime("%d %b") }})</li>{% endfor %}
+  <p class="font-semibold">{{ _("Follow up today") }}</p>
+  <ul class="mt-1 list-disc ps-5">
+    {% for m in due %}<li><a class="underline" href="/applications/{{ m.id }}">{{ m.job.title }}{% if m.job.company %} {{ _("at") }} {{ m.job.company }}{% endif %}</a> {{ _("(planned for") }} {{ m.follow_up_at | short_date }})</li>{% endfor %}
   </ul>
 </section>
 {% endif %}
@@ -40,30 +40,30 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           <p class="truncate font-semibold text-slate-900">{{ m.job.title }}</p>
-          <p class="text-sm text-slate-600">{{ m.job.company or "Company not listed" }}{% if m.job.location %} · {{ m.job.location }}{% endif %}</p>
+          <p class="text-sm text-slate-600">{{ m.job.company or _("Company not listed") }}{% if m.job.location %} · {{ m.job.location }}{% endif %}</p>
         </div>
         <span class="badge {{ status_cls.get(m.status.value, '') }}">{{ labels.get(m.status.value, m.status.value) }}</span>
       </div>
       <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
-        <span>Match {{ m.score | round | int }}%</span>
-        <span>{% if m.contact_email %}Contact: {{ m.contact_email }}{% else %}No contact yet{% endif %}</span>
-        {% if s %}<span>{{ s.count }} message{{ "s" if s.count != 1 }} · last: {{ s.last.status.value }}</span>{% endif %}
-        {% if s and s.awaiting %}<span class="font-medium text-amber-700">Email waiting for your approval</span>{% endif %}
-        {% if m.follow_up_at %}<span>Follow up {{ m.follow_up_at.strftime("%d %b") }}</span>{% endif %}
-        {% if m.applied_at %}<span>Applied {{ m.applied_at.strftime("%d %b") }}</span>{% endif %}
+        <span>{{ _("Match") }} {{ m.score | round | int }}%</span>
+        <span>{% if m.contact_email %}{{ _("Contact:") }} {{ m.contact_email }}{% else %}{{ _("No contact yet") }}{% endif %}</span>
+        {% if s %}<span>{{ _n("{n} message", "{n} messages", s.count) }} {{ _("· last:") }} {{ s.last.status.value | t }}</span>{% endif %}
+        {% if s and s.awaiting %}<span class="font-medium text-amber-700">{{ _("Email waiting for your approval") }}</span>{% endif %}
+        {% if m.follow_up_at %}<span>{{ _("Follow up") }} {{ m.follow_up_at | short_date }}</span>{% endif %}
+        {% if m.applied_at %}<span>{{ _("Applied") }} {{ m.applied_at | short_date }}</span>{% endif %}
       </div>
     </a>
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<div class="card mt-6"><p class="text-sm text-slate-600">No applications with this status.</p></div>
+<div class="card mt-6"><p class="text-sm text-slate-600">{{ _("No applications with this status.") }}</p></div>
 {% endif %}
 
 {% else %}
 <div class="card mt-6">
-  <h2 class="font-semibold">Nothing tracked yet</h2>
-  <p class="mt-1 text-sm text-slate-600">Open <a href="/jobs" class="text-indigo-700 underline">Jobs</a>, press <strong>Save</strong> on the ones you like, and they appear here with their status, contact, notes and messages.</p>
+  <h2 class="font-semibold">{{ _("Nothing tracked yet") }}</h2>
+  <p class="mt-1 text-sm text-slate-600">{{ _("Open") }} <a href="/jobs" class="text-indigo-700 underline">{{ _("Jobs") }}</a>{{ _(", press") }} <strong>{{ _("Save") }}</strong> {{ _("on the ones you like, and they appear here with their status, contact, notes and messages.") }}</p>
 </div>
 {% endif %}
 {% endblock %}

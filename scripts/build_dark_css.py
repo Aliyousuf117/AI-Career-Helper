@@ -69,7 +69,7 @@ RGB = {
 
 # Neutral surfaces and text (slate). Cards are slate-900; insets (bg-slate-50) sit a step darker.
 SLATE = {
-    "bg": {50: "#0b1120", 100: "#1e293b", 200: "#334155", 300: "#475569"},
+    "bg": {50: "#0b1120", 100: "#1e293b", 200: "#334155", 300: "#475569", 400: "#64748b"},
     "bg:hover": {50: "#1e293b", 100: "#273449", 200: "#334155"},
     "text": {
         900: "#f1f5f9",

@@ -1,0 +1,106 @@
+{% extends "welcome/_layout.html" %}
+{% block heading %}{{ _("When can you study?") }}{% endblock %}
+{% block step %}
+<form method="post" action="/welcome/schedule" class="mt-6" data-schedule-form>
+  <div class="card space-y-6">
+    <fieldset>
+      <legend class="label">{{ _("Days you prefer to learn") }}</legend>
+      <div class="mt-1 flex flex-wrap gap-2">
+        {% for d in day_names %}
+        <label class="choice-chip group">
+          <input type="checkbox" name="days" value="{{ loop.index0 }}" class="sr-only" {% if loop.index0 in availability.days %}checked{% endif %}>
+          {{ d | t }}
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="label" for="start">{{ _("Free from") }}</label>
+        <input class="input" id="start" name="start" type="time" required value="{{ availability.start }}">
+      </div>
+      <div>
+        <label class="label" for="end">{{ _("Until") }}</label>
+        <input class="input" id="end" name="end" type="time" required value="{{ availability.end }}">
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="label" for="session_minutes">{{ _("Each session lasts") }}</label>
+        <select class="input" id="session_minutes" name="session_minutes">
+          {% for m in [30, 45, 60, 90, 120] %}<option value="{{ m }}" {% if availability.session_minutes == m %}selected{% endif %}>{{ m }} {{ _("minutes") }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="sessions_per_week">{{ _("Sessions per week") }}</label>
+        <input class="input" id="sessions_per_week" name="sessions_per_week" type="number" min="1" max="{{ max_sessions }}" required value="{{ availability.sessions_per_week or 3 }}">
+      </div>
+    </div>
+
+    <p class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700" aria-live="polite" data-schedule-summary
+       data-too-many-one="{{ _("Only {fit} session of {length} minutes fits in those days and times. Add a day, widen your times or choose fewer sessions.") }}"
+       data-too-many="{{ _("Only {fit} sessions of {length} minutes fit in those days and times. Add a day, widen your times or choose fewer sessions.") }}"
+       data-fits="{{ _("Your plan will be sized to about {hours} hours a week ({sessions} × {length} minutes). Up to {fit} sessions fit in your times.") }}">
+      {{ _("Your plan will be sized to about") }} {{ ((availability.sessions_per_week or 3) * availability.session_minutes / 60) | round(1) }} {{ _("hours a week.") }}
+    </p>
+
+    {% if calendar_status in ("not_connected", "no_scope") %}
+    <label class="flex items-start gap-3 rounded-lg border border-slate-200 p-3">
+      <input type="checkbox" name="connect_calendar" value="1" class="mt-0.5 rounded border-slate-300">
+      <span class="text-sm"><span class="font-medium text-slate-900">{{ _("Connect Google Calendar next") }}</span>
+        <span class="block text-slate-600">{{ _("Your busy times are taken into account, and sessions are added only after you approve them.") }}</span></span>
+    </label>
+    {% endif %}
+
+    <div>
+      <label class="label" for="timezone">{{ _("Time zone") }}</label>
+      <input class="input" id="timezone" name="timezone" required value="{{ timezone }}" placeholder="{{ _("e.g. Asia/Muscat") }}" data-detect-tz>
+      <p class="mt-1 text-xs text-slate-500">{{ _("Filled in from your browser. Session times are shown in this zone.") }}</p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex items-center justify-between gap-3">
+    <a href="/welcome/formats" class="btn-secondary">{{ _("Back") }}</a>
+    <div class="flex items-center gap-4">
+      <a href="/welcome/about" class="text-sm font-medium text-slate-600 hover:text-slate-900">{{ _("Skip for now") }}</a>
+      <button type="submit" class="btn-primary">{{ _("Continue") }}</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const form = document.querySelector("[data-schedule-form]");
+  if (!form) return;
+  const tz = form.querySelector("[data-detect-tz]");
+  if (tz && !tz.value) { try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} }
+
+  const summary = form.querySelector("[data-schedule-summary]");
+  const minutes = (t) => { const [h, m] = (t || "0:0").split(":").map(Number); return h * 60 + m; };
+  const update = () => {
+    const days = form.querySelectorAll('input[name="days"]:checked').length;
+    const length = Number(form.session_minutes.value);
+    const sessions = Number(form.sessions_per_week.value) || 0;
+    const span = minutes(form.end.value) - minutes(form.start.value);
+    const fit = span >= length ? days * Math.floor(span / length) : 0;
+    const hours = Math.round((sessions * length) / 6) / 10;
+    // The sentences come from the page (data-*), so they follow the interface language.
+    const text = sessions > fit ? (fit === 1 ? summary.dataset.tooManyOne : summary.dataset.tooMany) : summary.dataset.fits;
+    const values = { fit, length, hours, sessions };
+    summary.textContent = text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
+    // Swap the colour pair (both in the class list, the later one in the CSS would win).
+    const warn = sessions > fit;
+    summary.classList.toggle("bg-amber-50", warn);
+    summary.classList.toggle("text-amber-800", warn);
+    summary.classList.toggle("bg-slate-50", !warn);
+    summary.classList.toggle("text-slate-700", !warn);
+  };
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  update();
+})();
+</script>
+{% endblock %}

@@ -1,46 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Review · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Review ·") }} {{ settings.app_name }}{% endblock %}
 {% set st = a.status.value %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <a href="/approvals" class="text-sm text-indigo-700 hover:underline">&larr; Approval queue</a>
+  <a href="/approvals" class="text-sm text-indigo-700 hover:underline">{{ _("← Approval queue") }}</a>
   <h1 class="mt-2 text-2xl font-bold">{{ a.title }}</h1>
   <p class="text-sm text-slate-600">
-    {% if st == "pending" %}Check every event below. Nothing has been added to any calendar yet.
-    {% elif st == "executed" %}Done. Google Calendar confirmed every event below.
-    {% elif st == "failed" %}Some events weren't added. The ones marked "Added" are in your calendar; you can try the rest again.
-    {% elif st == "rejected" %}Declined. Nothing was added.
-    {% else %}Working on it…{% endif %}
+    {% if st == "pending" %}{{ _("Check every event below. Nothing has been added to any calendar yet.") }}
+    {% elif st == "executed" %}{{ _("Done. Google Calendar confirmed every event below.") }}
+    {% elif st == "failed" %}{{ _("Some events weren't added. The ones marked \"Added\" are in your calendar; you can try the rest again.") }}
+    {% elif st == "rejected" %}{{ _("Declined. Nothing was added.") }}
+    {% else %}{{ _("Working on it…") }}{% endif %}
   </p>
 
-  {% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
-  {% if a.error and st == "failed" %}<div class="alert-error mt-4" role="alert">{{ a.error }}</div>{% endif %}
-  {% if expired %}<div class="alert-error mt-4">This request is more than 3 days old. Please plan it again so the times are still right.</div>{% endif %}
+  {% if error %}<div class="alert-error mt-4" role="alert">{{ error | t }}</div>{% endif %}
+  {% if a.error and st == "failed" %}<div class="alert-error mt-4" role="alert">{{ a.error | t }}</div>{% endif %}
+  {% if expired %}<div class="alert-error mt-4">{{ _("This request is more than 3 days old. Please plan it again so the times are still right.") }}</div>{% endif %}
   {% for note in a.payload.get("notes", []) %}
   <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ note }}</div>
   {% endfor %}
 
   <section class="card mt-6">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="font-semibold">{{ events|length }} event{{ "" if events|length == 1 else "s" }}</h2>
-      <span class="text-xs text-slate-500">Times in {{ a.payload.get("timezone", "UTC") }}</span>
+      <h2 class="font-semibold">{{ _n("{n} event", "{n} events", events|length) }}</h2>
+      <span class="text-xs text-slate-500">{{ _("Times in") }} {{ a.payload.get("timezone", "UTC") }}</span>
     </div>
     <ul class="mt-3 divide-y divide-slate-100">
       {% for e in events %}
       <li class="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
         <div class="min-w-0">
           <p class="font-medium">{{ e.title }}</p>
-          <p class="text-slate-600">{{ local_text(e.start_at, e.timezone) }}–{{ local_hm(e.end_at, e.timezone) }}</p>
+          <p class="text-slate-600">{{ local_when(e.start_at, e.timezone) }}–{{ local_hm(e.end_at, e.timezone) }}</p>
           <p class="mt-1 whitespace-pre-line text-xs text-slate-500">{{ e.description }}</p>
-          <p class="mt-1 text-xs text-slate-500">Reminder{{ "s" if e.reminders_minutes|length > 1 else "" }}: {% for m in e.reminders_minutes %}{{ m // 60 ~ " h" if m >= 60 else m ~ " min" }} before{% if not loop.last %}, {% endif %}{% endfor %}</p>
-          {% if e.error %}<p class="mt-1 text-xs text-rose-700">{{ e.error }}</p>{% endif %}
+          <p class="mt-1 text-xs text-slate-500">{{ _n("Reminder", "Reminders", e.reminders_minutes|length) }}: {% for m in e.reminders_minutes %}{{ _("{n} h before", n=m // 60) if m >= 60 else _("{n} min before", n=m) }}{% if not loop.last %}{{ _(", ") }}{% endif %}{% endfor %}</p>
+          {% if e.error %}<p class="mt-1 text-xs text-rose-700">{{ e.error | t }}</p>{% endif %}
         </div>
-        <div class="text-right">
-          {% if e.status == "created" %}<span class="badge bg-emerald-50 text-emerald-700">Added</span>
-            {% if e.html_link %}<a href="{{ e.html_link }}" target="_blank" rel="noopener noreferrer" class="mt-1 block text-xs text-indigo-700 hover:underline">Open</a>{% endif %}
-          {% elif e.status == "failed" %}<span class="badge bg-rose-50 text-rose-700">Not added</span>
-          {% elif e.status == "cancelled" %}<span class="badge bg-slate-100 text-slate-600">Cancelled</span>
-          {% else %}<span class="badge bg-slate-100 text-slate-700">Waiting</span>{% endif %}
+        <div class="text-end">
+          {% if e.status == "created" %}<span class="badge bg-emerald-50 text-emerald-700">{{ _("Added") }}</span>
+            {% if e.html_link %}<a href="{{ e.html_link }}" target="_blank" rel="noopener noreferrer" class="mt-1 block text-xs text-indigo-700 hover:underline">{{ _("Open") }}</a>{% endif %}
+          {% elif e.status == "failed" %}<span class="badge bg-rose-50 text-rose-700">{{ _("Not added") }}</span>
+          {% elif e.status == "cancelled" %}<span class="badge bg-slate-100 text-slate-600">{{ _("Cancelled") }}</span>
+          {% else %}<span class="badge bg-slate-100 text-slate-700">{{ _("Waiting") }}</span>{% endif %}
         </div>
       </li>
       {% endfor %}
@@ -52,21 +52,21 @@
     {% if calendar_status == "ready" %}
     <form method="post" action="/approvals/{{ a.id }}/approve"
           onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Adding to Google Calendar…';">
-      <button type="submit" class="btn-primary">{% if st == "failed" %}Try again for the missing events{% else %}Approve and add to Google Calendar{% endif %}</button>
+      <button type="submit" class="btn-primary">{% if st == "failed" %}{{ _("Try again for the missing events") }}{% else %}{{ _("Approve and add to Google Calendar") }}{% endif %}</button>
     </form>
-    <p class="mt-2 text-xs text-slate-500">Approving adds exactly the events above to your primary Google Calendar. You can move or delete them there at any time.</p>
+    <p class="mt-2 text-xs text-slate-500">{{ _("Approving adds exactly the events above to your primary Google Calendar. You can move or delete them there at any time.") }}</p>
     {% else %}
-    <p class="text-sm text-slate-700">Google Calendar isn't connected{% if calendar_status != "not_configured" %} (<a class="text-indigo-700 underline" href="/auth/google/login?calendar=true&next=/approvals/{{ a.id }}">connect it</a>){% endif %}. You can download these events as a calendar file and import them yourself.</p>
+    <p class="text-sm text-slate-700">{{ _("Google Calendar isn't connected") }}{% if calendar_status != "not_configured" %} (<a class="text-indigo-700 underline" href="/auth/google/login?calendar=true&next=/approvals/{{ a.id }}">{{ _("connect it") }}</a>){% endif %}{{ _(". You can download these events as a calendar file and import them yourself.") }}</p>
     {% endif %}
     <div class="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
-      <a href="/approvals/{{ a.id }}/calendar.ics" class="btn-secondary">Download .ics file</a>
+      <a href="/approvals/{{ a.id }}/calendar.ics" class="btn-secondary">{{ _("Download .ics file") }}</a>
       {% if st == "pending" %}
-      <form method="post" action="/approvals/{{ a.id }}/decline"><button type="submit" class="btn-secondary">Decline</button></form>
+      <form method="post" action="/approvals/{{ a.id }}/decline"><button type="submit" class="btn-secondary">{{ _("Decline") }}</button></form>
       {% endif %}
     </div>
   </section>
   {% endif %}
 
-  <p class="mt-6 text-xs text-slate-500">Study plans are estimates. Move sessions whenever your week changes; you can plan again from the <a class="text-indigo-700 underline" href="/schedule">Schedule</a> page.</p>
+  <p class="mt-6 text-xs text-slate-500">{{ _("Study plans are estimates. Move sessions whenever your week changes; you can plan again from the") }} <a class="text-indigo-700 underline" href="/schedule">{{ _("Schedule") }}</a> {{ _("page.") }}</p>
 </div>
 {% endblock %}

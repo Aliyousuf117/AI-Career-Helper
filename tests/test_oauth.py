@@ -1,4 +1,4 @@
-"""Google / LinkedIn sign-in, and every new account starting from zero."""
+"""Google sign-in, and every new account starting from zero."""
 
 from __future__ import annotations
 
@@ -38,8 +38,8 @@ async def _assert_zero_state(client, db) -> None:
     text = page.text
     assert "Status not set" in text
     assert ">0%<" in text  # profile completeness
-    assert "0/4" in text  # coach onboarding steps
-    assert "Start with the coach" in text
+    assert "Getting to know you" not in text  # moved to setup step 4
+    assert "Finish setting up your plan" in text and "0 of 4 steps done" in text
     assert "Build my roadmap" in text  # no roadmap yet
 
 
@@ -95,7 +95,7 @@ async def test_session_is_emptied_on_sign_in_and_out(client, method, path, body)
 # ---------------------------------------------------------------- OAuth sign-in
 @pytest.fixture
 def fake_provider(monkeypatch):
-    """Google/LinkedIn as configured, answering with `identity`."""
+    """Google as configured, answering with `identity`."""
     identity: dict = {
         "provider_user_id": "g-123",
         "email": "lina@example.com",
@@ -120,7 +120,7 @@ async def _callback(client, provider="google"):
 
 async def test_oauth_signup_starts_from_zero(client, db, fake_provider):
     resp = await _callback(client)
-    assert resp.status_code == 303 and resp.headers["location"] == "/dashboard"
+    assert resp.status_code == 303 and resp.headers["location"] == "/welcome"  # setup first
     user = (await db.execute(select(User))).scalar_one()
     assert (user.email, user.full_name, user.password_hash) == (
         "lina@example.com",
@@ -136,8 +136,8 @@ async def test_oauth_signup_starts_from_zero(client, db, fake_provider):
     assert await _count(db, OAuthAccount) == 1
 
 
-@pytest.mark.parametrize("provider", ["google", "linkedin"])
-async def test_unverified_email_is_refused(client, db, fake_provider, provider):
+async def test_unverified_email_is_refused(client, db, fake_provider):
+    provider = "google"
     fake_provider["email_verified"] = False
     resp = await _callback(client, provider)
     assert resp.status_code == 400
@@ -156,10 +156,10 @@ async def test_unverified_email_never_takes_over_an_account(client, db, fake_pro
 async def test_verified_email_links_the_existing_account(client, db, fake_provider):
     await register(client, email="lina@example.com")
     client.cookies.clear()
-    assert (await _callback(client, "linkedin")).status_code == 303
+    assert (await _callback(client, "google")).status_code == 303
     assert await _count(db, User) == 1
     account = (await db.execute(select(OAuthAccount))).scalar_one()
-    assert account.provider == "linkedin"
+    assert account.provider == "google"
 
 
 async def test_identity_of_another_user_cannot_be_linked(client, db, fake_provider):
@@ -179,8 +179,8 @@ async def test_failed_provider_exchange_shows_error(client, db, monkeypatch):
 
     monkeypatch.setattr(oauth_mod, "provider_enabled", lambda name: True)
     monkeypatch.setattr(oauth_mod, "fetch_identity", broken)
-    resp = await _callback(client, "linkedin")
-    assert resp.status_code == 400 and "LinkedIn sign-in failed." in resp.text
+    resp = await _callback(client, "google")
+    assert resp.status_code == 400 and "Google sign-in failed." in resp.text
     assert await _count(db, User) == 0
 
 
@@ -197,30 +197,18 @@ class _FakeClient:
         return dict(self.info)
 
 
-async def test_linkedin_identity_comes_from_userinfo(monkeypatch):
-    fake = _FakeClient(
-        {"sub": "li-9", "iss": "https://www.linkedin.com/oauth"},
-        {"sub": "li-9", "email": "Ali@Example.com", "email_verified": True, "name": "Ali"},
-    )
-    monkeypatch.setattr(oauth_mod.oauth, "linkedin", fake, raising=False)
-    token, identity = await oauth_mod.fetch_identity("linkedin", request=None)
-    assert fake.kwargs["claims_cls"] is oauth_mod._LinkedInIDToken
-    assert fake.kwargs["claims_options"]["iss"]["values"] == oauth_mod.LINKEDIN_ISSUERS
-    assert identity == {
-        "provider_user_id": "li-9",
-        "email": "ali@example.com",
-        "email_verified": True,
-        "display_name": "Ali",
-        "picture_url": None,
-    }
-    assert token["access_token"] == "at"
-
-
-async def test_userinfo_for_another_subject_is_rejected(monkeypatch):
-    fake = _FakeClient({"sub": "li-9"}, {"sub": "someone-else", "email": "x@example.com"})
-    monkeypatch.setattr(oauth_mod.oauth, "linkedin", fake, raising=False)
+async def test_userinfo_must_match_the_id_token(monkeypatch):
+    # No email in the ID token: the identity comes from userinfo, which must be the same user.
+    fake = _FakeClient({"sub": "g-9"}, {"sub": "someone-else", "email": "x@example.com"})
+    monkeypatch.setattr(oauth_mod.oauth, "google", fake, raising=False)
     with pytest.raises(oauth_mod.IdentityError):
-        await oauth_mod.fetch_identity("linkedin", request=None)
+        await oauth_mod.fetch_identity("google", request=None)
+
+
+async def test_linkedin_sign_in_is_gone(client):
+    assert oauth_mod.SUPPORTED_PROVIDERS == ("google",)
+    assert (await client.get("/auth/linkedin/login")).status_code == 404
+    assert "LinkedIn" not in (await client.get("/login")).text
 
 
 async def test_google_uses_its_id_token_claims(monkeypatch):
@@ -230,14 +218,6 @@ async def test_google_uses_its_id_token_claims(monkeypatch):
     _, identity = await oauth_mod.fetch_identity("google", request=None)
     assert fake.kwargs == {}  # Google keeps the default nonce check
     assert identity["email_verified"] is True and identity["provider_user_id"] == "g-1"
-
-
-def test_linkedin_nonce_optional_but_must_match_when_present():
-    params = {"nonce": "n-1", "client_id": "cid"}
-    oauth_mod._LinkedInIDToken({"sub": "x"}, {}, None, params).validate_nonce()
-    oauth_mod._LinkedInIDToken({"nonce": "n-1"}, {}, None, params).validate_nonce()
-    with pytest.raises(Exception, match="nonce"):
-        oauth_mod._LinkedInIDToken({"nonce": "other"}, {}, None, params).validate_nonce()
 
 
 # ---------------------------------------------------------------- buttons
@@ -256,7 +236,7 @@ async def test_buttons_link_to_configured_providers(client, monkeypatch):
     )
     page = (await client.get("/login")).text
     assert 'href="/auth/google/login"' in page and "Continue with Google" in page
-    assert "LinkedIn" not in page  # not configured: left out in production
+    assert "LinkedIn" not in page
 
 
 async def test_no_buttons_in_production_without_keys(client, monkeypatch):
@@ -267,4 +247,4 @@ async def test_no_buttons_in_production_without_keys(client, monkeypatch):
 
 async def test_development_shows_what_to_configure(client):
     page = (await client.get("/login")).text
-    assert "Google (not configured)" in page and "LinkedIn (not configured)" in page
+    assert "Google (not configured)" in page and "LinkedIn" not in page

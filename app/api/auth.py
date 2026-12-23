@@ -11,21 +11,17 @@ Tokens are set as httpOnly cookies; the browser never sees them from JS.
 from __future__ import annotations
 
 import logging
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import ValidationError
 
+from app.core import security
 from app.core.config import get_settings
 from app.core.deps import DB, CurrentUser, OptionalUser
 from app.core.rate_limit import rate_limit
-from app.core.security import (
-    ACCESS_COOKIE,
-    REFRESH_COOKIE,
-    create_token,
-    decode_token,
-)
+from app.core.security import REFRESH_COOKIE, decode_token
 from app.core.templating import is_htmx, templates
 from app.integrations import oauth as oauth_mod
 from app.models import User
@@ -41,30 +37,11 @@ api = APIRouter(prefix="/api/v1/auth", tags=["auth-api"])
 
 # ---------- Cookie helpers ----------
 def set_auth_cookies(response: Response, user: User) -> None:
-    settings = get_settings()
-    common: dict[str, Any] = {
-        "httponly": True,
-        "samesite": "lax",
-        "secure": settings.cookies_secure,
-        "path": "/",
-    }
-    response.set_cookie(
-        ACCESS_COOKIE,
-        create_token(user.id, "access"),
-        max_age=settings.access_token_minutes * 60,
-        **common,
-    )
-    response.set_cookie(
-        REFRESH_COOKIE,
-        create_token(user.id, "refresh"),
-        max_age=settings.refresh_token_days * 86400,
-        **common,
-    )
+    security.set_auth_cookies(response, user.id)
 
 
 def clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(ACCESS_COOKIE, path="/")
-    response.delete_cookie(REFRESH_COOKIE, path="/")
+    security.clear_auth_cookies(response)
 
 
 def fresh_session(request: Request) -> None:
@@ -138,7 +115,7 @@ async def register_submit(
         return _form_error(request, "auth/register.html", exc.message, form=form)
 
     fresh_session(request)
-    response = _redirect_after_auth(request, "/dashboard")
+    response = _redirect_after_auth(request, "/welcome")  # new accounts start with setup
     set_auth_cookies(response, user)
     return response
 
@@ -190,7 +167,7 @@ def _redirect_after_auth(request: Request, url: str) -> Response:
 
 
 # =====================================================================
-# OAuth (LinkedIn OIDC, Google)
+# OAuth (Google)
 # =====================================================================
 @pages.get("/auth/{provider}/login")
 async def oauth_login(
@@ -234,7 +211,7 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
     if not identity["provider_user_id"]:
         raise HTTPException(status_code=400, detail="Provider returned no user id")
     try:
-        linked_user = await auth_service.upsert_oauth_account(
+        linked_user, created = await auth_service.upsert_oauth_account(
             db,
             provider=provider,
             provider_user_id=identity["provider_user_id"],
@@ -256,7 +233,9 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
     back = request.session.pop("oauth_next", None)
     if user is None:  # a sign-in, not linking a provider from Settings
         fresh_session(request)
-    response = RedirectResponse((back or "/settings") if user else "/dashboard", status_code=303)
+    # A brand-new account starts with the setup wizard, like an email sign-up.
+    target = (back or "/settings") if user else ("/welcome" if created else "/dashboard")
+    response = RedirectResponse(target, status_code=303)
     set_auth_cookies(response, linked_user)
     return response
 

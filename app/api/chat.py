@@ -6,7 +6,7 @@ import json
 from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.agents import chatbot, llm
@@ -35,19 +35,10 @@ async def _progress(db, user) -> dict:
     return await onboarding.compute_progress(db, user, profile)
 
 
-@router.get("/chat", response_class=HTMLResponse)
-async def chat_page(request: Request, user: CurrentUser, db: DB):
-    history = await chatbot.load_history(db, user.id)
-    return templates.TemplateResponse(
-        request,
-        "chat/index.html",
-        {
-            "user": user,
-            "messages": chatbot.display_messages(history),
-            "progress": await _progress(db, user),
-            "llm_ready": llm.llm_configured(),
-        },
-    )
+@router.get("/chat")
+async def chat_page(user: CurrentUser) -> RedirectResponse:
+    """The coach moved onto the dashboard (shown there even if its widget is hidden)."""
+    return RedirectResponse("/dashboard?show=coach#coach", status_code=303)
 
 
 @router.get("/chat/progress", response_class=HTMLResponse)
@@ -60,7 +51,7 @@ async def chat_progress(request: Request, user: CurrentUser, db: DB):
 @router.post("/chat/reset")
 async def chat_reset(user: CurrentUser, db: DB):
     await chatbot.clear_history(db, user.id)
-    return Response(status_code=204, headers={"HX-Redirect": "/chat"})
+    return Response(status_code=204, headers={"HX-Redirect": "/dashboard?show=coach#coach"})
 
 
 @router.post(

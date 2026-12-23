@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -69,8 +70,48 @@ async def match_role(db: AsyncSession, text: str | None) -> Role | None:
     return best[1] if best else None
 
 
-async def role_requirements(db: AsyncSession, role: Role) -> list[RoleSkillRequirement]:
+CUSTOM_ROLE_KEY = "custom"
+CUSTOM_ROLE_NAME = "My chosen skills"
+CUSTOM_LEVEL = SkillLevel.INTERMEDIATE  # what "learn this skill" aims for
+
+
+@dataclass
+class CustomRequirement:
+    skill: Skill
+    min_level: SkillLevel = CUSTOM_LEVEL
+    weight: float = 1.0
+    is_core: bool = True
+
+
+@dataclass
+class CustomRole:
+    """A roadmap target made of the skills a person chose in setup (no taxonomy role).
+
+    It quacks like `Role` where the gap analysis and the roadmap need it: key, name, field,
+    and requirements (each chosen skill to intermediate level, all core).
+    """
+
+    requirements: list[CustomRequirement] = field(default_factory=list)
+    key: str = CUSTOM_ROLE_KEY
+    name: str = CUSTOM_ROLE_NAME
+    field: str | None = None
+
+
+AnyRole = Role | CustomRole
+
+
+async def custom_role(db: AsyncSession, keys: list[str] | None) -> CustomRole | None:
+    skills = await skill_map(db)
+    reqs = [CustomRequirement(skills[k]) for k in dict.fromkeys(keys or []) if k in skills]
+    return CustomRole(reqs) if reqs else None
+
+
+async def role_requirements(
+    db: AsyncSession, role: AnyRole
+) -> list[RoleSkillRequirement] | list[CustomRequirement]:
     """Requirements of a role, most important first."""
+    if isinstance(role, CustomRole):
+        return sorted(role.requirements, key=lambda r: r.skill.sort_order)
     result = await db.execute(
         select(RoleSkillRequirement)
         .where(RoleSkillRequirement.role_id == role.id)

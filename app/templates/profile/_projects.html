@@ -1,33 +1,37 @@
 <div id="projects-block" class="fade-in">
   <div class="flex items-center justify-between">
-    <h2 class="font-semibold">Projects</h2>
+    <h2 class="font-semibold">{{ _("Projects") }}</h2>
     <span class="text-xs text-slate-500">{{ projects|length }}</span>
   </div>
-  {% if errors %}<div class="alert-error mt-3"><ul class="list-disc pl-5">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if errors %}<div class="alert-error mt-3"><ul class="list-disc ps-5">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 
   <ul class="mt-3 divide-y divide-slate-100">
     {% for p in projects %}
     <li class="flex items-start justify-between gap-3 py-3 text-sm">
-      <div>
-        <p class="font-medium">{{ p.name }}{% if p.url %} · <a class="text-indigo-700 underline" href="{{ p.url }}" target="_blank" rel="noopener">link</a>{% endif %}</p>
+      <div class="min-w-0">
+        <p class="font-medium">{{ p.name }}{% if p.url %} · <a class="text-indigo-700 underline" href="{{ p.url }}" target="_blank" rel="noopener">{{ _("link") }}</a>{% endif %}</p>
         {% if p.description %}<p class="text-slate-700">{{ p.description }}</p>{% endif %}
         {% if p.technologies %}<p class="mt-1 flex flex-wrap gap-1">{% for t in p.technologies %}<span class="badge bg-indigo-50 text-indigo-700">{{ t }}</span>{% endfor %}</p>{% endif %}
+        {% with kind="projects", item_id=p.id, doc=docs.get(p.document_id) if p.document_id else none, block="projects-block" %}{% include "profile/_file.html" %}{% endwith %}
       </div>
-      <button class="text-xs text-rose-600 hover:underline" hx-delete="/profile/projects/{{ p.id }}" hx-target="#projects-block" hx-swap="outerHTML" hx-confirm="Remove this project?">Remove</button>
+      <button class="text-xs text-rose-600 hover:underline" hx-delete="/profile/projects/{{ p.id }}" hx-target="#projects-block" hx-swap="outerHTML" hx-confirm="{{ _("Remove this project?") }}">{{ _("Remove") }}</button>
     </li>
     {% else %}
-    <li class="py-3 text-sm text-slate-500">No projects yet. Portfolio pieces are strong evidence of skills.</li>
+    <li class="py-3 text-sm text-slate-500">{{ _("No projects yet. Portfolio pieces are strong evidence of skills.") }}</li>
     {% endfor %}
   </ul>
 
   <details class="mt-2">
-    <summary class="cursor-pointer text-sm font-medium text-indigo-700">+ Add project</summary>
-    <form hx-post="/profile/projects" hx-target="#projects-block" hx-swap="outerHTML" method="post" action="/profile/projects" class="mt-3 grid gap-3 sm:grid-cols-2">
-      <input class="input" name="name" placeholder="Project name *" required>
-      <input class="input" name="url" type="url" placeholder="Repository / demo URL">
-      <input class="input sm:col-span-2" name="technologies" placeholder="Technologies, comma separated (Python, FastAPI, SQL)">
-      <textarea class="input sm:col-span-2" name="description" rows="2" placeholder="What does it do? What did you build?"></textarea>
-      <button class="btn-primary" type="submit">Add</button>
+    <summary class="cursor-pointer text-sm font-medium text-indigo-700">{{ _("+ Add project") }}</summary>
+    <form hx-post="/profile/projects" hx-encoding="multipart/form-data" hx-target="#projects-block" hx-swap="outerHTML" method="post" action="/profile/projects" enctype="multipart/form-data" class="mt-3 grid gap-3 sm:grid-cols-2">
+      <input class="input" name="name" placeholder="{{ _("Project name *") }}" required>
+      <input class="input" name="url" type="url" placeholder="{{ _("Repository / demo URL") }}">
+      <input class="input sm:col-span-2" name="technologies" placeholder="{{ _("Technologies, comma separated (Python, FastAPI, SQL)") }}">
+      <textarea class="input sm:col-span-2" name="description" rows="2" placeholder="{{ _("What does it do? What did you build?") }}"></textarea>
+      <label class="text-sm text-slate-600 sm:col-span-2">{{ _("Project file") }} <span class="text-slate-500">{{ _("(optional: report, slides or screenshot as PDF, Word or image, up to") }} {{ settings.max_upload_mb }} {{ _("MB)") }}</span>
+        <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" class="mt-1 block w-full text-sm text-slate-700 file:me-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+      </label>
+      <button class="btn-primary" type="submit">{{ _("Add") }}</button>
     </form>
   </details>
 </div>

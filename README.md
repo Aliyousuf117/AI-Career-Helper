@@ -86,7 +86,6 @@ See [.env.example](.env.example). The important ones:
 | `AUTO_CREATE_TABLES` | `true` for local dev. Set `false` and use Alembic in production. |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Claude API key and model id (default `claude-opus-5-5`). |
 | `SEARCH_PROVIDER`, `TAVILY_API_KEY` | Web search for learning resources (Tavily, free tier 1,000 searches a month). Optional: without a key the built-in starter list is used. |
-| `LINKEDIN_CLIENT_ID/SECRET` | "Sign in with LinkedIn" (OpenID Connect). Redirect: `{BASE_URL}/auth/linkedin/callback` |
 | `CV_FONT_PATH` | Optional `.ttf` for CV PDFs (Arabic and other non-Latin names). DejaVu, Arial or Liberation are found automatically. |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Gmail sends per rolling 24 hours (default 10; every attempt counts) and the days before a follow-up *draft* appears (default 7). |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in. Calendar/Gmail scopes are requested later, only when needed. Redirect: `{BASE_URL}/auth/google/callback` |
@@ -127,7 +126,8 @@ picture, with the data model and the approval flow, is in [docs/architecture.md]
 - Login and register endpoints are rate-limited. Redirect targets are restricted to same-site paths.
 - Every login, registration, profile change and account deletion is written to the audit log.
 - Users can delete their account and all data from Settings (GDPR-style erasure).
-- LinkedIn is used only for official "Sign in with LinkedIn". There is no scraping and no unofficial API.
+- The app never signs in to LinkedIn: there is no LinkedIn login, no scraping and no unofficial API.
+  LinkedIn appears only as search links you open yourself and text you copy.
 
 ## Phase 2: learning chatbot
 

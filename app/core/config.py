@@ -39,7 +39,7 @@ class Settings(BaseSettings):
 
     # --- Auth ---
     access_token_minutes: int = 60
-    refresh_token_days: int = 14
+    refresh_token_days: int = 30  # sliding: renewed whenever the access token is refreshed
     cookie_secure: bool | None = None  # None => secure only when app_env == production
 
     # --- Claude ---
@@ -54,8 +54,6 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: float = 300.0  # local models are slow on small GPUs
 
     # --- OAuth providers ---
-    linkedin_client_id: str = ""
-    linkedin_client_secret: str = ""
     google_client_id: str = ""
     google_client_secret: str = ""
 
@@ -115,10 +113,6 @@ class Settings(BaseSettings):
     @property
     def cookies_secure(self) -> bool:
         return self.is_production if self.cookie_secure is None else self.cookie_secure
-
-    @property
-    def linkedin_enabled(self) -> bool:
-        return bool(self.linkedin_client_id and self.linkedin_client_secret)
 
     @property
     def google_enabled(self) -> bool:

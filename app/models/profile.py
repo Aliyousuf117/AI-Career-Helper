@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, Boolean, Date, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Date, DateTime, Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import (
@@ -55,6 +55,13 @@ class Profile(Base, UUIDMixin, TimestampMixin):
     timezone: Mapped[str | None] = mapped_column(String(64))  # IANA name, e.g. "Asia/Muscat"
     # {"days": [0..6, Mon=0], "start": "18:00", "end": "21:00", "session_minutes": 60}
     availability: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+
+    # --- First-run setup (/welcome): what to learn, how, and when ---
+    learning_skills: Mapped[list[str] | None] = mapped_column(JSON)  # taxonomy skill keys
+    preferred_formats: Mapped[list[str] | None] = mapped_column(JSON)  # see services/setup.py
+    setup_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # --- Dashboard layout: [{"key": "coach", "size": "full"}, ...]; None = default layout ---
+    dashboard_layout: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
 
     # --- Chatbot progress + summaries filled by later phases ---
     onboarding_step: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -130,5 +137,9 @@ class Project(Base, UUIDMixin, TimestampMixin):
     end_date: Mapped[date | None] = mapped_column(Date)
     # Set when the project was produced inside a roadmap stage (verified work).
     stage_id: Mapped[str | None] = mapped_column(ForeignKey("stages.id", ondelete="SET NULL"))
+    # A file the person attached (report, screenshot, slides); kept in My documents.
+    document_id: Mapped[str | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL", name="fk_projects_document")
+    )
 
     user: Mapped[User] = relationship(back_populates="projects")

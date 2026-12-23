@@ -1,28 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Settings · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Settings ·") }} {{ settings.app_name }}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-3xl space-y-6">
-  <h1 class="text-2xl font-bold">Settings</h1>
+  <h1 class="page-title">{{ _("Settings") }}</h1>
 
   <section class="card">
-    <h2 class="font-semibold">Account</h2>
+    <h2 class="font-semibold">{{ _("Account") }}</h2>
     <dl class="mt-2 grid grid-cols-3 gap-y-1 text-sm">
-      <dt class="text-slate-500">Name</dt><dd class="col-span-2">{{ user.full_name }}</dd>
-      <dt class="text-slate-500">Email</dt><dd class="col-span-2">{{ user.email }}</dd>
-      <dt class="text-slate-500">Member since</dt><dd class="col-span-2">{{ user.created_at.date() }}</dd>
+      <dt class="text-slate-500">{{ _("Name") }}</dt><dd class="col-span-2">{{ user.full_name }}</dd>
+      <dt class="text-slate-500">{{ _("Email") }}</dt><dd class="col-span-2">{{ user.email }}</dd>
+      <dt class="text-slate-500">{{ _("Member since") }}</dt><dd class="col-span-2">{{ user.created_at | short_date(true) }}</dd>
     </dl>
   </section>
 
   <section class="card" id="appearance">
-    <h2 class="font-semibold">Appearance</h2>
-    <p class="mt-1 text-sm text-slate-600">Choose how {{ settings.app_name }} looks. <em>Match my device</em> follows your system or browser setting and switches automatically when it changes.</p>
+    <h2 class="font-semibold">{{ _("Appearance") }}</h2>
+    <p class="mt-1 text-sm text-slate-600">{{ _("Choose how") }} {{ settings.app_name }} {{ _("looks.") }} <em>{{ _("Match my device") }}</em> {{ _("follows your system or browser setting and switches automatically when it changes.") }}</p>
     <fieldset class="mt-4">
-      <legend class="sr-only">Theme</legend>
+      <legend class="sr-only">{{ _("Theme") }}</legend>
       <div class="grid gap-2 sm:grid-cols-3">
         {% for value, label, hint, icon in [
-          ("system", "Match my device", "Light or dark, like your system", "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"),
-          ("light", "Light", "Always light", "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"),
-          ("dark", "Dark", "Always dark, easier at night", "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"),
+          ("system", _("Match my device"), _("Light or dark, like your system"), "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"),
+          ("light", _("Light"), _("Always light"), "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"),
+          ("dark", _("Dark"), _("Always dark, easier at night"), "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"),
         ] %}
         <label class="theme-option items-start py-3">
           <input type="radio" name="theme" value="{{ value }}" class="sr-only" data-theme-choice {% if value == "system" %}checked{% endif %}>
@@ -32,24 +32,24 @@
         {% endfor %}
       </div>
     </fieldset>
-    <p class="mt-3 text-xs text-slate-500">Saved in this browser. You can also switch it from the account menu at the top right.</p>
+    <p class="mt-3 text-xs text-slate-500">{{ _("Saved in this browser. You can also switch it from the account menu at the top right.") }}</p>
   </section>
 
   <section class="card">
-    <h2 class="font-semibold">Connected accounts</h2>
-    <p class="mt-1 text-sm text-slate-600">Sign in faster and, later, let the coach schedule sessions (Google Calendar) or send approved outreach emails (Gmail). Each extra permission is requested only when needed.</p>
+    <h2 class="font-semibold">{{ _("Connected accounts") }}</h2>
+    <p class="mt-1 text-sm text-slate-600">{{ _("Sign in faster and, later, let the coach schedule sessions (Google Calendar) or send approved outreach emails (Gmail). Each extra permission is requested only when needed.") }}</p>
     <div class="mt-4">{% include "settings/_connected.html" %}</div>
   </section>
 
   <section class="card">
-    <h2 class="font-semibold">{% if user.password_hash %}Change password{% else %}Set a password{% endif %}</h2>
+    <h2 class="font-semibold">{% if user.password_hash %}{{ _("Change password") }}{% else %}{{ _("Set a password") }}{% endif %}</h2>
     <div class="mt-3">{% include "settings/_password_form.html" %}</div>
   </section>
 
   <section class="card border-rose-200">
-    <h2 class="font-semibold text-rose-700">Delete account</h2>
-    <p class="mt-1 text-sm text-slate-600">Permanently deletes your profile, documents, roadmaps, quiz results, job matches, messages and linked accounts. This cannot be undone.</p>
-    <button class="btn-danger mt-4" hx-delete="/settings/account" hx-confirm="Delete your account and ALL your data? This cannot be undone.">Delete my account and all data</button>
+    <h2 class="font-semibold text-rose-700">{{ _("Delete account") }}</h2>
+    <p class="mt-1 text-sm text-slate-600">{{ _("Permanently deletes your profile, documents, roadmaps, quiz results, job matches, messages and linked accounts. This cannot be undone.") }}</p>
+    <button class="btn-danger mt-4" hx-delete="/settings/account" hx-confirm="{{ _("Delete your account and ALL your data? This cannot be undone.") }}">{{ _("Delete my account and all data") }}</button>
   </section>
 </div>
 {% endblock %}

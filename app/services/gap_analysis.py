@@ -24,7 +24,6 @@ from app.models import (
     ExperienceKind,
     Profile,
     Project,
-    Role,
     SkillLevel,
     SkillSource,
     User,
@@ -128,7 +127,7 @@ def experience_gaps(bg: Background, unverified_skills: int) -> list[str]:
 
 # ---------------------------------------------------------------- DB loading
 async def load_inputs(
-    db: AsyncSession, user: User, profile: Profile, role: Role
+    db: AsyncSession, user: User, profile: Profile, role: taxonomy_service.AnyRole
 ) -> tuple[list[Requirement], dict[str, Holding], Background]:
     reqs = [
         Requirement(
@@ -163,7 +162,9 @@ async def load_inputs(
     return reqs, have, background
 
 
-async def gap_report(db: AsyncSession, user: User, profile: Profile, role: Role) -> dict[str, Any]:
+async def gap_report(
+    db: AsyncSession, user: User, profile: Profile, role: taxonomy_service.AnyRole
+) -> dict[str, Any]:
     reqs, have, background = await load_inputs(db, user, profile, role)
     report = analyze(reqs, have, background)
     report.update(role_key=role.key, role_name=role.name, role_field=role.field)

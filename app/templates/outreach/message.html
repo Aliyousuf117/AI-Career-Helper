@@ -1,30 +1,30 @@
 {% extends "base.html" %}
-{% block title %}{{ msg.subject }} · Outreach · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ msg.subject }} {{ _("· Outreach ·") }} {{ settings.app_name }}{% endblock %}
 {% set msg_cls = {"drafted": "bg-slate-100 text-slate-700", "approved": "bg-sky-50 text-sky-700", "sent": "bg-emerald-50 text-emerald-700", "replied": "bg-indigo-50 text-indigo-700", "failed": "bg-rose-50 text-rose-700", "discarded": "bg-slate-100 text-slate-500"} %}
 {% set st = msg.status.value %}
 {% block content %}
-<a href="{{ '/applications/' ~ m.id if m else '/outreach' }}" class="text-sm text-indigo-700 hover:underline">&larr; {{ m.job.title if m else "Outreach" }}</a>
+<a href="{{ '/applications/' ~ m.id if m else '/outreach' }}" class="text-sm text-indigo-700 hover:underline">{{ _("←") }} {{ m.job.title if m else _("Outreach") }}</a>
 <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
   <div class="min-w-0">
-    <h1 class="text-2xl font-bold">{% if original %}Follow-up{% elif msg.to_email %}Email to {{ msg.to_name or msg.to_email }}{% else %}Message to send yourself{% endif %}</h1>
-    <p class="text-sm text-slate-600">
-      {% if m %}About the <a href="{{ m.job.url }}" target="_blank" rel="noopener noreferrer nofollow" class="underline">{{ m.job.title }}</a> role{% if m.job.company %} at {{ m.job.company.rstrip('. ') }}{% endif %}.{% endif %}
-      {% if original %} Follows up on <a class="underline" href="/outreach/{{ original.id }}">your message of {{ (original.sent_at or original.created_at).strftime("%d %b") }}</a>.{% endif %}
+    <h1 class="page-title">{% if original %}{{ _("Follow-up") }}{% elif msg.to_email %}{{ _("Email to") }} {{ msg.to_name or msg.to_email }}{% else %}{{ _("Message to send yourself") }}{% endif %}</h1>
+    <p class="page-lead">
+      {% if m %}{{ _("About the") }} <a href="{{ m.job.url }}" target="_blank" rel="noopener noreferrer nofollow" class="underline">{{ m.job.title }}</a> {{ _("role") }}{% if m.job.company %} {{ _("at") }} {{ m.job.company.rstrip('. ') }}{% endif %}.{% endif %}
+      {% if original %} {{ _("Follows up on") }} <a class="underline" href="/outreach/{{ original.id }}">{{ _("your message of") }} {{ (original.sent_at or original.created_at) | short_date }}</a>.{% endif %}
     </p>
   </div>
-  <span class="badge {{ msg_cls.get(st, '') }}">{{ status_label.get(st, st) }}{% if msg.channel == "manual" and st in ("sent", "replied") %} by you{% endif %}</span>
+  <span class="badge {{ msg_cls.get(st, '') }}">{{ status_label.get(st, st) }}{% if msg.channel == "manual" and st in ("sent", "replied") %} {{ _("by you") }}{% endif %}</span>
 </div>
-{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else ('alert-error' if flash_kind == 'error' else 'mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800') }} mt-4" role="status">{{ error }}</div>{% endif %}
+{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else ('alert-error' if flash_kind == 'error' else 'mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800') }} mt-4" role="status">{{ error | t }}</div>{% endif %}
 
 {% if st == "failed" %}
 <div class="alert-error mt-4">
-  <p class="font-semibold">{% if msg.sent_at %}This email may or may not have been sent.{% else %}This email was not sent.{% endif %}</p>
-  <p class="mt-1">{{ msg.error }}</p>
+  <p class="font-semibold">{% if msg.sent_at %}{{ _("This email may or may not have been sent.") }}{% else %}{{ _("This email was not sent.") }}{% endif %}</p>
+  <p class="mt-1">{{ msg.error | t }}</p>
   {% if msg.sent_at %}
-  <p class="mt-1">Open the Sent folder in Gmail and tell the app what you find. Until then it counts as contacted, so nothing else can be sent to this address.</p>
+  <p class="mt-1">{{ _("Open the Sent folder in Gmail and tell the app what you find. Until then it counts as contacted, so nothing else can be sent to this address.") }}</p>
   <div class="mt-3 flex flex-wrap gap-2">
-    <form method="post" action="/outreach/{{ msg.id }}/resolve"><input type="hidden" name="delivered" value="yes"><button type="submit" class="btn-secondary px-3 py-1.5 text-xs">It's in my Sent folder</button></form>
-    <form method="post" action="/outreach/{{ msg.id }}/resolve"><input type="hidden" name="delivered" value="no"><button type="submit" class="btn-secondary px-3 py-1.5 text-xs">It isn't there</button></form>
+    <form method="post" action="/outreach/{{ msg.id }}/resolve"><input type="hidden" name="delivered" value="yes"><button type="submit" class="btn-secondary px-3 py-1.5 text-xs">{{ _("It's in my Sent folder") }}</button></form>
+    <form method="post" action="/outreach/{{ msg.id }}/resolve"><input type="hidden" name="delivered" value="no"><button type="submit" class="btn-secondary px-3 py-1.5 text-xs">{{ _("It isn't there") }}</button></form>
   </div>
   {% endif %}
 </div>
@@ -36,51 +36,51 @@
     {% if editable %}
     <form method="post" action="/outreach/{{ msg.id }}" class="card space-y-4" data-draft-form>
       <div class="flex items-center justify-between">
-        <h2 class="font-semibold">Message</h2>
-        <span class="text-xs text-slate-500">Edit freely. Saving cancels any approval.</span>
+        <h2 class="font-semibold">{{ _("Message") }}</h2>
+        <span class="text-xs text-slate-500">{{ _("Edit freely. Saving cancels any approval.") }}</span>
       </div>
-      <p class="text-sm"><span class="text-slate-500">To:</span> {{ msg.to_email or "you'll choose the recipient on LinkedIn or elsewhere" }}</p>
+      <p class="text-sm"><span class="text-slate-500">{{ _("To:") }}</span> {{ msg.to_email or _("you'll choose the recipient on LinkedIn or elsewhere") }}</p>
       {% if msg.to_email %}
       <div>
-        <label class="label" for="to_name">Recipient name <span class="font-normal text-slate-400">(optional)</span></label>
+        <label class="label" for="to_name">{{ _("Recipient name") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label>
         <input class="input" id="to_name" name="to_name" value="{{ msg.to_name or '' }}" maxlength="255">
       </div>
       {% endif %}
       <div>
-        <label class="label" for="subject">Subject</label>
+        <label class="label" for="subject">{{ _("Subject") }}</label>
         <input class="input" id="subject" name="subject" value="{{ msg.subject }}" maxlength="200" required>
       </div>
       <div>
-        <label class="label" for="body">Message</label>
+        <label class="label" for="body">{{ _("Message") }}</label>
         <textarea class="input font-[inherit]" id="body" name="body" rows="14" maxlength="5000" required>{{ msg.body }}</textarea>
       </div>
       {% if msg.to_email %}
       <div class="grid gap-3 sm:grid-cols-2">
-        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="attach_cv" value="1" {% if msg.attach_cv %}checked{% endif %}> Attach my CV (PDF)</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="attach_cv" value="1" {% if msg.attach_cv %}checked{% endif %}> {{ _("Attach my CV (PDF)") }}</label>
         <div>
-          <label class="sr-only" for="cv_version_id">CV version</label>
+          <label class="sr-only" for="cv_version_id">{{ _("CV version") }}</label>
           <select class="input py-1.5" id="cv_version_id" name="cv_version_id">
-            <option value="">Live CV</option>
+            <option value="">{{ _("Live CV") }}</option>
             {% for v in versions %}<option value="{{ v.id }}" {% if v.id == msg.cv_version_id %}selected{% endif %}>{{ v.title }}</option>{% endfor %}
           </select>
         </div>
       </div>
       {% else %}<input type="hidden" name="cv_version_id" value="{{ msg.cv_version_id or '' }}">{% endif %}
       <div class="flex flex-wrap gap-2">
-        <button type="submit" class="btn-primary">Save changes</button>
+        <button type="submit" class="btn-primary">{{ _("Save changes") }}</button>
       </div>
     </form>
     {% else %}
     <article class="card">
-      <p class="text-sm"><span class="text-slate-500">To:</span> {{ msg.to_email or "sent by you" }}</p>
-      <p class="mt-1 text-sm"><span class="text-slate-500">Subject:</span> {{ msg.subject }}</p>
+      <p class="text-sm"><span class="text-slate-500">{{ _("To:") }}</span> {{ msg.to_email or _("sent by you") }}</p>
+      <p class="mt-1 text-sm"><span class="text-slate-500">{{ _("Subject:") }}</span> {{ msg.subject }}</p>
       <div class="mt-4 whitespace-pre-line rounded-lg bg-slate-50 p-4 text-sm leading-relaxed">{{ msg.body }}</div>
-      {% if msg.attach_cv and msg.to_email %}<p class="mt-3 text-xs text-slate-500">Attachment: <a class="underline" href="/outreach/{{ msg.id }}/cv.pdf" target="_blank">your CV (PDF)</a></p>{% endif %}
+      {% if msg.attach_cv and msg.to_email %}<p class="mt-3 text-xs text-slate-500">{{ _("Attachment:") }} <a class="underline" href="/outreach/{{ msg.id }}/cv.pdf" target="_blank">{{ _("your CV (PDF)") }}</a></p>{% endif %}
       <dl class="mt-4 grid grid-cols-2 gap-y-1 text-xs text-slate-500">
-        {% if msg.sent_at %}<dt>{{ "Attempted" if st == "failed" else "Sent" }}</dt><dd>{{ msg.sent_at.strftime("%d %b %Y, %H:%M") }} UTC{% if msg.channel == "manual" %} (by you){% endif %}</dd>{% endif %}
-        {% if msg.provider_message_id %}<dt>Gmail id</dt><dd class="truncate">{{ msg.provider_message_id }}</dd>{% endif %}
-        {% if msg.replied_at %}<dt>Replied</dt><dd>{{ msg.replied_at.strftime("%d %b %Y") }}</dd>{% endif %}
-        {% if msg.follow_up_due_at and st == "sent" %}<dt>Follow-up draft</dt><dd>{{ msg.follow_up_due_at.strftime("%d %b %Y") }} if there's no reply</dd>{% endif %}
+        {% if msg.sent_at %}<dt>{{ _("Attempted") if st == "failed" else _("Sent") }}</dt><dd>{{ msg.sent_at | short_date(true, true) }} UTC{% if msg.channel == "manual" %} {{ _("(by you)") }}{% endif %}</dd>{% endif %}
+        {% if msg.provider_message_id %}<dt>{{ _("Gmail id") }}</dt><dd class="truncate">{{ msg.provider_message_id }}</dd>{% endif %}
+        {% if msg.replied_at %}<dt>{{ _("Replied") }}</dt><dd>{{ msg.replied_at | short_date(true) }}</dd>{% endif %}
+        {% if msg.follow_up_due_at and st == "sent" %}<dt>{{ _("Follow-up draft") }}</dt><dd>{{ msg.follow_up_due_at | short_date(true) }} {{ _("if there's no reply") }}</dd>{% endif %}
       </dl>
     </article>
     {% endif %}
@@ -90,70 +90,70 @@
   <aside class="space-y-6 lg:col-span-2">
     {% if editable and msg.to_email %}
     <section id="send" class="card">
-      <h2 class="font-semibold">Send from your Gmail</h2>
+      <h2 class="font-semibold">{{ _("Send from your Gmail") }}</h2>
       {% if gmail == "not_configured" %}
-        <p class="mt-1 text-sm text-slate-600">Gmail isn't set up on this server (GOOGLE_CLIENT_ID / SECRET). Copy the message below and send it yourself.</p>
+        <p class="mt-1 text-sm text-slate-600">{{ _("Gmail isn't set up on this server (GOOGLE_CLIENT_ID / SECRET). Copy the message below and send it yourself.") }}</p>
       {% elif gmail in ("not_connected", "no_scope") %}
-        <p class="mt-1 text-sm text-slate-600">Allow the app to <strong>send</strong> email from your Google account. It can't read your mailbox.</p>
-        <a href="/auth/google/login?gmail=true&next=/outreach/{{ msg.id }}" class="btn-secondary mt-3">Connect Gmail</a>
+        <p class="mt-1 text-sm text-slate-600">{{ _("Allow the app to") }} <strong>{{ _("send") }}</strong> {{ _("email from your Google account. It can't read your mailbox.") }}</p>
+        <a href="/auth/google/login?gmail=true&next=/outreach/{{ msg.id }}" class="btn-secondary mt-3">{{ _("Connect Gmail") }}</a>
       {% endif %}
 
       {% if approval and not expired %}
         <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          <p class="font-semibold">Approve this exact email</p>
-          <ul class="mt-1 list-disc pl-5 text-xs">
-            <li>To {{ msg.to_name ~ " · " if msg.to_name }}{{ msg.to_email }}</li>
-            <li>Subject “{{ msg.subject }}”</li>
-            <li>{% if msg.attach_cv %}Attachment: <a class="underline" href="/outreach/{{ msg.id }}/cv.pdf" target="_blank">your CV (PDF)</a>{% else %}No attachment{% endif %}</li>
-            <li>Sent once, from your Gmail. {{ usage.remaining }} of {{ usage.cap }} sends left today.</li>
+          <p class="font-semibold">{{ _("Approve this exact email") }}</p>
+          <ul class="mt-1 list-disc ps-5 text-xs">
+            <li>{{ _("To") }} {{ msg.to_name ~ " · " if msg.to_name }}{{ msg.to_email }}</li>
+            <li>{{ _("Subject “{subject}”", subject=msg.subject) }}</li>
+            <li>{% if msg.attach_cv %}{{ _("Attachment:") }} <a class="underline" href="/outreach/{{ msg.id }}/cv.pdf" target="_blank">{{ _("your CV (PDF)") }}</a>{% else %}{{ _("No attachment") }}{% endif %}</li>
+            <li>{{ _("Sent once, from your Gmail.") }} {{ usage.remaining }} {{ _("of") }} {{ usage.cap }} {{ _("sends left today.") }}</li>
           </ul>
         </div>
-        <p class="mt-2 hidden text-xs text-rose-700" data-dirty-note>You changed the message. Save it first, then approve the new version.</p>
+        <p class="mt-2 hidden text-xs text-rose-700" data-dirty-note>{{ _("You changed the message. Save it first, then approve the new version.") }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <form method="post" action="/outreach/{{ msg.id }}/send" onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Sending…';">
             <input type="hidden" name="approval_id" value="{{ approval.id }}">
-            <button type="submit" class="btn-primary" data-approve {% if gmail != "ready" %}disabled title="Connect Gmail first"{% endif %}>Approve and send</button>
+            <button type="submit" class="btn-primary" data-approve {% if gmail != "ready" %}disabled title="{{ _("Connect Gmail first") }}"{% endif %}>{{ _("Approve and send") }}</button>
           </form>
-          <form method="post" action="/approvals/{{ approval.id }}/decline"><button type="submit" class="btn-secondary">Not now</button></form>
+          <form method="post" action="/approvals/{{ approval.id }}/decline"><button type="submit" class="btn-secondary">{{ _("Not now") }}</button></form>
         </div>
       {% else %}
-        <p class="mt-3 text-sm text-slate-600">When the message reads right, ask to send it. You'll approve the exact email, recipient and attachment before it goes out.</p>
+        <p class="mt-3 text-sm text-slate-600">{{ _("When the message reads right, ask to send it. You'll approve the exact email, recipient and attachment before it goes out.") }}</p>
         <form method="post" action="/outreach/{{ msg.id }}/request" class="mt-3">
-          <button type="submit" class="btn-primary" data-approve>Review and send</button>
+          <button type="submit" class="btn-primary" data-approve>{{ _("Review and send") }}</button>
         </form>
-        <p class="mt-2 hidden text-xs text-rose-700" data-dirty-note>Save your changes first.</p>
+        <p class="mt-2 hidden text-xs text-rose-700" data-dirty-note>{{ _("Save your changes first.") }}</p>
       {% endif %}
-      <p class="mt-3 text-xs text-slate-500">Limits: {{ usage.cap }} emails a day, one first message per contact, never to addresses on your <a class="underline" href="/outreach#stop-list">stop list</a>.</p>
+      <p class="mt-3 text-xs text-slate-500">{{ _("Limits:") }} {{ usage.cap }} {{ _("emails a day, one first message per contact, never to addresses on your") }} <a class="underline" href="/outreach#stop-list">{{ _("stop list") }}</a>.</p>
     </section>
     {% endif %}
 
     {% if editable %}
     <section class="card">
-      <h2 class="font-semibold">Or send it yourself</h2>
-      <p class="mt-1 text-sm text-slate-600">Copy the text into LinkedIn or your own email app{% if msg.to_email %} and attach your CV{% endif %}. Then record it here so follow-ups work.</p>
+      <h2 class="font-semibold">{{ _("Or send it yourself") }}</h2>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Copy the text into LinkedIn or your own email app") }}{% if msg.to_email %} {{ _("and attach your CV") }}{% endif %}{{ _(". Then record it here so follow-ups work.") }}</p>
       <div class="mt-3 flex flex-wrap gap-2">
-        <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-copy-text="{{ msg.subject }}">Copy subject</button>
-        <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-copy-text="{{ msg.body }}">Copy message</button>
-        {% if mailto %}<a href="{{ mailto }}" class="btn-secondary px-3 py-1.5 text-xs">Open in my email app</a>{% endif %}
-        {% if msg.to_email %}<a href="/outreach/{{ msg.id }}/cv.pdf" target="_blank" class="btn-secondary px-3 py-1.5 text-xs">Download CV</a>{% endif %}
+        <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-copy-text="{{ msg.subject }}">{{ _("Copy subject") }}</button>
+        <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-copy-text="{{ msg.body }}">{{ _("Copy message") }}</button>
+        {% if mailto %}<a href="{{ mailto }}" class="btn-secondary px-3 py-1.5 text-xs">{{ _("Open in my email app") }}</a>{% endif %}
+        {% if msg.to_email %}<a href="/outreach/{{ msg.id }}/cv.pdf" target="_blank" class="btn-secondary px-3 py-1.5 text-xs">{{ _("Download CV") }}</a>{% endif %}
       </div>
-      {% if people_search %}<a href="{{ people_search }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-xs text-indigo-700 hover:underline">Find recruiters at {{ m.job.company }} on LinkedIn &rarr;</a>{% endif %}
+      {% if people_search %}<a href="{{ people_search }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-xs text-indigo-700 hover:underline">{{ _("Find recruiters at {company} on LinkedIn →", company=m.job.company) }}</a>{% endif %}
       <form method="post" action="/outreach/{{ msg.id }}/manual" class="mt-4" onsubmit="return confirm('Record this message as sent by you?')">
-        <button type="submit" class="btn-secondary w-full">I sent it myself</button>
+        <button type="submit" class="btn-secondary w-full">{{ _("I sent it myself") }}</button>
       </form>
     </section>
     <form method="post" action="/outreach/{{ msg.id }}/discard" onsubmit="return confirm('Discard this draft?')">
-      <button type="submit" class="text-sm text-rose-600 hover:underline">Discard draft</button>
+      <button type="submit" class="text-sm text-rose-600 hover:underline">{{ _("Discard draft") }}</button>
     </form>
     {% endif %}
 
     {% if st == "sent" %}
     <section class="card">
-      <h2 class="font-semibold">Got a reply?</h2>
-      <p class="mt-1 text-sm text-slate-600">The app can only send, not read your inbox, so tell it here. No follow-up will be suggested after a reply.</p>
+      <h2 class="font-semibold">{{ _("Got a reply?") }}</h2>
+      <p class="mt-1 text-sm text-slate-600">{{ _("The app can only send, not read your inbox, so tell it here. No follow-up will be suggested after a reply.") }}</p>
       <form method="post" action="/outreach/{{ msg.id }}/replied" class="mt-3 space-y-3">
-        {% if msg.to_email %}<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="stop" value="1" class="mt-1"> They asked not to be contacted again (add to stop list)</label>{% endif %}
-        <button type="submit" class="btn-secondary w-full">Mark as replied</button>
+        {% if msg.to_email %}<label class="flex items-start gap-2 text-sm"><input type="checkbox" name="stop" value="1" class="mt-1"> {{ _("They asked not to be contacted again (add to stop list)") }}</label>{% endif %}
+        <button type="submit" class="btn-secondary w-full">{{ _("Mark as replied") }}</button>
       </form>
     </section>
     {% endif %}

@@ -1,0 +1,62 @@
+{#- The week calendar: free windows, planned/added sessions and Google busy times. Needs `week`. -#}
+{% set item_cls = {
+  "study": "bg-indigo-600 text-white",
+  "workshop": "bg-amber-100 text-amber-800",
+  "busy": "bg-slate-100 text-slate-700",
+} %}
+<section id="week" class="card scroll-mt-24" aria-labelledby="week-title">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h2 id="week-title" class="text-lg font-semibold">{{ _("Your week") }}</h2>
+      <p class="text-sm text-slate-600 tabular-nums">{{ week.monday | short_date }} – {{ week.sunday | short_date(true) }} {{ _("· times in") }} {{ week.tz }}</p>
+    </div>
+    <nav class="flex items-center gap-1" aria-label="{{ _("Choose week") }}">
+      <a href="/schedule?week={{ week.prev.isoformat() }}#week" class="btn-secondary px-2.5 py-1.5" aria-label="{{ _("Previous week") }}">
+        <svg class="h-4 w-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <a href="/schedule#week" class="btn-secondary px-3 py-1.5">{{ _("This week") }}</a>
+      <a href="/schedule?week={{ week.next.isoformat() }}#week" class="btn-secondary px-2.5 py-1.5" aria-label="{{ _("Next week") }}">
+        <svg class="h-4 w-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </nav>
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <ul class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600" aria-label="{{ _("Legend") }}">
+      <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-dashed border-emerald-300 bg-emerald-50" aria-hidden="true"></span>{{ _("Free time") }}</li>
+      <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-indigo-600" aria-hidden="true"></span>{{ _("Study session") }}</li>
+      <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500" aria-hidden="true"></span>{{ _("Workshop") }}</li>
+      <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-slate-300" aria-hidden="true"></span>{{ _("Busy in Google Calendar") }}</li>
+    </ul>
+    <p class="text-slate-600">
+      {% if week.google_error %}<span class="text-amber-700">{{ _("Couldn't read Google Calendar:") }} {{ week.google_error | t }}</span>
+      {% elif week.calendar_status == "ready" %}<span class="text-emerald-700">{{ _("Synced with Google Calendar") }}</span>
+      {% elif week.calendar_status in ("not_connected", "no_scope") %}<a href="/auth/google/login?calendar=true&next=/schedule" class="font-medium text-indigo-700 hover:underline">{{ _("Connect Google Calendar") }}</a> {{ _("to see your busy times here") }}
+      {% else %}{{ _("Google Calendar isn't set up on this server; plans can still be downloaded as .ics files") }}{% endif %}
+    </p>
+  </div>
+
+  <ol class="mt-4 grid gap-2 md:grid-cols-7">
+    {% for d in week.days %}
+    <li class="min-w-0 rounded-xl border p-2 {% if d.today %}border-indigo-400 ring-2 ring-indigo-100{% else %}border-slate-200{% endif %}" {% if d.today %}aria-current="date"{% endif %}>
+      <p class="flex items-baseline justify-between gap-1 text-xs font-semibold {% if d.today %}text-indigo-700{% else %}text-slate-500{% endif %}">
+        <span>{{ d.name | t }}</span><span class="tabular-nums">{{ d.date.day }}</span>
+      </p>
+      {% if d.free %}<p class="mt-1.5 rounded-md border border-dashed border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-800 tabular-nums">{{ _("Free {time}", time=d.free) }}</p>{% endif %}
+      <ul class="mt-1.5 space-y-1">
+        {% for it in d["items"] %}
+        <li class="rounded-md px-1.5 py-1 text-xs leading-snug {{ item_cls[it.kind] }} {% if it.status == 'planned' %}opacity-70{% endif %}">
+          <span class="font-semibold tabular-nums">{{ it.start }}–{{ it.end }}</span>
+          {% if it.link %}<a href="{{ it.link }}" class="block truncate hover:underline" {% if it.link.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ it.title }}</a>{% else %}<span class="block truncate">{{ it.title }}</span>{% endif %}
+          {% if it.status == "planned" %}<span class="block">{{ _("waiting for approval") }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if not d["items"] and not d.free %}<p class="mt-1.5 text-xs text-slate-400">{{ _("Nothing planned") }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if not week.planned %}
+  <p class="mt-3 text-sm text-slate-600">{{ _("No sessions this week yet. Use") }} <strong>{{ _("Plan study sessions") }}</strong> {{ _("below to fit your roadmap into your free time.") }}</p>
+  {% endif %}
+</section>

@@ -3,21 +3,36 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
+from jinja2 import pass_context
+from jinja2.runtime import Context
 from markupsafe import Markup, escape
 
 from app.core.config import get_settings
-from app.core.i18n import gettext, request_lang
+from app.core.i18n import (
+    context_lang,
+    format_date,
+    gettext,
+    ngettext,
+    request_lang,
+    short_date,
+    translate_known,
+)
 
 TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 templates.env.globals["settings"] = get_settings()
 templates.env.globals["_"] = gettext
+templates.env.globals["_n"] = ngettext
 templates.env.globals["request_lang"] = request_lang
+templates.env.filters["t"] = translate_known
+templates.env.filters["short_date"] = short_date
 
 
 def _license_label(code: str | None) -> str:
@@ -27,6 +42,19 @@ def _license_label(code: str | None) -> str:
 
 
 templates.env.filters["license_label"] = _license_label
+
+
+@pass_context
+def _local_when(ctx: Context, dt: datetime, tz: str) -> str:
+    """'Mon 03 Nov 2026, 18:00' in the given zone, in the page language."""
+    from app.services.scheduling import _aware
+
+    return format_date(
+        _aware(dt).astimezone(ZoneInfo(tz)), context_lang(ctx), year=True, time=True, day=True
+    )
+
+
+templates.env.globals["local_when"] = _local_when
 
 
 def md_lite(text: str | None) -> Markup:

@@ -11,9 +11,10 @@ waiting for you) and your account menu. On a phone the same groups open from the
 
 | Menu | Page | What it's for |
 |---|---|---|
-| Learn | Coach | Chat about your goals; it saves what you tell it to your profile |
-| | Level check | 5-10 questions to find your level in each skill |
-| | Roadmap | Your plan in three stages, and the check at the end of each stage |
+| Dashboard | Coach and widgets | Chat with the coach (it saves what you tell it to your profile) and see your plan at a glance |
+| Learn | Level check | 5-10 questions to find your level in each skill |
+| | Roadmap | Your plan in three stages (Overview), and your plan week by week (Week by week) |
+| | Open library | Free, openly licensed courses and books by skill, format and level |
 | | Resources | Courses, guides and workshops for the current stage |
 | | Schedule | Study sessions in your free time, calendar, workshop sign-up |
 | Career | Jobs | Openings that match your target role, with the reasons |
@@ -26,20 +27,47 @@ waiting for you) and your account menu. On a phone the same groups open from the
 
 **Dark mode:** Settings > Appearance, or the account menu: *Match my device*, *Light* or *Dark*.
 
+**Arabic:** press **AR** in the top bar (or **EN** to switch back). Every page, signed in or not,
+follows your choice and reads right to left in Arabic: menus, buttons, help text, messages, dates and
+the plan the app builds for you. Course titles, job posts and anything you or the AI wrote stay in
+the language they were written in. The choice is remembered on your device.
+
+**Staying logged in:** you stay signed in on your device for 30 days after your last visit; every
+visit renews it. **Log out** from the account menu ends it at once.
+
+**Your dashboard:** press **Customize** to arrange it. Drag widgets (or use the arrows) to change the
+order, make a widget wide or narrow, hide what you don't need and add widgets back from the list
+below; **Reset layout** restores the original. Changes save as you go. The widgets are the coach,
+roadmap, this week's plan, the skills you're learning, open-library picks, your study schedule,
+approvals waiting for you, skill levels, profile completeness and your background.
+
 ## 1. Create your account and set your goal
 
-1. **Create account** with your email and a password (or sign in with Google or LinkedIn, if offered).
-2. Open **Profile** and press **Edit profile**: your status (student, graduate, job seeker...), target role, hours a
-   week you can study, goal date, budget and location.
-3. Or tell the **Coach**: "I'm a graduate aiming for a data analyst job, 8 hours a week, free
-   courses only." Green chips show what it saved.
+1. **Create account** with your email and a password (or sign in with Google, if offered).
+2. **Set up your plan** in four short steps. **Skip for now** moves on to the next step; skipping
+   the last one finishes setup, and you can fill in anything you skipped later from the dashboard:
+   1. **Skills**: pick 3 to 5 skills you want to learn (search or browse by category).
+   2. **Formats**: how you like to learn: video, reading, documentation, hands-on or slides.
+      Resources in those formats are shown first.
+   3. **Schedule**: the days you prefer, your free time window, how long each session lasts and how
+      many sessions a week. Your weekly study hours follow from this. If Google sign-in is set up,
+      you can tick *Connect Google Calendar next*.
+   4. **About you** (getting to know you): whether you're a student or a job seeker, your target
+      role, a goal date and your budget for courses. You can also upload your CV here (the app then
+      shows what it found for you to review) and tick *Take the 5-minute level check when I finish*.
+3. Change any of this later on **Profile** > **Edit profile**, or tell the **Coach** on the
+   dashboard: "I'm a graduate aiming for a data analyst job, 8 hours a week, free courses only."
+   Green chips show what it saved.
 
 ## 2. Add what you already have
 
-- **Upload your CV** (My documents, or the Coach sidebar): PDF, Word, text or a photo. The app
+- **Upload your CV** (My documents, or the link beside the coach): PDF, Word, text or a photo. The app
   proposes the skills, certificates, experience and projects it found. Tick only what is right; nothing
   is saved until you do.
-- Add certificates, experience and projects by hand on **Profile**.
+- Add certificates, experience and projects by hand on **Profile**. Each certificate and project
+  can have a file attached (a scan or PDF of the certificate; a report, slides or screenshot of the
+  project): PDF, Word, text, PNG or JPG. Choose it when you add the item, or press **Attach a file**
+  later. Only you can open it, and removing it from the item keeps it in My documents.
 
 Skills from a CV or typed by you count as *unverified*. A level check, stage check or certificate
 makes them *verified*, and only verified skills are named in recruiter emails.
@@ -51,11 +79,15 @@ one easier. Choose **I'm not sure** rather than guessing; it gives a more accura
 
 ## 4. Get your roadmap
 
-On **Roadmap**, choose your target role and weekly hours and press **Build my roadmap**. You get:
+On **Roadmap**, choose a target role, or **My chosen skills** (the skills from setup, each planned to
+intermediate level), and your weekly hours, then press **Build my roadmap**. You get:
 
-- a **gap analysis**: each skill the role needs, your level, and what's missing;
-- **three stages** (foundations, building skills, professional) with goals, a portfolio project and
-  a week-by-week plan;
+- a **gap analysis**: each skill the target needs, your level, and what's missing;
+- **three stages** (foundations, building skills, professional). Each stage groups the same things in
+  the same places: **objectives** and the **skills** it covers, the **project** you'll hand in, and the
+  **milestones** in order. Locked stages are folded until you open them;
+- the **Week by week** view: every week's topics and hours, grouped by stage, with this week
+  highlighted (the dashboard's *This week* widget shows the same week);
 - whether you're on track for your goal date, and how many hours a week you'd need if not.
 
 When your skills change, the page offers to rebuild the plan.
@@ -65,7 +97,9 @@ When your skills change, the page offers to rebuild the plan.
 - **Resources** finds courses, tutorials and workshops for each skill in your current stage, checks
   that the links work and shows why each one fits. *Add to my plan*, mark it *Finished*, or *Not for me*.
 - **Schedule** places study sessions into your free time. Download them as an `.ics` file, or connect
-  Google Calendar and approve adding them.
+  Google Calendar and approve adding them. **Your week** at the top shows the week day by day: your
+  free time, the study sessions and workshops in your calendar (or waiting for approval) and, once
+  Google Calendar is connected, your busy times there. Use the arrows to move between weeks.
 - For a workshop, the app can read the registration form and show exactly what it would fill in.
   It submits only after you approve, and never handles payment, CAPTCHAs or account creation.
 
@@ -124,7 +158,7 @@ updates, emails. Each shows exactly what will happen. Approve, or choose *Not no
 
 ## Your data
 
-- Passwords are hashed; tokens from Google or LinkedIn are encrypted.
+- Passwords are hashed; tokens from Google are encrypted.
 - CVs and web pages are treated as data, never as instructions to the AI.
 - **Settings > Delete account** removes your account and all your data.
 - AI suggestions are guidance, not guarantees. Check links, courses and job details yourself.

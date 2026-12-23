@@ -8,6 +8,8 @@
 
   const escapeHtml = (s) =>
     s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // Interface text in the page language (base.html sets window.APP_TEXT); English is the fallback.
+  const T = (text) => (window.APP_TEXT && window.APP_TEXT[text]) || text;
 
   // Mirrors the server-side `md_lite` filter: escape, then **bold**, "- " bullets, line breaks.
   function mdLite(text) {
@@ -17,7 +19,7 @@
       line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
       const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
       if (bullet) {
-        if (!inList) { out.push('<ul class="list-disc space-y-1 pl-5">'); inList = true; }
+        if (!inList) { out.push('<ul class="list-disc space-y-1 ps-5">'); inList = true; }
         out.push(`<li>${bullet[1]}</li>`);
         continue;
       }
@@ -33,7 +35,7 @@
   function userBubble(text) {
     const row = document.createElement("div");
     row.className = "flex justify-end";
-    row.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-3 text-sm leading-relaxed text-white">${mdLite(text)}</div>`;
+    row.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-se-sm bg-indigo-600 px-4 py-3 text-sm leading-relaxed text-white">${mdLite(text)}</div>`;
     log.appendChild(row);
   }
 
@@ -43,7 +45,7 @@
     row.innerHTML =
       '<span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">AI</span>' +
       '<div class="max-w-[85%] space-y-2"><div data-chips class="flex flex-wrap gap-1.5"></div>' +
-      '<div data-text class="rounded-2xl rounded-tl-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800"><span class="animate-pulse text-slate-400">Thinking…</span></div></div>';
+      '<div data-text class="rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800"><span class="animate-pulse text-slate-400">' + escapeHtml(T("Thinking…")) + '</span></div></div>';
     log.appendChild(row);
     return { text: row.querySelector("[data-text]"), chips: row.querySelector("[data-chips]") };
   }
@@ -51,7 +53,7 @@
   function setBusy(busy) {
     button.disabled = busy;
     input.disabled = busy;
-    button.textContent = busy ? "…" : "Send";
+    button.textContent = busy ? "…" : T("Send");
   }
 
   function refreshProgress() {
@@ -110,11 +112,11 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message }),
       });
-      if (resp.status === 401) { window.location.href = "/login?next=/chat"; return; }
+      if (resp.status === 401) { window.location.href = "/login?next=/dashboard"; return; }
       if (!resp.ok) {
         const data = await resp.json().catch(() => ({}));
-        const detail = typeof data.detail === "string" ? data.detail : "Please write a message of up to 4000 characters.";
-        showError(resp.status === 429 ? "You're sending messages quickly. Wait a moment and try again." : detail);
+        const detail = typeof data.detail === "string" ? data.detail : T("Please write a message of up to 4000 characters.");
+        showError(resp.status === 429 ? T("You're sending messages quickly. Wait a moment and try again.") : detail);
         return;
       }
       const reader = resp.body.getReader();
@@ -134,9 +136,9 @@
         }
       }
     } catch (err) {
-      showError("The connection was lost. Please try again.");
+      showError(T("The connection was lost. Please try again."));
     } finally {
-      if (!text && !errored) out.text.textContent = "Done.";
+      if (!text && !errored) out.text.textContent = T("Done.");
       setBusy(false);
       refreshProgress();
       input.focus();

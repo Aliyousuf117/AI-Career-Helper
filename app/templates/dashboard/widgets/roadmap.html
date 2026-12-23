@@ -1,0 +1,35 @@
+<section class="card flex-1" aria-labelledby="w-roadmap">
+  {% if roadmap %}
+  {% set current = roadmap.stages | selectattr("status.value", "equalto", "active") | first %}
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h2 id="w-roadmap" class="font-semibold">{{ _("Roadmap:") }} {{ roadmap.target_role | t }}</h2>
+      <p class="text-sm text-slate-600">
+        {{ roadmap.total_weeks }} {{ _("weeks at") }} {{ roadmap.weekly_hours }} {{ _("h/week · readiness") }} {{ roadmap.gap_report.readiness }}%
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="/roadmap/weeks" class="btn-secondary px-3 py-1.5">{{ _("Week by week") }}</a>
+      <a href="/roadmap" class="btn-primary px-3 py-1.5">{{ _("Open roadmap") }}</a>
+    </div>
+  </div>
+  <ol class="mt-4 grid grid-cols-3 gap-2">
+    {% for s in roadmap.stages %}
+    {% set st = s.status.value %}
+    <li class="min-w-0">
+      <span class="block h-2 rounded-full {% if st == 'completed' %}bg-emerald-500{% elif st == 'active' %}bg-indigo-600{% else %}bg-slate-200{% endif %}"></span>
+      <p class="mt-2 truncate text-sm font-medium {% if st == 'active' %}text-indigo-700{% else %}text-slate-700{% endif %}">{{ s.order }}. {{ s.name | t }}</p>
+      <p class="text-xs text-slate-500">{% if st == "completed" %}{{ _("Done") if s.skill_targets else _("Not needed") }}{% elif st == "active" %}{{ _("Current stage") }}{% else %}{{ _("Locked") }}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h2 id="w-roadmap" class="font-semibold">{{ _("Roadmap") }}</h2>
+      <p class="text-sm text-slate-600">{% if profile.learning_skills %}{{ _("Turn the skills you chose into a three-stage plan sized to your weekly hours.") }}{% else %}{{ _("See your skill gaps for your target role and get a three-stage plan sized to your weekly hours.") }}{% endif %}</p>
+    </div>
+    <a href="/roadmap" class="btn-secondary">{{ _("Build my roadmap") }}</a>
+  </div>
+  {% endif %}
+</section>

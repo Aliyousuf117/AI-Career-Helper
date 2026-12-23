@@ -29,6 +29,7 @@ from app.models import (
     ApprovalStatus,
     CalendarEvent,
     OAuthAccount,
+    Profile,
     Resource,
     ResourceStatus,
     Stage,
@@ -140,6 +141,7 @@ def plan_sessions(
     zone = ZoneInfo(tz)
     start_t, end_t = _hhmm(availability["start"]), _hhmm(availability["end"])
     length = int(availability["session_minutes"])
+    cap = int(availability.get("sessions_per_week") or 0)  # 0 = no limit (older preferences)
     sessions: list[PlannedSession] = []
     notes: list[str] = []
     taken = list(busy)
@@ -150,16 +152,20 @@ def plan_sessions(
             if it.get("hours")
         ]
         needed = sum(q["left"] for q in queue)
-        placed = 0
+        placed = count = 0
         for d in range(7):
             day = first_day + timedelta(days=7 * i + d)
-            if day.weekday() not in availability["days"] or not queue:
+            if day.weekday() not in availability["days"] or not queue or (cap and count >= cap):
                 continue
             w_start = datetime.combine(day, start_t, zone).astimezone(UTC)
             w_end = datetime.combine(day, end_t, zone).astimezone(UTC)
             for fs, fe in _subtract(max(w_start, now), w_end, taken):
                 cursor = fs
-                while queue and (fe - cursor) >= timedelta(minutes=MIN_SESSION):
+                while (
+                    queue
+                    and (fe - cursor) >= timedelta(minutes=MIN_SESSION)
+                    and not (cap and count >= cap)
+                ):
                     remaining = sum(q["left"] for q in queue)
                     minutes = min(length, int((fe - cursor).total_seconds() // 60))
                     minutes = max(MIN_SESSION, min(minutes, remaining))
@@ -181,11 +187,16 @@ def plan_sessions(
                     sessions.append(PlannedSession(cursor, end, week["week"], labels[:2], skills))
                     taken.append((cursor, end))
                     placed += minutes
+                    count += 1
                     cursor = end
         if placed < needed:
             notes.append(
                 f"Plan week {week['week']}: only {placed / 60:.1f} of {needed / 60:.1f} hours fit "
-                "in your free times. Add a day or widen your window to keep pace."
+                + (
+                    f"in your {cap} sessions. Add sessions or make them longer to keep pace."
+                    if cap and count >= cap
+                    else "in your free times. Add a day or widen your window to keep pace."
+                )
             )
     return sessions, notes
 
@@ -580,6 +591,104 @@ async def upcoming(db: AsyncSession, user: User, days: int = 21) -> list[Calenda
         .limit(40)
     )
     return list(result.scalars())
+
+
+@dataclass
+class WeekItem:
+    kind: str  # "study" | "workshop" | "busy"
+    start: str  # local "HH:MM"
+    end: str
+    title: str
+    status: str = ""  # "created" (in the calendar) | "planned" (waiting for approval)
+    link: str | None = None
+
+
+async def week_view(
+    db: AsyncSession, user: User, profile: Profile, week_of: date | None, today: date
+) -> dict[str, Any]:
+    """One week (Mon-Sun, in the user's time zone) for the website's calendar view.
+
+    Shows the free-time windows, the study sessions and workshops the app planned (approved
+    or waiting for approval) and, when Google Calendar is connected, the person's busy times
+    there. Busy times that are our own events are not shown twice.
+    """
+    tz = profile.timezone or "UTC"
+    zone = ZoneInfo(tz)
+    anchor = week_of or today
+    monday = anchor - timedelta(days=anchor.weekday())
+    start = datetime.combine(monday, time(0), zone)
+    end = start + timedelta(days=7)
+    events = list(
+        (
+            await db.execute(
+                select(CalendarEvent)
+                .where(
+                    CalendarEvent.user_id == user.id,
+                    CalendarEvent.status.in_(["planned", "created"]),
+                    CalendarEvent.end_at > start.astimezone(UTC),
+                    CalendarEvent.start_at < end.astimezone(UTC),
+                )
+                .order_by(CalendarEvent.start_at)
+            )
+        ).scalars()
+    )
+    account = await google_account(db, user)
+    status = calendar_status(account)
+    busy: list[tuple[datetime, datetime]] = []
+    google_error = None
+    if status == "ready" and account is not None:
+        try:
+            busy = await provider_factory(db, account).busy(start, end)
+        except CalendarError as exc:
+            google_error = exc.message
+    ours = {(_aware(e.start_at), _aware(e.end_at)) for e in events}
+    availability = profile.availability or {}
+
+    def hm(dt: datetime) -> str:
+        return _aware(dt).astimezone(zone).strftime("%H:%M")
+
+    days: list[dict[str, Any]] = []
+    total = 0
+    for i in range(7):
+        day = monday + timedelta(days=i)
+        items = [
+            WeekItem(
+                kind="workshop" if e.kind == "workshop" else "study",
+                start=hm(e.start_at),
+                end=hm(e.end_at),
+                title=e.title,
+                status=e.status,
+                link=e.html_link if e.status == "created" else f"/approvals/{e.approval_id}",
+            )
+            for e in events
+            if _aware(e.start_at).astimezone(zone).date() == day
+        ]
+        items += [
+            WeekItem(kind="busy", start=hm(s), end=hm(e), title="Busy in Google Calendar")
+            for s, e in busy
+            if (s, e) not in ours and s.astimezone(zone).date() == day
+        ]
+        items.sort(key=lambda it: it.start)
+        total += len(items)
+        free = (
+            f"{availability['start']}–{availability['end']}"
+            if availability and day.weekday() in availability.get("days", [])
+            else None
+        )
+        days.append(
+            {"date": day, "name": DAY_NAMES[i], "items": items, "free": free, "today": day == today}
+        )
+    return {
+        "monday": monday,
+        "sunday": monday + timedelta(days=6),
+        "prev": monday - timedelta(days=7),
+        "next": monday + timedelta(days=7),
+        "days": days,
+        "tz": tz,
+        "calendar_status": status,
+        "google_error": google_error,
+        "planned": total,
+    }
 
 
 async def selected_workshops(db: AsyncSession, user: User) -> list[Resource]:

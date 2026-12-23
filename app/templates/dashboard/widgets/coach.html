@@ -1,0 +1,56 @@
+<section id="coach" class="card flex-1 scroll-mt-24 p-0" aria-labelledby="coach-title">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white" aria-hidden="true">AI</span>
+      <div class="min-w-0">
+        <h2 id="coach-title" class="font-semibold">{{ _("Your learning coach") }}</h2>
+        <p class="text-sm text-slate-600">{{ _("Tell it about your goal, background and time. It saves what you share to your profile.") }}</p>
+      </div>
+    </div>
+    {% if messages %}
+    <button type="button" class="btn-secondary px-3 py-1.5" hx-post="/chat/reset" hx-confirm="{{ _("Start a new conversation? Your profile stays as it is; only the chat history is cleared.") }}">{{ _("Start over") }}</button>
+    {% endif %}
+  </div>
+
+  {% if not llm_ready %}
+  <div class="alert-error mx-5 mt-4">
+    {{ _("The AI coach is off because no AI is set up: add") }} <code>ANTHROPIC_API_KEY</code> {{ _("to") }} <code>.env</code>{{ _(", or set") }} <code>LLM_PROVIDER=ollama</code> {{ _("for a local model. You can still") }} <a class="underline" href="/profile/edit">{{ _("fill in your profile") }}</a>{{ _(", ") }}<a class="underline" href="/documents">{{ _("upload a CV") }}</a> {{ _("(skills are detected by keyword) and") }} <a class="underline" href="/assessment">{{ _("take the level check") }}</a>.
+  </div>
+  {% endif %}
+
+  <div class="flex min-h-[22rem] min-w-0 flex-col">
+    <div id="chat-log" class="flex-1 space-y-4 overflow-y-auto p-5" style="max-height: 28rem" aria-live="polite">
+      {% if not messages %}
+      <div id="chat-empty" class="flex gap-3">
+        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white" aria-hidden="true">AI</span>
+        <div class="max-w-[85%] rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800">
+          {{ _("Hi") }}{% if user.full_name %} {{ user.full_name.split(" ")[0] }}{% endif %}{{ _("! I'm your career coach. To build a plan that fits you, I'll ask a few short questions.") }}<br><br>
+          {{ _("To start: are you a") }} <strong>{{ _("student") }}</strong> {{ _("or a") }} <strong>{{ _("job seeker") }}</strong>{{ _(", and which role are you aiming for?") }}
+        </div>
+      </div>
+      {% endif %}
+      {% for m in messages %}
+        {% if m.role == "user" %}
+        <div class="flex justify-end">
+          <div class="max-w-[85%] rounded-2xl rounded-se-sm bg-indigo-600 px-4 py-3 text-sm leading-relaxed text-white">{{ m.text | md_lite }}</div>
+        </div>
+        {% else %}
+        <div class="flex gap-3">
+          <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white" aria-hidden="true">AI</span>
+          <div class="max-w-[85%] rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800">{{ m.text | md_lite }}</div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <form id="chat-form" class="border-t border-slate-200 p-3 sm:p-4">
+      <label for="chat-input" class="sr-only">{{ _("Message") }}</label>
+      <div class="flex items-end gap-2">
+        <textarea id="chat-input" name="message" rows="2" maxlength="4000" required class="input resize-none"
+          placeholder="{% if llm_ready %}{{ _("Type your message… (Enter to send, Shift+Enter for a new line)") }}{% else %}{{ _("Set up an AI to chat with the coach") }}{% endif %}"
+          {% if not llm_ready %}disabled{% endif %}></textarea>
+        <button type="submit" class="btn-primary h-10" {% if not llm_ready %}disabled{% endif %}>{{ _("Send") }}</button>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">{{ _("AI-generated replies. Guidance, not guarantees. Have a CV?") }} <a href="/documents" class="font-medium text-indigo-700 hover:underline">{{ _("Upload it") }}</a> {{ _("and review what the coach finds.") }}</p>
+    </form>
+  </div>
+</section>

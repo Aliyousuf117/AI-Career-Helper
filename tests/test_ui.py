@@ -19,7 +19,7 @@ async def test_grouped_nav_marks_the_current_section(auth_client):
         "Learn",
         "Career",
         "Approvals",
-        "Coach",
+        "Open library",
         "Roadmap",
         "Jobs",
         "LinkedIn profile",
@@ -29,6 +29,7 @@ async def test_grouped_nav_marks_the_current_section(auth_client):
         "Log out",
     ):
         assert label in page, label
+    assert 'href="/chat"' not in page  # the coach moved onto the dashboard
     assert re.search(r'<a href="/cv" class="nav-item" aria-current="page"', page)
     assert re.search(r'class="nav-link nav-link-active"[^>]*aria-controls="menu-career"', page)
     assert not re.search(r'class="nav-link nav-link-active"[^>]*aria-controls="menu-learn"', page)

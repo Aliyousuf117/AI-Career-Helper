@@ -1,0 +1,17 @@
+<section class="card flex-1" aria-labelledby="w-skills">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="w-skills" class="font-semibold">{{ _("Skills you're learning") }}</h2>
+    <a href="/welcome/skills" class="link-action">{% if chosen_skills %}{{ _("Edit") }}{% else %}{{ _("Choose") }}{% endif %}</a>
+  </div>
+  {% if chosen_skills %}
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {% for k in chosen_skills %}
+    <li><a href="/library?skill={{ k }}" class="badge bg-indigo-50 py-1 text-sm text-indigo-700 hover:bg-indigo-100">{{ skill_names[k] | t }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="mt-3 text-xs text-slate-500">{{ _("Open a skill to see free, openly licensed resources for it.") }}</p>
+  {% else %}
+  <p class="mt-2 text-sm text-slate-600">{{ _("Pick the skills you want to learn and the dashboard, library and roadmap will follow them.") }}</p>
+  <a href="/welcome/skills" class="btn-secondary mt-3">{{ _("Choose skills") }}</a>
+  {% endif %}
+</section>

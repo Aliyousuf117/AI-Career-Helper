@@ -1,0 +1,76 @@
+{% extends "welcome/_layout.html" %}
+{% block heading %}{{ _("What do you want to learn?") }}{% endblock %}
+{% block step %}
+<form method="post" action="/welcome/skills" class="mt-6" data-skill-picker data-min="{{ min_skills }}" data-max="{{ max_skills }}">
+  <div class="card">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <p class="text-sm text-slate-600">{{ _("Pick") }} {{ min_skills }} {{ _("to") }} {{ max_skills }}{{ _(". You'll get free resources and a roadmap for them, and you can change them any time.") }}</p>
+      <p class="text-sm font-medium text-slate-700" aria-live="polite"><span class="tabular-nums" data-count>{{ chosen | length }}</span> {{ _("chosen") }} <span class="font-normal text-slate-500">({{ min_skills }}–{{ max_skills }})</span></p>
+    </div>
+    <label class="sr-only" for="skill-search">{{ _("Search skills") }}</label>
+    <input id="skill-search" type="search" class="input mt-4" placeholder="{{ _("Search, e.g. accounting, Python, nursing") }}" autocomplete="off" data-skill-search>
+
+    <div class="mt-5 space-y-5">
+      {% for category, skills in groups %}
+      <fieldset data-skill-group>
+        <legend class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ category | t }}</legend>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for s in skills %}
+          <label class="choice-chip group" data-skill-text="{{ (s.name ~ ' ' ~ (s.name | t) ~ ' ' ~ (s.aliases or '')) | lower }}">
+            <input type="checkbox" name="skills" value="{{ s.key }}" class="sr-only" {% if s.key in chosen %}checked{% endif %}>
+            <svg class="hidden h-3.5 w-3.5 group-has-[:checked]:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" clip-rule="evenodd"/></svg>
+            {{ s.name | t }}
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+    <p class="mt-4 text-sm text-slate-500" hidden data-no-match>{{ _("No skills match that search.") }}</p>
+  </div>
+
+  <div class="mt-6 flex items-center justify-between gap-3">
+    <a href="/welcome/formats" class="text-sm font-medium text-slate-600 hover:text-slate-900">{{ _("Skip for now") }}</a>
+    <button type="submit" class="btn-primary" data-continue>{{ _("Continue") }}</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const form = document.querySelector("[data-skill-picker]");
+  if (!form) return;
+  const min = Number(form.dataset.min), max = Number(form.dataset.max);
+  const boxes = [...form.querySelectorAll('input[name="skills"]')];
+  const count = form.querySelector("[data-count]");
+  const next = form.querySelector("[data-continue]");
+  const update = () => {
+    const n = boxes.filter((b) => b.checked).length;
+    count.textContent = n;
+    next.disabled = n < min; // the server checks too
+    // At the limit, unchosen skills can't be ticked until one is removed.
+    boxes.forEach((b) => { b.disabled = !b.checked && n >= max; b.closest("label").classList.toggle("opacity-50", b.disabled); });
+  };
+  form.addEventListener("change", update);
+  update();
+
+  const search = form.querySelector("[data-skill-search]");
+  const empty = form.querySelector("[data-no-match]");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    form.querySelectorAll("[data-skill-group]").forEach((group) => {
+      let inGroup = 0;
+      group.querySelectorAll("[data-skill-text]").forEach((chip) => {
+        const hit = !q || chip.dataset.skillText.includes(q);
+        chip.classList.toggle("hidden", !hit);
+        if (hit) inGroup++;
+      });
+      group.classList.toggle("hidden", inGroup === 0);
+      shown += inGroup;
+    });
+    empty.hidden = shown > 0;
+  });
+})();
+</script>
+{% endblock %}

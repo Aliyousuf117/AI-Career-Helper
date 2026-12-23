@@ -21,6 +21,7 @@ from app.services import (
     profile_service,
     resources,
     scheduling,
+    setup,
 )
 from app.services import registration as reg_service
 from app.services.scheduling import DAY_NAMES, SchedulingError
@@ -46,13 +47,14 @@ def _err(
     return HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
-async def _schedule_context(db, user) -> dict[str, Any]:
+async def _schedule_context(db, user, week_of: date | None = None) -> dict[str, Any]:
     profile = await profile_service.get_or_create_profile(db, user)
     account = await scheduling.google_account(db, user)
     queue = await approvals.list_for_user(db, user, limit=10)
     return {
         "user": user,
         "profile": profile,
+        "week": await scheduling.week_view(db, user, profile, week_of, date.today()),
         "availability": profile.availability
         or {"days": [0, 2, 4], "start": "18:00", "end": "20:00", "session_minutes": 60},
         "day_names": DAY_NAMES,
@@ -68,8 +70,12 @@ async def _schedule_context(db, user) -> dict[str, Any]:
 
 
 @router.get("/schedule", response_class=HTMLResponse)
-async def schedule_page(request: Request, user: CurrentUser, db: DB):
-    ctx = await _schedule_context(db, user)
+async def schedule_page(request: Request, user: CurrentUser, db: DB, week: str | None = None):
+    try:
+        week_of = date.fromisoformat(week) if week else None
+    except ValueError:
+        week_of = None
+    ctx = await _schedule_context(db, user, week_of)
     ctx["saved"] = request.query_params.get("saved")
     return templates.TemplateResponse(request, "schedule/index.html", ctx)
 
@@ -85,11 +91,15 @@ async def save_preferences(request: Request, user: CurrentUser, db: DB):
             str(form.get("end", "")),
             minutes,
         )
+        if form.get("sessions_per_week"):
+            availability = setup.check_sessions(availability, int(str(form["sessions_per_week"])))
         await scheduling.save_preferences(db, user, str(form.get("timezone", "")), availability)
-    except (SchedulingError, ValueError) as exc:
+    except (SchedulingError, setup.SetupError, ValueError) as exc:
         ctx = await _schedule_context(db, user)
         ctx["error"] = (
-            exc.message if isinstance(exc, SchedulingError) else "Please check the numbers."
+            exc.message
+            if isinstance(exc, (SchedulingError, setup.SetupError))
+            else "Please check the numbers."
         )
         return templates.TemplateResponse(request, "schedule/index.html", ctx, status_code=422)
     return RedirectResponse("/schedule?saved=1", status_code=303)

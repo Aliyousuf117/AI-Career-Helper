@@ -1,34 +1,38 @@
 <div id="certificates-block" class="fade-in">
   <div class="flex items-center justify-between">
-    <h2 class="font-semibold">Certificates</h2>
+    <h2 class="font-semibold">{{ _("Certificates") }}</h2>
     <span class="text-xs text-slate-500">{{ certificates|length }}</span>
   </div>
-  {% if errors %}<div class="alert-error mt-3"><ul class="list-disc pl-5">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if errors %}<div class="alert-error mt-3"><ul class="list-disc ps-5">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 
   <ul class="mt-3 divide-y divide-slate-100">
     {% for c in certificates %}
     <li class="flex items-start justify-between gap-3 py-3 text-sm">
-      <div>
-        <p class="font-medium">{{ c.name }} {% if c.verified %}<span class="badge bg-emerald-100 text-emerald-700">verified</span>{% endif %}</p>
+      <div class="min-w-0">
+        <p class="font-medium">{{ c.name }} {% if c.verified %}<span class="badge bg-emerald-100 text-emerald-700">{{ _("verified") }}</span>{% endif %}</p>
         <p class="text-slate-500">{{ c.issuer or "" }}{% if c.issue_date %} · {{ c.issue_date }}{% endif %}
-          {% if c.credential_url %} · <a class="text-indigo-700 underline" href="{{ c.credential_url }}" target="_blank" rel="noopener">credential</a>{% endif %}</p>
+          {% if c.credential_url %} · <a class="text-indigo-700 underline" href="{{ c.credential_url }}" target="_blank" rel="noopener">{{ _("credential") }}</a>{% endif %}</p>
+        {% with kind="certificates", item_id=c.id, doc=docs.get(c.source_document_id) if c.source_document_id else none, block="certificates-block" %}{% include "profile/_file.html" %}{% endwith %}
       </div>
-      <button class="text-xs text-rose-600 hover:underline" hx-delete="/profile/certificates/{{ c.id }}" hx-target="#certificates-block" hx-swap="outerHTML" hx-confirm="Remove this certificate?">Remove</button>
+      <button class="text-xs text-rose-600 hover:underline" hx-delete="/profile/certificates/{{ c.id }}" hx-target="#certificates-block" hx-swap="outerHTML" hx-confirm="{{ _("Remove this certificate?") }}">{{ _("Remove") }}</button>
     </li>
     {% else %}
-    <li class="py-3 text-sm text-slate-500">No certificates yet. Add one below, or upload them in the chatbot (Phase 2).</li>
+    <li class="py-3 text-sm text-slate-500">{{ _("No certificates yet. Add one below, with a scan or PDF of it if you have one.") }}</li>
     {% endfor %}
   </ul>
 
   <details class="mt-2">
-    <summary class="cursor-pointer text-sm font-medium text-indigo-700">+ Add certificate</summary>
-    <form hx-post="/profile/certificates" hx-target="#certificates-block" hx-swap="outerHTML" method="post" action="/profile/certificates" class="mt-3 grid gap-3 sm:grid-cols-2">
-      <input class="input" name="name" placeholder="Certificate name *" required>
-      <input class="input" name="issuer" placeholder="Issuer (e.g. Coursera)">
-      <input class="input" name="issue_date" type="date" title="Issue date">
-      <input class="input" name="credential_url" type="url" placeholder="Credential URL">
-      <input class="input" name="credential_id" placeholder="Credential ID">
-      <button class="btn-primary" type="submit">Add</button>
+    <summary class="cursor-pointer text-sm font-medium text-indigo-700">{{ _("+ Add certificate") }}</summary>
+    <form hx-post="/profile/certificates" hx-encoding="multipart/form-data" hx-target="#certificates-block" hx-swap="outerHTML" method="post" action="/profile/certificates" enctype="multipart/form-data" class="mt-3 grid gap-3 sm:grid-cols-2">
+      <input class="input" name="name" placeholder="{{ _("Certificate name *") }}" required>
+      <input class="input" name="issuer" placeholder="{{ _("Issuer (e.g. Coursera)") }}">
+      <input class="input" name="issue_date" type="date" title="{{ _("Issue date") }}">
+      <input class="input" name="credential_url" type="url" placeholder="{{ _("Credential URL") }}">
+      <input class="input" name="credential_id" placeholder="{{ _("Credential ID") }}">
+      <label class="text-sm text-slate-600 sm:col-span-2">{{ _("Certificate file") }} <span class="text-slate-500">{{ _("(optional: PDF or image, up to") }} {{ settings.max_upload_mb }} {{ _("MB)") }}</span>
+        <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" class="mt-1 block w-full text-sm text-slate-700 file:me-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+      </label>
+      <button class="btn-primary" type="submit">{{ _("Add") }}</button>
     </form>
   </details>
 </div>

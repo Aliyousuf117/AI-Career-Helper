@@ -1,9 +1,9 @@
-{% set difficulty_label = {1: "Beginner", 2: "Intermediate", 3: "Advanced"} %}
+{% set difficulty_label = {1: _("Beginner"), 2: _("Intermediate"), 3: _("Advanced")} %}
 <div id="assessment" class="card">
   {% if question %}
   <div class="flex items-center justify-between text-sm text-slate-600">
-    <span>Question {{ number }} of {{ total }}</span>
-    <span class="badge bg-slate-100 text-slate-700">{{ question.skill_name or question.skill_key }} · {{ difficulty_label.get(question.difficulty, "") }}</span>
+    <span>{{ _("Question") }} {{ number }} {{ _("of") }} {{ total }}</span>
+    <span class="badge bg-slate-100 text-slate-700">{{ (question.skill_name or question.skill_key) | t }} · {{ difficulty_label.get(question.difficulty, "") }}</span>
   </div>
   <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
     <div class="h-1.5 rounded-full bg-indigo-600 transition-all" style="width: {{ (100 * (number - 1) / total) | round | int }}%"></div>
@@ -15,15 +15,15 @@
     <input type="hidden" name="qid" value="{{ question.id }}">
     {% for option in question.options %}
     <button type="submit" name="choice" value="{{ loop.index0 }}"
-      class="flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm hover:border-indigo-400 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+      class="flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-start text-sm hover:border-indigo-400 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-300">
       <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">{{ "ABCD"[loop.index0] }}</span>
       <span class="whitespace-pre-wrap">{{ option }}</span>
     </button>
     {% endfor %}
-    <button type="submit" name="choice" value="-1" class="w-full rounded-xl px-4 py-2 text-sm text-slate-500 hover:bg-slate-100">I'm not sure</button>
+    <button type="submit" name="choice" value="-1" class="w-full rounded-xl px-4 py-2 text-sm text-slate-500 hover:bg-slate-100">{{ _("I'm not sure") }}</button>
   </form>
   {% else %}
-  <p class="text-sm text-slate-600">All questions answered.</p>
-  <a href="/assessment" class="btn-primary mt-4">See results</a>
+  <p class="text-sm text-slate-600">{{ _("All questions answered.") }}</p>
+  <a href="/assessment" class="btn-primary mt-4">{{ _("See results") }}</a>
   {% endif %}
 </div>

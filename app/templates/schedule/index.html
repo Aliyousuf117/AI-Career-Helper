@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Schedule · {{ settings.app_name }}{% endblock %}
+{% block title %}{{ _("Schedule ·") }} {{ settings.app_name }}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="text-2xl font-bold">Schedule</h1>
-    <p class="text-sm text-slate-600">Plan study sessions around your free time and add workshops to your calendar. Nothing is added, booked or sent until you approve it.</p>
+    <h1 class="page-title">{{ _("Schedule") }}</h1>
+    <p class="page-lead">{{ _("Plan study sessions around your free time and add workshops to your calendar. Nothing is added, booked or sent until you approve it.") }}</p>
   </div>
-  <a href="/approvals" class="btn-secondary">Approval queue{% if pending %} <span class="badge bg-indigo-600 text-white">{{ pending|length }}</span>{% endif %}</a>
+  <a href="/approvals" class="btn-secondary">{{ _("Approval queue") }}{% if pending %} <span class="badge bg-indigo-600 text-white">{{ pending|length }}</span>{% endif %}</a>
 </div>
 
-{% if saved %}<div class="alert-ok mt-4" role="status">Your free times were saved.</div>{% endif %}
-{% if error %}<div class="alert-error mt-4" role="alert">{{ error }}</div>{% endif %}
+{% if saved %}<div class="alert-ok mt-4" role="status">{{ _("Your free times were saved.") }}</div>{% endif %}
+{% if error %}<div class="alert-error mt-4" role="alert">{{ error | t }}</div>{% endif %}
 
 {% if notices %}
 <section class="card mt-6 border-amber-200">
   <div class="flex items-center justify-between gap-3">
-    <h2 class="font-semibold">Reminders</h2>
-    <form method="post" action="/notifications/read"><input type="hidden" name="next" value="/schedule"><button class="text-sm text-indigo-700 hover:underline" type="submit">Mark all as read</button></form>
+    <h2 class="font-semibold">{{ _("Reminders") }}</h2>
+    <form method="post" action="/notifications/read"><input type="hidden" name="next" value="/schedule"><button class="text-sm text-indigo-700 hover:underline" type="submit">{{ _("Mark all as read") }}</button></form>
   </div>
   <ul class="mt-2 divide-y divide-slate-100 text-sm">
     {% for n in notices %}
@@ -26,76 +26,82 @@
 </section>
 {% endif %}
 
+<div class="mt-6">{% include "schedule/_week.html" %}</div>
+
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
     <!-- Free time -->
     <section class="card">
-      <h2 class="text-lg font-semibold">Your free time for studying</h2>
-      <p class="mt-1 text-sm text-slate-600">Sessions are only placed inside these windows, and around anything already in your calendar.</p>
+      <h2 class="text-lg font-semibold">{{ _("Your free time for studying") }}</h2>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Sessions are only placed inside these windows, and around anything already in your calendar.") }}</p>
       <form method="post" action="/schedule/preferences" class="mt-4 space-y-4">
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="label" for="timezone">Time zone</label>
-            <input class="input" id="timezone" name="timezone" required value="{{ profile.timezone or '' }}" placeholder="e.g. Asia/Muscat" data-detect-tz>
-            <p class="mt-1 text-xs text-slate-500">Filled in from your browser if empty. Times are shown in this zone.</p>
+            <label class="label" for="timezone">{{ _("Time zone") }}</label>
+            <input class="input" id="timezone" name="timezone" required value="{{ profile.timezone or '' }}" placeholder="{{ _("e.g. Asia/Muscat") }}" data-detect-tz>
+            <p class="mt-1 text-xs text-slate-500">{{ _("Filled in from your browser if empty. Times are shown in this zone.") }}</p>
           </div>
           <div>
-            <label class="label" for="session_minutes">Session length</label>
+            <label class="label" for="session_minutes">{{ _("Session length") }}</label>
             <select class="input" id="session_minutes" name="session_minutes">
-              {% for m in [30, 45, 60, 90, 120] %}<option value="{{ m }}" {% if availability.session_minutes == m %}selected{% endif %}>{{ m }} minutes</option>{% endfor %}
+              {% for m in [30, 45, 60, 90, 120] %}<option value="{{ m }}" {% if availability.session_minutes == m %}selected{% endif %}>{{ m }} {{ _("minutes") }}</option>{% endfor %}
             </select>
           </div>
         </div>
         <fieldset>
-          <legend class="label">Days you can study</legend>
+          <legend class="label">{{ _("Days you can study") }}</legend>
           <div class="flex flex-wrap gap-2">
             {% for d in day_names %}
             <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm">
-              <input type="checkbox" name="days" value="{{ loop.index0 }}" class="rounded border-slate-300" {% if loop.index0 in availability.days %}checked{% endif %}> {{ d }}
+              <input type="checkbox" name="days" value="{{ loop.index0 }}" class="rounded border-slate-300" {% if loop.index0 in availability.days %}checked{% endif %}> {{ d | t }}
             </label>
             {% endfor %}
           </div>
         </fieldset>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div><label class="label" for="start">From</label><input class="input" id="start" name="start" type="time" required value="{{ availability.start }}"></div>
-          <div><label class="label" for="end">Until</label><input class="input" id="end" name="end" type="time" required value="{{ availability.end }}"></div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div><label class="label" for="start">{{ _("From") }}</label><input class="input" id="start" name="start" type="time" required value="{{ availability.start }}"></div>
+          <div><label class="label" for="end">{{ _("Until") }}</label><input class="input" id="end" name="end" type="time" required value="{{ availability.end }}"></div>
+          <div>
+            <label class="label" for="sessions_per_week">{{ _("Sessions per week") }}</label>
+            <input class="input" id="sessions_per_week" name="sessions_per_week" type="number" min="1" max="21" value="{{ availability.sessions_per_week or '' }}" placeholder="{{ _("No limit") }}">
+          </div>
         </div>
-        <button type="submit" class="btn-primary">Save free times</button>
+        <button type="submit" class="btn-primary">{{ _("Save free times") }}</button>
       </form>
     </section>
 
     <!-- Study sessions -->
     <section class="card">
-      <h2 class="text-lg font-semibold">Plan study sessions</h2>
+      <h2 class="text-lg font-semibold">{{ _("Plan study sessions") }}</h2>
       {% if not profile.timezone or not profile.availability %}
-      <p class="mt-1 text-sm text-slate-600">Save your free times first.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Save your free times first.") }}</p>
       {% else %}
-      <p class="mt-1 text-sm text-slate-600">Takes the next weeks of your current roadmap stage ({{ profile.weekly_hours or "your" }} h a week) and fits them into your free times. You'll see every session before anything is added.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Takes the next weeks of your current roadmap stage (") }}{{ profile.weekly_hours or "your" }} {{ _("h a week) and fits them into your free times. You'll see every session before anything is added.") }}</p>
       <form method="post" action="/schedule/study" class="mt-4 flex flex-wrap items-end gap-3"
             onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Planning…';">
         <div>
-          <label class="label" for="weeks">How many weeks</label>
-          <select class="input" id="weeks" name="weeks">{% for w in [1, 2, 3, 4] %}<option value="{{ w }}" {% if w == 2 %}selected{% endif %}>{{ w }} week{{ "" if w == 1 else "s" }}</option>{% endfor %}</select>
+          <label class="label" for="weeks">{{ _("How many weeks") }}</label>
+          <select class="input" id="weeks" name="weeks">{% for w in [1, 2, 3, 4] %}<option value="{{ w }}" {% if w == 2 %}selected{% endif %}>{{ _n("{n} week", "{n} weeks", w) }}</option>{% endfor %}</select>
         </div>
-        <button type="submit" class="btn-primary h-10">Preview sessions</button>
+        <button type="submit" class="btn-primary h-10">{{ _("Preview sessions") }}</button>
       </form>
       {% endif %}
     </section>
 
     <!-- Upcoming -->
     <section class="card">
-      <h2 class="text-lg font-semibold">In your calendar (next 3 weeks)</h2>
+      <h2 class="text-lg font-semibold">{{ _("In your calendar (next 3 weeks)") }}</h2>
       {% if upcoming %}
       <ul class="mt-3 divide-y divide-slate-100 text-sm">
         {% for e in upcoming %}
         <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-          <span><span class="font-medium">{{ e.title }}</span><span class="block text-xs text-slate-500">{{ local_text(e.start_at, e.timezone) }}–{{ local_hm(e.end_at, e.timezone) }} ({{ e.timezone }})</span></span>
-          {% if e.html_link %}<a href="{{ e.html_link }}" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-700 hover:underline">Open in Google Calendar</a>{% endif %}
+          <span><span class="font-medium">{{ e.title }}</span><span class="block text-xs text-slate-500">{{ local_when(e.start_at, e.timezone) }}–{{ local_hm(e.end_at, e.timezone) }} ({{ e.timezone }})</span></span>
+          {% if e.html_link %}<a href="{{ e.html_link }}" target="_blank" rel="noopener noreferrer" class="text-xs text-indigo-700 hover:underline">{{ _("Open in Google Calendar") }}</a>{% endif %}
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p class="mt-1 text-sm text-slate-600">Nothing added yet.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Nothing added yet.") }}</p>
       {% endif %}
     </section>
   </div>
@@ -103,40 +109,40 @@
   <aside class="space-y-6">
     <!-- Google Calendar -->
     <section class="card">
-      <h2 class="font-semibold">Google Calendar</h2>
+      <h2 class="font-semibold">{{ _("Google Calendar") }}</h2>
       {% if calendar_status == "ready" %}
-      <p class="mt-1 text-sm text-emerald-700">Connected. Events are added only after you approve them.</p>
+      <p class="mt-1 text-sm text-emerald-700">{{ _("Connected. Events are added only after you approve them.") }}</p>
       {% elif calendar_status == "not_configured" %}
-      <p class="mt-1 text-sm text-slate-600">Google isn't set up on this server (<code>GOOGLE_CLIENT_ID</code> / <code>SECRET</code>). You can still download each plan as a calendar file (.ics) and import it into Google, Outlook or Apple Calendar.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Google isn't set up on this server (") }}<code>GOOGLE_CLIENT_ID</code> / <code>SECRET</code>{{ _("). You can still download each plan as a calendar file (.ics) and import it into Google, Outlook or Apple Calendar.") }}</p>
       {% else %}
-      <p class="mt-1 text-sm text-slate-600">{% if calendar_status == "no_scope" %}Your Google account is linked, but calendar access hasn't been allowed yet.{% else %}Connect Google to add sessions straight to your calendar.{% endif %} We only ask to manage events, and only add what you approve.</p>
-      <a href="/auth/google/login?calendar=true&next=/schedule" class="btn-primary mt-3 w-full">{% if calendar_status == "no_scope" %}Allow calendar access{% else %}Connect Google Calendar{% endif %}</a>
-      <p class="mt-2 text-xs text-slate-500">Or download each plan as a .ics file instead.</p>
+      <p class="mt-1 text-sm text-slate-600">{% if calendar_status == "no_scope" %}{{ _("Your Google account is linked, but calendar access hasn't been allowed yet.") }}{% else %}{{ _("Connect Google to add sessions straight to your calendar.") }}{% endif %} {{ _("We only ask to manage events, and only add what you approve.") }}</p>
+      <a href="/auth/google/login?calendar=true&next=/schedule" class="btn-primary mt-3 w-full">{% if calendar_status == "no_scope" %}{{ _("Allow calendar access") }}{% else %}{{ _("Connect Google Calendar") }}{% endif %}</a>
+      <p class="mt-2 text-xs text-slate-500">{{ _("Or download each plan as a .ics file instead.") }}</p>
       {% endif %}
     </section>
 
     <!-- Pending -->
     <section class="card">
-      <h2 class="font-semibold">Waiting for your approval</h2>
+      <h2 class="font-semibold">{{ _("Waiting for your approval") }}</h2>
       {% if pending %}
       <ul class="mt-2 space-y-2 text-sm">{% for a in pending %}<li><a href="/approvals/{{ a.id }}" class="text-indigo-700 hover:underline">{{ a.title }}</a></li>{% endfor %}</ul>
-      {% else %}<p class="mt-1 text-sm text-slate-600">Nothing waiting.</p>{% endif %}
+      {% else %}<p class="mt-1 text-sm text-slate-600">{{ _("Nothing waiting.") }}</p>{% endif %}
     </section>
 
     <!-- Workshops -->
     <section class="card">
-      <h2 class="font-semibold">Workshops you chose</h2>
+      <h2 class="font-semibold">{{ _("Workshops you chose") }}</h2>
       {% if workshops %}
       <ul class="mt-2 divide-y divide-slate-100 text-sm">
         {% for r in workshops %}
         <li class="py-2">
           <a href="/schedule/workshops/{{ r.id }}" class="font-medium text-indigo-700 hover:underline">{{ r.title }}</a>
-          <span class="block text-xs text-slate-500">{% if r.event_start %}{{ r.event_start.strftime("%d %b %Y") }} · {% endif %}{% if r.status.value == "scheduled" %}in your calendar{% else %}not scheduled yet{% endif %}</span>
+          <span class="block text-xs text-slate-500">{% if r.event_start %}{{ r.event_start | short_date(true) }} · {% endif %}{% if r.status.value == "scheduled" %}{{ _("in your calendar") }}{% else %}{{ _("not scheduled yet") }}{% endif %}</span>
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p class="mt-1 text-sm text-slate-600">Add a workshop or event to your plan on the <a class="text-indigo-700 underline" href="/resources">Resources</a> page, then schedule or register for it here.</p>
+      <p class="mt-1 text-sm text-slate-600">{{ _("Add a workshop or event to your plan on the") }} <a class="text-indigo-700 underline" href="/resources">{{ _("Resources") }}</a> {{ _("page, then schedule or register for it here.") }}</p>
       {% endif %}
     </section>
   </aside>

@@ -2,37 +2,37 @@
 <div id="task-progress" {% if t.status == "running" %}hx-get="/agent/tasks/{{ t.id }}/progress" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %} aria-live="polite">
   <section class="card mt-6">
     <div class="flex items-center justify-between">
-      <h2 class="font-semibold">Status</h2>
-      <span class="badge {% if t.status == 'running' %}bg-sky-50 text-sky-700{% elif t.status == 'done' %}bg-emerald-50 text-emerald-700{% elif t.status == 'waiting_approval' %}bg-amber-50 text-amber-700{% else %}bg-rose-50 text-rose-700{% endif %}">{{ {"running": "Working… (step " ~ t.rounds ~ ")", "done": "Done", "waiting_approval": "Waiting for your approval", "failed": "Failed", "interrupted": "Interrupted"}.get(t.status, t.status) }}</span>
+      <h2 class="font-semibold">{{ _("Status") }}</h2>
+      <span class="badge {% if t.status == 'running' %}bg-sky-50 text-sky-700{% elif t.status == 'done' %}bg-emerald-50 text-emerald-700{% elif t.status == 'waiting_approval' %}bg-amber-50 text-amber-700{% else %}bg-rose-50 text-rose-700{% endif %}">{{ {"running": _("Working… (step {n})", n=t.rounds), "done": _("Done"), "waiting_approval": _("Waiting for your approval"), "failed": _("Failed"), "interrupted": _("Interrupted")}.get(t.status, t.status) }}</span>
     </div>
-    {% if t.plan %}<p class="mt-3 text-sm"><span class="font-semibold">Plan:</span> {{ t.plan }}</p>{% endif %}
-    {% if t.error %}<div class="alert-error mt-3">{{ t.error }}</div>{% endif %}
+    {% if t.plan %}<p class="mt-3 text-sm"><span class="font-semibold">{{ _("Plan:") }}</span> {{ t.plan }}</p>{% endif %}
+    {% if t.error %}<div class="alert-error mt-3">{{ t.error | t }}</div>{% endif %}
     {% if t.result %}<div class="mt-3 whitespace-pre-line rounded-lg border border-slate-200 p-3 text-sm">{{ t.result | md_lite }}</div>{% endif %}
-    {% if t.approval_ids %}<a href="/approvals" class="btn-primary mt-4">Review in the Approval queue</a>{% endif %}
+    {% if t.approval_ids %}<a href="/approvals" class="btn-primary mt-4">{{ _("Review in the Approval queue") }}</a>{% endif %}
   </section>
 
   <section class="card mt-6">
-    <h2 class="font-semibold">What the agent did</h2>
+    <h2 class="font-semibold">{{ _("What the agent did") }}</h2>
     {% if t.calls %}
     <ol class="mt-3 space-y-3">
       {% for c in t.calls %}
       <li class="rounded-lg border {% if c.ok %}border-slate-200{% else %}border-rose-200{% endif %} p-3 text-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-medium">{{ c.seq }}. <code>{{ c.tool }}</code></span>
-          <span class="text-xs text-slate-500"><span class="badge {{ perm_cls.get(c.permission, 'bg-slate-100 text-slate-600') }}">{{ c.permission }}</span> {{ c.duration_ms }} ms {% if c.ok %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %}</span>
+          <span class="text-xs text-slate-500"><span class="badge {{ perm_cls.get(c.permission, 'bg-slate-100 text-slate-600') }}">{{ c.permission }}</span> {{ c.duration_ms }} {{ _("ms") }} {% if c.ok %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %}</span>
         </div>
-        {% if c.input %}<p class="mt-1 text-xs text-slate-500">Input: <code>{{ c.input | tojson }}</code></p>{% endif %}
-        {% if not c.ok %}<p class="mt-1 text-xs text-rose-700">{{ c.error }}</p>
+        {% if c.input %}<p class="mt-1 text-xs text-slate-500">{{ _("Input:") }} <code>{{ c.input | tojson }}</code></p>{% endif %}
+        {% if not c.ok %}<p class="mt-1 text-xs text-rose-700">{{ c.error | t }}</p>
         {% else %}
           {% set o = c.output or {} %}
-          {% for key in ["review_link", "link"] if o.get(key) %}<a href="{{ o[key] }}" class="mt-1 inline-block text-xs font-medium text-indigo-700 hover:underline">Open the result &rarr;</a>{% endfor %}
+          {% for key in ["review_link", "link"] if o.get(key) %}<a href="{{ o[key] }}" class="mt-1 inline-block text-xs font-medium text-indigo-700 hover:underline">{{ _("Open the result →") }}</a>{% endfor %}
           {% if o.get("status") %}<p class="mt-1 text-xs text-slate-600">{{ o.status }}</p>{% endif %}
         {% endif %}
       </li>
       {% endfor %}
     </ol>
-    {% elif t.status == "running" %}<p class="mt-2 text-sm text-slate-500">Thinking about your request…</p>
-    {% else %}<p class="mt-2 text-sm text-slate-500">The agent didn't need any tools for this.</p>{% endif %}
-    <p class="mt-3 text-xs text-slate-500">Read tools only look at your data; internal tools create drafts or versions you can review and undo. The agent can't run sensitive or external actions.</p>
+    {% elif t.status == "running" %}<p class="mt-2 text-sm text-slate-500">{{ _("Thinking about your request…") }}</p>
+    {% else %}<p class="mt-2 text-sm text-slate-500">{{ _("The agent didn't need any tools for this.") }}</p>{% endif %}
+    <p class="mt-3 text-xs text-slate-500">{{ _("Read tools only look at your data; internal tools create drafts or versions you can review and undo. The agent can't run sensitive or external actions.") }}</p>
   </section>
 </div>

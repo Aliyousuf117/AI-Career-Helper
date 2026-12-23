@@ -595,3 +595,17 @@ async def test_schedule_page_states(auth_client, seeded, db, monkeypatch):
     monkeypatch.setattr(scheduling, "provider_enabled", lambda name: True)
     await connect_google(db, scope=False)
     assert "Allow calendar access" in (await auth_client.get("/schedule")).text
+
+
+def test_sessions_per_week_caps_each_plan_week():
+    sessions, notes = plan_sessions(
+        weeks=[week(1, [("Python basics", 3), ("Git", 1)]), week(2, [("SQL", 2)])],
+        availability={**AVAIL, "sessions_per_week": 2},
+        tz="Asia/Muscat",
+        first_day=MONDAY,
+        busy=[],
+        now=NOW,
+    )
+    per_week = {w: sum(1 for s in sessions if s.plan_week == w) for w in (1, 2)}
+    assert per_week == {1: 2, 2: 2}
+    assert len(notes) == 1 and "in your 2 sessions" in notes[0]  # week 1 needed 4

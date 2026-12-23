@@ -15,7 +15,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.security import ACCESS_COOKIE, decode_token
+from app.core.security import ACCESS_COOKIE, REFRESH_COOKIE, decode_token
 from app.models import User
 from app.services.auth_service import get_user_by_id
 
@@ -32,16 +32,29 @@ class LoginRedirect(Exception):
         return RedirectResponse(url=f"/login?next={self.next_path}", status_code=302)
 
 
+RENEW_STATE = "renew_login_for"
+
+
 async def current_user_optional(request: Request, db: DB) -> User | None:
-    token = request.cookies.get(ACCESS_COOKIE)
-    if not token:
-        return None
-    payload = decode_token(token, "access")
+    """The logged-in user, from the access cookie or, once it has expired, the refresh cookie.
+
+    Signing in with the refresh cookie marks the request so the middleware in `main.py`
+    issues a fresh pair of cookies: active people stay logged in without seeing a login page.
+    """
+    access = request.cookies.get(ACCESS_COOKIE)
+    payload = decode_token(access, "access") if access else None
+    renewed = False
+    if payload is None:
+        refresh = request.cookies.get(REFRESH_COOKIE)
+        payload = decode_token(refresh, "refresh") if refresh else None
+        renewed = payload is not None
     if payload is None:
         return None
     user = await get_user_by_id(db, payload["sub"])
     if user is None or not user.is_active:
         return None
+    if renewed:
+        setattr(request.state, RENEW_STATE, user.id)
     return user
 
 

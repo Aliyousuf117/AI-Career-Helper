@@ -1,4 +1,4 @@
-"""English/Arabic landing page and the language switch."""
+"""English/Arabic interface: the language switch, the catalogues and Arabic signed-in pages."""
 
 from __future__ import annotations
 
@@ -6,14 +6,16 @@ import re
 
 import pytest
 
-from app.core.i18n import AR
+from app.core.i18n import AR, AR_APP, translate
 from app.core.templating import TEMPLATES_DIR
+
+CATALOGUE = {**AR_APP, **AR}
 
 
 async def test_landing_defaults_to_english_with_arabic_switch(client):
     page = (await client.get("/")).text
     assert '<html lang="en" dir="ltr"' in page
-    assert "Personal AI career coach" in page
+    assert "Your step-by-step path from learning to your first job." in page
     assert 'href="/lang/ar?next=/"' in page and "<span>AR</span>" in page
     assert "<span>EN</span>" not in page
 
@@ -25,7 +27,7 @@ async def test_switching_to_arabic_sets_cookie_and_renders_rtl(client):
 
     page = (await client.get("/")).text
     assert '<html lang="ar" dir="rtl"' in page
-    assert AR["Personal AI career coach"] in page
+    assert AR["Your step-by-step path from learning to your first job."] in page
     assert AR["Create account"] in page and AR["Log in"] in page
     assert 'href="/lang/en?next=/"' in page and "<span>EN</span>" in page
     assert "<span>AR</span>" not in page
@@ -45,11 +47,80 @@ async def test_unknown_language_is_ignored(client):
     assert resp.status_code == 303 and "set-cookie" not in resp.headers
 
 
-async def test_untranslated_pages_stay_english(client):
-    await client.get("/lang/ar")
-    page = (await client.get("/login")).text
-    assert '<html lang="en" dir="ltr"' in page
-    assert "data-lang-switch" not in page and "Create account" in page
+async def test_every_page_follows_the_language_switch(auth_client):
+    await auth_client.get("/lang/ar")
+    page = (await auth_client.get("/dashboard")).text
+    assert '<html lang="ar" dir="rtl"' in page and 'data-lang-switch="en"' in page
+    await auth_client.get("/lang/en")
+    page = (await auth_client.get("/dashboard")).text
+    assert '<html lang="en" dir="ltr"' in page and 'data-lang-switch="ar"' in page
+
+
+SIGNED_IN_PAGES = (
+    "/dashboard", "/welcome/skills", "/welcome/formats", "/welcome/schedule", "/welcome/about",
+    "/roadmap", "/library", "/schedule", "/profile", "/profile/edit", "/documents", "/cv",
+    "/jobs", "/applications", "/outreach", "/approvals", "/settings", "/assessment", "/agent",
+)  # fmt: skip
+
+
+@pytest.mark.parametrize("path", SIGNED_IN_PAGES)
+async def test_signed_in_pages_render_in_arabic(auth_client, path):
+    await auth_client.get("/lang/ar")
+    resp = await auth_client.get(path)
+    assert resp.status_code == 200, path
+    page = resp.text
+    assert '<html lang="ar" dir="rtl"' in page and 'data-lang-switch="en"' in page
+    assert AR["Dashboard"] in page  # the navigation
+    assert "<!doctype html>" in page
+
+
+async def test_dashboard_in_arabic_translates_widgets_and_setup(auth_client, seeded):
+    await auth_client.get("/lang/ar")
+    page = (await auth_client.get("/dashboard")).text
+    for text in ("Finish setting up your plan", "Study schedule", "Your learning coach"):
+        assert CATALOGUE[text] in page and text not in page
+    page = (await auth_client.get("/welcome/skills")).text
+    assert CATALOGUE["What do you want to learn?"] in page
+    assert CATALOGUE["Python syntax & basics"] in page and CATALOGUE["Soft skills"] in page
+
+
+def test_python_side_labels_have_arabic():
+    from app.services import applications, dashboard, oer, roadmap, scheduling, setup
+
+    labels = [w.title for w in dashboard.WIDGETS.values()]
+    labels += [w.description for w in dashboard.WIDGETS.values()]
+    labels += list(setup.STEP_LABELS.values()) + [f.label for f in setup.FORMATS]
+    labels += [f.hint for f in setup.FORMATS] + list(scheduling.DAY_NAMES)
+    labels += list(applications.LABELS.values()) + list(oer.FORMAT_LABELS.values())
+    labels += list(roadmap.STAGE_NAMES.values()) + list(roadmap.STAGE_DESCRIPTIONS.values())
+    missing = [text for text in labels if text not in CATALOGUE]
+    assert not missing, missing
+
+
+def test_skill_names_and_categories_have_arabic():
+    import json
+
+    data = json.loads((TEMPLATES_DIR.parents[1] / "data" / "taxonomy.json").read_text("utf-8"))
+    names = {s["name"] for s in data["skills"]} | {s["category"] for s in data["skills"]}
+    assert not names - CATALOGUE.keys(), sorted(names - CATALOGUE.keys())
+
+
+def test_plural_forms_and_placeholders():
+    assert translate("{n} event", "en", n=1) == "1 event"
+    assert translate("{n} events", "ar", n=4) == CATALOGUE["{n} events"].format(n=4)
+    placeholder = re.compile(r"\{(\w+)\}")
+    for en, ar in CATALOGUE.items():
+        assert set(placeholder.findall(ar)) <= set(placeholder.findall(en)), en
+
+
+def test_arabic_dates():
+    from datetime import datetime
+
+    from app.core.i18n import format_date
+
+    when = datetime(2027, 1, 4, 18, 30)
+    assert format_date(when, "en", year=True, time=True) == "04 Jan 2027, 18:30"
+    assert format_date(when, "ar", year=True, time=True, day=True) == "الإثنين 4 يناير 2027، 18:30"
 
 
 async def test_logged_in_nav_is_translated_on_landing(auth_client):
@@ -80,15 +151,20 @@ def test_arabic_font_covers_every_translated_character(weight):
 
     font = TEMPLATES_DIR.parent / "static" / "fonts" / f"ibm-plex-sans-arabic-{weight}.woff2"
     cmap = TTFont(font).getBestCmap()
-    used = {ord(ch) for text in AR.values() for ch in text if 0x0600 <= ord(ch) <= 0x06FF}
+    used = {ord(ch) for text in CATALOGUE.values() for ch in text if 0x0600 <= ord(ch) <= 0x06FF}
     assert not used - set(cmap), sorted(hex(c) for c in used - set(cmap))
 
 
 def test_every_template_string_has_an_arabic_entry():
-    literal = re.compile(r"""_\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
+    one = re.compile(r"""_\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')""")
+    two = re.compile(r"""_n\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)\"""")
+    unescape = lambda text: re.sub(r"\\(.)", r"\1", text)  # noqa: E731
     missing = set()
     for path in TEMPLATES_DIR.rglob("*.html"):
-        for dq, sq in literal.findall(path.read_text(encoding="utf-8")):
-            if (dq or sq) not in AR:
-                missing.add(f"{path.name}: {dq or sq}")
+        source = path.read_text(encoding="utf-8")
+        keys = [dq or sq for dq, sq in one.findall(source)]
+        keys += [form for pair in two.findall(source) for form in pair]
+        for key in map(unescape, keys):
+            if key not in CATALOGUE:
+                missing.add(f"{path.name}: {key}")
     assert not missing, sorted(missing)

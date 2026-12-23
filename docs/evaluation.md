@@ -140,7 +140,7 @@ and tick each one.
 |---|---|---|---|
 | 1 | Claude | Set `ANTHROPIC_API_KEY`; open `/api/v1/health`; send a coach message | `claude_configured: true`; the reply streams |
 | 2 | Claude CV | Upload a real CV (PDF) | Certificates, experience and projects proposed; nothing saved until ticked |
-| 3 | Sign in with LinkedIn | Register the app at linkedin.com/developers; redirect `{BASE_URL}/auth/linkedin/callback`; sign in | Account created or linked; nothing read beyond name, email, photo |
+| 3 | Arabic interface | Sign in; press **AR** in the top bar; open the dashboard, setup, roadmap and schedule | Pages read right to left in Arabic; dates and the generated plan are in Arabic; **EN** switches back |
 | 4 | Google sign-in | Redirect `{BASE_URL}/auth/google/callback`; sign in | Account linked; no Calendar/Gmail scope yet |
 | 5 | Google Calendar | Schedule → Connect; preview 1 week; approve | Events appear once in the primary calendar; approving again adds none |
 | 6 | Gmail | Draft an email to your own second address; Connect Gmail; approve | One email with the CV PDF; Gmail id shown; the second click sends nothing |

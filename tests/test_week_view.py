@@ -1,0 +1,121 @@
+"""The week calendar on /schedule: free windows, planned sessions and Google busy times."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
+from sqlalchemy import select
+
+from app.integrations.google_calendar import CalendarError
+from app.models import CalendarEvent, User
+from app.services import scheduling
+from tests.test_scheduling import FakeCalendar, connect_google
+
+MUSCAT = ZoneInfo("Asia/Muscat")
+PREFS = {
+    "timezone": "Asia/Muscat",
+    "days": ["0", "2", "4"],
+    "start": "18:00",
+    "end": "20:00",
+    "session_minutes": "60",
+}
+
+
+def _monday(day: date) -> date:
+    return day - timedelta(days=day.weekday())
+
+
+def _at(day: date, hh: int) -> datetime:
+    return datetime.combine(day, time(hh), MUSCAT).astimezone(UTC)
+
+
+async def _events(db, *rows):
+    user = (await db.execute(select(User))).scalar_one()
+    for title, day, hh, status, kind in rows:
+        db.add(
+            CalendarEvent(
+                user_id=user.id,
+                title=title,
+                start_at=_at(day, hh),
+                end_at=_at(day, hh + 1),
+                status=status,
+                kind=kind,
+                timezone="Asia/Muscat",
+                html_link="https://calendar.google.com/e1" if status == "created" else None,
+            )
+        )
+    await db.commit()
+
+
+async def test_week_shows_free_time_and_planned_sessions(auth_client, db):
+    assert (await auth_client.post("/schedule/preferences", data=PREFS)).status_code == 303
+    mon = _monday(date.today())
+    await _events(
+        db,
+        ("Study: Python basics", mon, 18, "created", "study"),
+        ("Study: SQL", mon + timedelta(days=2), 18, "planned", "study"),
+        ("Data workshop", mon + timedelta(days=4), 19, "created", "workshop"),
+        ("Cancelled one", mon, 19, "cancelled", "study"),
+    )
+    page = (await auth_client.get("/schedule")).text
+    assert "Your week" in page and "times in Asia/Muscat" in page
+    assert page.count("Free 18:00–20:00") == 3  # Mon, Wed, Fri
+    assert "18:00–19:00" in page and "Study: Python basics" in page
+    assert "Study: SQL" in page and "waiting for approval" in page
+    assert "Data workshop" in page and "Cancelled one" not in page
+    assert 'aria-current="date"' in page
+    assert "Google Calendar isn't set up on this server" in page
+
+
+async def test_week_navigation(auth_client):
+    page = (await auth_client.get("/schedule?week=2027-01-06")).text  # a Wednesday
+    assert "04 Jan – 10 Jan 2027" in page
+    assert 'href="/schedule?week=2026-12-28#week"' in page  # previous week
+    assert 'href="/schedule?week=2027-01-11#week"' in page
+    bad = await auth_client.get("/schedule?week=not-a-date")
+    assert bad.status_code == 200 and _monday(date.today()).strftime("%d %b") in bad.text
+
+
+@pytest.fixture
+def google(monkeypatch):
+    cal = FakeCalendar()
+    monkeypatch.setattr(scheduling, "provider_enabled", lambda name: True)
+    monkeypatch.setattr(scheduling, "provider_factory", lambda db, account: cal)
+    return cal
+
+
+async def test_google_busy_times_appear_once(auth_client, db, google):
+    await auth_client.post("/schedule/preferences", data=PREFS)
+    await connect_google(db)
+    mon = _monday(date.today())
+    await _events(db, ("Study: Python basics", mon, 18, "created", "study"))
+    ours = (_at(mon, 18), _at(mon, 19))
+    meeting = (_at(mon + timedelta(days=1), 10), _at(mon + timedelta(days=1), 11))
+
+    async def busy(start, end):
+        return [ours, meeting]  # Google also returns our own event
+
+    google.busy = busy
+    page = (await auth_client.get("/schedule")).text
+    assert "Synced with Google Calendar" in page
+    assert page.count("Busy in Google Calendar</span>") == 1 and "10:00–11:00" in page
+
+
+async def test_google_errors_do_not_break_the_page(auth_client, db, google):
+    await connect_google(db)
+
+    async def busy(start, end):
+        raise CalendarError("Reconnect Google to continue.", reconnect=True)
+
+    google.busy = busy
+    page = await auth_client.get("/schedule")
+    assert page.status_code == 200 and "Couldn't read Google Calendar" in page.text
+
+
+async def test_dashboard_offers_to_connect_google_calendar(auth_client, db, monkeypatch):
+    monkeypatch.setattr(scheduling, "provider_enabled", lambda name: True)
+    await auth_client.post("/schedule/preferences", data=PREFS)
+    page = (await auth_client.get("/dashboard")).text
+    assert 'href="/auth/google/login?calendar=true&next=/schedule"' in page

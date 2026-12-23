@@ -4,17 +4,17 @@
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
       <h3 class="font-semibold leading-snug"><a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ j.title }}</a></h3>
-      <p class="text-sm text-slate-600">{{ j.company or "Company not stated" }} · {% if j.is_remote %}Remote{% if j.location and j.location != "Remote" %} ({{ j.location }}){% endif %}{% else %}{{ j.location or "Location not stated" }}{% endif %}</p>
+      <p class="text-sm text-slate-600">{{ j.company or _("Company not stated") }} · {% if j.is_remote %}{{ _("Remote") }}{% if j.location and j.location != "Remote" %} ({{ j.location }}){% endif %}{% else %}{{ j.location or _("Location not stated") }}{% endif %}</p>
       <p class="mt-0.5 text-xs text-slate-500">
-        {% if j.posted_at %}Posted {{ j.posted_at.strftime("%d %b %Y") }} · {% endif %}{% if j.salary %}Salary: {{ j.salary }} · {% endif %}
+        {% if j.posted_at %}{{ _("Posted") }} {{ j.posted_at | short_date(true) }} · {% endif %}{% if j.salary %}{{ _("Salary:") }} {{ j.salary }} · {% endif %}
         {% if src and j.provider == "adzuna" %}{# Adzuna terms: a visible "Adzuna" label of at least 116x23 px, linked to Adzuna #}
-        <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[23px] min-w-[116px] items-center justify-center rounded border border-slate-300 px-2 align-middle font-semibold text-slate-800">Jobs by Adzuna</a>
-        {% elif src %}via <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline">{{ src.name }}</a>{% else %}via {{ j.provider }}{% endif %}
+        <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[23px] min-w-[116px] items-center justify-center rounded border border-slate-300 px-2 align-middle font-semibold text-slate-800">{{ _("Jobs by Adzuna") }}</a>
+        {% elif src %}{{ _("via") }} <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline">{{ src.name }}</a>{% else %}{{ _("via") }} {{ j.provider }}{% endif %}
       </p>
     </div>
-    <div class="text-right">
-      <span class="badge {% if m.score >= 70 %}bg-emerald-50 text-emerald-700{% elif m.score >= 50 %}bg-sky-50 text-sky-700{% else %}bg-slate-100 text-slate-700{% endif %} text-sm">{{ m.score | round | int }}% match</span>
-      {% if m.status.value != "suggested" %}<span class="badge mt-1 block bg-indigo-50 text-indigo-700">{{ {"contacted": "Contacted"}.get(m.status.value, m.status.value | capitalize) }}</span>{% endif %}
+    <div class="text-end">
+      <span class="badge {% if m.score >= 70 %}bg-emerald-50 text-emerald-700{% elif m.score >= 50 %}bg-sky-50 text-sky-700{% else %}bg-slate-100 text-slate-700{% endif %} text-sm">{{ m.score | round | int }}{{ _("% match") }}</span>
+      {% if m.status.value != "suggested" %}<span class="badge mt-1 block bg-indigo-50 text-indigo-700">{{ {"contacted": _("Contacted")}.get(m.status.value, m.status.value | capitalize | t) }}</span>{% endif %}
     </div>
   </div>
 
@@ -23,20 +23,20 @@
   <p class="mt-2 flex flex-wrap gap-1">{% for s in m.matched_skills %}<span class="badge bg-emerald-50 text-emerald-700">✓ {{ s }}</span>{% endfor %}</p>
   {% endif %}
   {% if m.missing_skills %}
-  <p class="mt-1 flex flex-wrap gap-1">{% for s in m.missing_skills %}<span class="badge bg-amber-50 text-amber-700">{% if s.endswith("(level up)") %}{{ s }}{% else %}To learn: {{ s }}{% endif %}</span>{% endfor %}</p>
+  <p class="mt-1 flex flex-wrap gap-1">{% for s in m.missing_skills %}<span class="badge bg-amber-50 text-amber-700">{% if s.endswith("(level up)") %}{{ _("{skill} (level up)", skill=s[:-10].strip() | t) }}{% else %}{{ _("To learn:") }} {{ s }}{% endif %}</span>{% endfor %}</p>
   {% endif %}
 
   <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-sm font-medium">
-    <a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">View the job &rarr;</a>
-    {% if m.linkedin_search_url %}<a href="{{ m.linkedin_search_url }}" target="_blank" rel="noopener noreferrer" class="text-slate-700 hover:underline">Search similar on LinkedIn</a>{% endif %}
+    <a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ _("View the job →") }}</a>
+    {% if m.linkedin_search_url %}<a href="{{ m.linkedin_search_url }}" target="_blank" rel="noopener noreferrer" class="text-slate-700 hover:underline">{{ _("Search similar on LinkedIn") }}</a>{% endif %}
     {% if m.status.value == "suggested" %}
-    <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"saved"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-indigo-700 hover:underline">Save</button>
-    <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"dismissed"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-slate-500 hover:underline">Not for me</button>
+    <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"saved"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-indigo-700 hover:underline">{{ _("Save") }}</button>
+    <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"dismissed"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-slate-500 hover:underline">{{ _("Not for me") }}</button>
     {% else %}
-    <a href="/applications/{{ m.id }}" class="text-indigo-700 hover:underline">Track &amp; contact</a>
-    <label class="flex items-center gap-2 text-xs font-normal text-slate-600">Status
+    <a href="/applications/{{ m.id }}" class="text-indigo-700 hover:underline">{{ _("Track & contact") }}</a>
+    <label class="flex items-center gap-2 text-xs font-normal text-slate-600">{{ _("Status") }}
       <select name="status" class="input w-auto py-1 text-xs" hx-post="/jobs/{{ m.id }}/status" hx-target="#job-{{ m.id }}" hx-swap="outerHTML" hx-trigger="change">
-        {% for s in statuses %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ {"contacted": "Recruiter contacted"}.get(s.value, s.value | capitalize) }}</option>{% endfor %}
+        {% for s in statuses %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ {"contacted": _("Recruiter contacted")}.get(s.value, s.value | capitalize | t) }}</option>{% endfor %}
       </select>
     </label>
     {% endif %}

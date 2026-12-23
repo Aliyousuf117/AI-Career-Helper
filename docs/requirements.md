@@ -13,7 +13,7 @@ service yet).
 
 | # | Requirement | Implementation | Tests | Status |
 |---|---|---|---|---|
-| F1 | Register and log in with email; sign in with LinkedIn (official OIDC) and Google | `api/auth.py`, `services/auth_service.py`, `integrations/oauth.py` | `test_auth.py` | Email: Works. LinkedIn/Google: Needs key, Not live-verified |
+| F1 | Register and log in with email; sign in with Google (official OIDC) | `api/auth.py`, `services/auth_service.py`, `integrations/oauth.py` | `test_auth.py`, `test_oauth.py` | Email: Works. Google: Needs key, Not live-verified |
 | F2 | Profile: status, target role, hours, goal date, budget; certificates, experience, projects | `api/me.py`, `api/pages.py`, `services/profile_service.py` | `test_profile.py` | Works |
 | F3 | Learning chatbot that collects goals and constraints | `agents/chatbot.py` (tool use, SSE) | `test_chatbot.py` (scripted model) | Needs key (`ANTHROPIC_API_KEY`), Not live-verified |
 | F4 | CV/certificate upload and extraction, reviewed before saving | `services/documents.py` | `test_documents.py`; evaluation (CV extraction) | Keyword path: Works. AI extraction: Needs key |
@@ -33,6 +33,9 @@ service yet).
 | F18 | Approval queue for every external action | `services/approvals.py` | `test_scheduling.py`, `test_career.py`, `test_outreach.py`, `test_ui.py`; evaluation (duplicates) | Works |
 | F19 | Reminders and follow-up drafts in the background | `core/scheduler.py`, `services/notifications.py` | `test_scheduling.py`, `test_outreach.py` | Works |
 | F20 | Complete journey from registration to tracked outcome | all of the above | `test_e2e_journey.py` | Works (outside services mocked) |
+| F21 | Four-step setup after sign-up (skills, formats, schedule, about you), each step skippable | `services/setup.py`, `api/welcome.py` | `test_setup.py` | Works |
+| F22 | Customizable dashboard with the coach on it: reorder, resize, hide, add back, reset | `services/dashboard.py`, `static/js/dashboard.js` | `test_dashboard.py` | Works |
+| F23 | Arabic interface on every page, signed in or not, with a language switch (right to left) | `core/i18n.py`, `core/ar_app.json` | `test_i18n.py` | Works |
 
 ## Non-functional requirements
 

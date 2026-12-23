@@ -134,7 +134,7 @@ async def test_history_is_replayed_unchanged(auth_client, seeded, monkeypatch):
     ]
     assert calls[1]["messages"][: len(first_turn)] == first_turn  # append-only prefix
 
-    page = await auth_client.get("/chat")
+    page = await auth_client.get("/dashboard")  # the coach lives on the dashboard
     assert "Hello! Student or job seeker?" in page.text and "Profile snapshot" not in page.text
 
 
@@ -206,7 +206,9 @@ async def test_api_failure_reports_error_and_stores_nothing(auth_client, seeded,
 async def test_chat_without_api_key_returns_503(auth_client, seeded):
     resp = await send(auth_client, "hello")
     assert resp.status_code == 503 and "ANTHROPIC_API_KEY" in resp.json()["detail"]
-    page = await auth_client.get("/chat")
+    moved = await auth_client.get("/chat")
+    assert moved.status_code == 303 and moved.headers["location"] == "/dashboard?show=coach#coach"
+    page = await auth_client.get("/dashboard")
     assert page.status_code == 200 and "AI coach is off" in page.text
 
 
