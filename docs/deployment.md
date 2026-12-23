@@ -71,6 +71,31 @@ one with a comment. A test fails if a setting is missing from that file.
 | `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
 | `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process |
 
+### Google and LinkedIn sign-in
+
+Each button appears once its two keys are set (in development an unconfigured one shows greyed out).
+Register both redirect URLs, local and public, for example
+`http://localhost:8000/auth/google/callback` and `https://<your-site>/auth/google/callback`.
+
+- **Google:** Google Cloud Console → APIs & Services → OAuth consent screen (External; add yourself
+  as a test user while it is in testing) → Credentials → Create OAuth client ID → *Web application*
+  → add the redirect URLs → copy the client ID and secret into `GOOGLE_CLIENT_ID/SECRET`.
+- **LinkedIn:** linkedin.com/developers → Create app (it needs a LinkedIn company page) → Products →
+  add *Sign In with LinkedIn using OpenID Connect* → Auth → add the redirect URLs → copy the client
+  ID and primary client secret into `LINKEDIN_CLIENT_ID/SECRET`.
+
+How accounts are matched:
+
+- Only the name, email address and profile photo are read. A new account starts empty, exactly
+  like an email sign-up (no status, skills, roadmap or history).
+- An email is used only if the provider marks it verified. A verified email that already has an
+  account signs into that account; an unverified one is refused, so nobody can take over an
+  address through a provider.
+- LinkedIn's ID token carries no email or name, so they come from its userinfo endpoint and must
+  belong to the same user (`sub`) as the ID token.
+- Signing in, signing up and logging out all start a fresh session, so the next person on a
+  shared browser never sees the previous person's messages or job-search summary.
+
 ## 4. Production checklist
 
 - [ ] `APP_ENV=production`, a long random `SECRET_KEY`, a `TOKEN_ENCRYPTION_KEY` (keep it: losing it

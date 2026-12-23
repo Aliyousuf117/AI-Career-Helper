@@ -67,6 +67,15 @@ def clear_auth_cookies(response: Response) -> None:
     response.delete_cookie(REFRESH_COOKIE, path="/")
 
 
+def fresh_session(request: Request) -> None:
+    """Start every sign-in, sign-up and log-out with an empty session.
+
+    The session holds per-person page state (messages, the last job-search summary),
+    so the next person on a shared browser starts from zero, not from someone else's.
+    """
+    request.session.clear()
+
+
 def _safe_next(next_path: str | None) -> str:
     """Only allow same-site relative redirects (prevents open redirects)."""
     # Browsers treat "/\" like "//" (another site), and control characters can split headers.
@@ -128,6 +137,7 @@ async def register_submit(
     except AuthError as exc:
         return _form_error(request, "auth/register.html", exc.message, form=form)
 
+    fresh_session(request)
     response = _redirect_after_auth(request, "/dashboard")
     set_auth_cookies(response, user)
     return response
@@ -150,6 +160,7 @@ async def login_submit(
     except AuthError as exc:
         return _form_error(request, "auth/login.html", exc.message, next=next)
 
+    fresh_session(request)
     response = _redirect_after_auth(request, _safe_next(next))
     set_auth_cookies(response, user)
     return response
@@ -157,6 +168,7 @@ async def login_submit(
 
 @pages.post("/auth/logout")
 async def logout_submit(request: Request):
+    fresh_session(request)
     response = _redirect_after_auth(request, "/")
     clear_auth_cookies(response)
     return response
@@ -208,18 +220,17 @@ async def oauth_login(
 async def oauth_callback(request: Request, provider: str, db: DB, user: OptionalUser):
     if not oauth_mod.provider_enabled(provider):
         raise HTTPException(status_code=404, detail=f"{provider} sign-in is not configured")
-    client = getattr(oauth_mod.oauth, provider)
+    label = oauth_mod.provider_label(provider)
     try:
-        token = await client.authorize_access_token(request)
+        token, identity = await oauth_mod.fetch_identity(provider, request)
     except Exception as exc:  # Authlib raises many error types; treat all as a failed login
         logger.warning("OAuth callback failed for %s: %s", provider, exc)
         return templates.TemplateResponse(
             request,
             "auth/login.html",
-            {"user": None, "next": "/dashboard", "error": f"{provider.title()} sign-in failed."},
+            {"user": None, "next": "/dashboard", "error": f"{label} sign-in failed."},
             status_code=400,
         )
-    identity = oauth_mod.extract_identity(provider, token)
     if not identity["provider_user_id"]:
         raise HTTPException(status_code=400, detail="Provider returned no user id")
     try:
@@ -228,9 +239,10 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
             provider=provider,
             provider_user_id=identity["provider_user_id"],
             email=identity["email"],
+            email_verified=identity["email_verified"],
             display_name=identity["display_name"],
             picture_url=identity["picture_url"],
-            token=dict(token),
+            token=token,
             request=request,
             current_user=user,
         )
@@ -242,6 +254,8 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
             status_code=exc.status_code,
         )
     back = request.session.pop("oauth_next", None)
+    if user is None:  # a sign-in, not linking a provider from Settings
+        fresh_session(request)
     response = RedirectResponse((back or "/settings") if user else "/dashboard", status_code=303)
     set_auth_cookies(response, linked_user)
     return response
@@ -261,6 +275,7 @@ async def api_register(request: Request, data: RegisterRequest, db: DB):
         user = await auth_service.register_user(db, data, request)
     except AuthError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    fresh_session(request)
     response = JSONResponse(_user_out(user), status_code=201)
     set_auth_cookies(response, user)
     return response
@@ -272,13 +287,15 @@ async def api_login(request: Request, data: LoginRequest, db: DB):
         user = await auth_service.authenticate(db, data, request)
     except AuthError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    fresh_session(request)
     response = JSONResponse(_user_out(user))
     set_auth_cookies(response, user)
     return response
 
 
 @api.post("/logout", response_model=MessageOut)
-async def api_logout():
+async def api_logout(request: Request):
+    fresh_session(request)
     response = JSONResponse({"message": "Logged out"})
     clear_auth_cookies(response)
     return response

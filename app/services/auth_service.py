@@ -14,6 +14,7 @@ from sqlalchemy.orm import selectinload
 from app.core import crypto
 from app.core.config import get_settings
 from app.core.security import hash_password, verify_password
+from app.integrations.oauth import provider_label
 from app.models import OAuthAccount, Profile, User
 from app.schemas.auth import LoginRequest, RegisterRequest
 from app.services.audit import log_action
@@ -102,16 +103,21 @@ async def upsert_oauth_account(
     token: dict,
     request: Request | None,
     current_user: User | None = None,
+    email_verified: bool = False,
 ) -> User:
     """Link an OAuth identity to the current user, or find/create a user for it.
 
     Resolution order:
-    1. An existing OAuthAccount for (provider, provider_user_id) -> that user.
+    1. An existing OAuthAccount for (provider, provider_user_id) -> that user
+       (refused while someone else is logged in: one identity, one account).
     2. The logged-in user (linking a provider from Settings).
-    3. A user with the same verified email -> link.
-    4. Otherwise create a new user without a password.
-    Tokens are stored encrypted.
+    3. A user with the same email, if the provider verified it -> link.
+    4. Otherwise create a new user without a password. Like an email sign-up it
+       starts empty: only the name and email come from the provider.
+    An unverified email is never matched or used for a new account, so nobody can
+    claim someone else's address through a provider. Tokens are stored encrypted.
     """
+    label = provider_label(provider)
     result = await db.execute(
         select(OAuthAccount)
         .options(selectinload(OAuthAccount.user))
@@ -123,18 +129,20 @@ async def upsert_oauth_account(
     account = result.scalar_one_or_none()
 
     if account is not None:
+        if current_user is not None and account.user_id != current_user.id:
+            raise AuthError(f"This {label} account is already linked to another user.", 409)
         user = account.user
     elif current_user is not None:
         user = current_user
     else:
-        found = await get_user_by_email(db, email) if email else None
+        if not email or not email_verified:
+            raise AuthError(
+                f"{label} did not share a verified email address. Create an account with "
+                f"your email first, then link {label} from Settings.",
+                400,
+            )
+        found = await get_user_by_email(db, email)
         if found is None:
-            if not email:
-                raise AuthError(
-                    f"{provider.title()} did not share an email address; "
-                    "please register with email first and link the account from Settings.",
-                    400,
-                )
             found = User(
                 email=email.lower(),
                 password_hash=None,
@@ -166,7 +174,7 @@ async def upsert_oauth_account(
     if token.get("expires_at"):
         account.token_expires_at = datetime.fromtimestamp(int(token["expires_at"]), tz=UTC)
     granted = token.get("scope", "")
-    account.scopes = " ".join(sorted(set(account.scopes.split()) | set(granted.split())))
+    account.scopes = " ".join(sorted(set((account.scopes or "").split()) | set(granted.split())))
 
     user.last_login_at = datetime.now(UTC)
     await log_action(
