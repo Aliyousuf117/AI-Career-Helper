@@ -50,7 +50,6 @@ AR: dict[str, str] = {
     "On this page": "في هذه الصفحة",
     "How it works": "كيف يعمل",
     "Features": "المزايا",
-    "Privacy": "الخصوصية",
     "FAQ": "الأسئلة الشائعة",
     "Log in": "تسجيل الدخول",
     "Create account": "إنشاء حساب",
@@ -166,38 +165,6 @@ AR: dict[str, str] = {
     "قصيرة وصادقة لكل وظيفة، تُرسَل من حسابك في Gmail فقط بعد موافقتك.",
     "Describe a task; it prepares drafts for you to review.": "صِف مهمة، وسيُعِدّ لك مسودات لتراجعها.",
     # ---- landing: control
-    "You stay in control": "القرار بيدك",
-    "AI that prepares, you who decide": "الذكاء الاصطناعي يُعِدّ، وأنت تقرّر",
-    "Nothing happens without your approval": "لا شيء يحدث دون موافقتك",
-    "Calendar events, workshop sign-ups, profile changes and recruiter emails wait for your "
-    "approval of the exact details.": "مواعيد التقويم والتسجيل في ورش العمل وتعديلات الملف "
-    "الشخصي ورسائل مسؤولي التوظيف كلها تنتظر موافقتك على تفاصيلها بدقة.",
-    "No LinkedIn scraping": "لا جمع لبيانات LinkedIn",
-    "The app never logs in to or reads LinkedIn. It only gives you search links and text to "
-    "copy.": "لا يسجّل التطبيق الدخول إلى LinkedIn ولا يقرأ محتواه أبدًا؛ بل يمنحك روابط بحث "
-    "ونصوصًا للنسخ فقط.",
-    "No made-up facts": "لا معلومات مختلَقة",
-    "Your CV and profile use only your own records. AI wording is checked against them, and links "
-    "are checked before you see them.": "تعتمد سيرتك الذاتية وملفك على سجلاتك أنت فقط، وتُطابَق "
-    "صياغة الذكاء الاصطناعي معها، ويُتحقَّق من الروابط قبل أن تراها.",
-    "Your data, your call": "بياناتك، قرارك",
-    "Delete your account and every record linked to it from Settings, at any time.": "احذف حسابك "
-    "وكل سجل مرتبط به من الإعدادات في أي وقت.",
-    "Approval queue": "قائمة الموافقات",
-    "{n} waiting": "{n} بانتظار الموافقة",
-    "Calendar": "التقويم",
-    "Add 4 study sessions": "إضافة 4 جلسات دراسية",
-    "Mon and Wed evenings, 18:00 to 19:30": "مساء الاثنين والأربعاء، من 18:00 إلى 19:30",
-    "Profile update": "تحديث الملف الشخصي",
-    "New headline and About section": "عنوان جديد وقسم «نبذة»",
-    "Review the wording side by side before it changes": "راجع الصياغة جنبًا إلى جنب قبل تغييرها",
-    "Registration": "تسجيل",
-    "Python workshop sign-up": "التسجيل في ورشة Python",
-    "Confirmed on 3 Nov · sent once": "تم التأكيد في 3 نوفمبر · أُرسل مرة واحدة",
-    "Done": "تم",
-    "Approve": "موافقة",
-    "Decline": "رفض",
-    "Example of the queue in your account.": "مثال على قائمة الموافقات في حسابك.",
     # ---- landing: FAQ
     "Questions": "أسئلة",
     "Good to know": "معلومات تهمّك",
@@ -231,9 +198,4 @@ AR: dict[str, str] = {
     "and linked accounts.": "نعم. من الإعدادات ← حذف الحساب يمكنك إزالة ملفك الشخصي ومستنداتك "
     "وخططك ونتائجك ووظائفك المطابقة وحساباتك المرتبطة.",
     # ---- landing: closing CTA
-    "Start with where you are today.": "ابدأ من حيث أنت اليوم.",
-    "Set your target role, take the level check and get your first stage in minutes.": "حدّد "
-    "وظيفتك المستهدفة، وأجرِ اختبار المستوى، واحصل على مرحلتك الأولى خلال دقائق.",
-    "Go to dashboard": "الانتقال إلى لوحة التحكم",
-    "Create a free account": "أنشئ حسابًا مجانيًا",
 }

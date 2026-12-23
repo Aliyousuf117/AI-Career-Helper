@@ -97,9 +97,12 @@ def test_unknown_colour_classes_are_reported():
 
 async def test_landing_page_is_split_into_sections(client):
     page = (await client.get("/")).text
-    for anchor in ("how", "features", "control", "faq"):
+    for anchor in ("how", "features", "faq"):
         assert f'id="{anchor}"' in page and f'href="#{anchor}"' in page, anchor
-    assert page.count("<details") == 6 and "Create a free account" in page
+    assert page.count("<details") == 6
+    # Removed on request: the "You stay in control" section and the closing call to action.
+    for gone in ('id="control"', 'href="#control"', "You stay in control", "Start with where you"):
+        assert gone not in page, gone
     assert "Recruiter emails" in page and "only after you approve" in page
     deleted = (await client.get("/?deleted=1")).text
     assert "Your account and all associated data have been deleted." in deleted

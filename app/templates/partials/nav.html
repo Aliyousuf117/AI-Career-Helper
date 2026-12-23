@@ -105,7 +105,7 @@
     {% else %}
       {% if path == "/" %}
       <ul class="hidden items-center gap-1 lg:flex" aria-label="{{ _('On this page') }}">
-        {% for anchor, label in [("how", _("How it works")), ("features", _("Features")), ("control", _("Privacy")), ("faq", _("FAQ"))] %}
+        {% for anchor, label in [("how", _("How it works")), ("features", _("Features")), ("faq", _("FAQ"))] %}
         <li><a href="#{{ anchor }}" class="nav-link" data-section-link="{{ anchor }}">{{ label }}</a></li>
         {% endfor %}
       </ul>
