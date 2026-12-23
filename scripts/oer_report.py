@@ -193,9 +193,10 @@ def write_csv(data: dict[str, Any], path: Path) -> None:
 
 # ================================================================ PDF
 class Report(FPDF):
-    def __init__(self, verified_on: str) -> None:
+    def __init__(self, verified_on: str, rechecked_on: str = "") -> None:
         super().__init__(format="A4")
         self.verified_on = verified_on
+        self.rechecked_on = rechecked_on
         self.set_margins(16, 16, 16)
         self.set_auto_page_break(True, 16)
         self.set_title("Open Educational Resources Database - AI Career Helper")
@@ -217,7 +218,9 @@ class Report(FPDF):
         self.set_y(-12)
         self.set_font("Helvetica", "", 8)
         self.set_text_color(*rgb(FAINT))
-        self.cell(0, 5, f"Verified {self.verified_on}  |  Page {self.page_no()}", align="C")
+        checked = f"  |  Re-checked {self.rechecked_on}" if self.rechecked_on else ""
+        page = f"Verified {self.verified_on}{checked}  |  Page {self.page_no()}"
+        self.cell(0, 5, page, align="C")
 
     # ---- text
     @property
@@ -457,7 +460,8 @@ METADATA = [
 
 def build_pdf(data: dict[str, Any], path: Path) -> None:
     doc, resources, links, skills = data["doc"], data["resources"], data["links"], data["skills"]
-    pdf = Report(doc["verified_on"])
+    recheck = doc.get("last_recheck") or {}
+    pdf = Report(doc["verified_on"], recheck.get("date", ""))
     categories: dict[str, list[dict[str, str]]] = defaultdict(list)
     for s in skills:
         categories[s["category"]].append(s)
@@ -507,6 +511,7 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "6. Licences, providers and media",
         "7. Coverage gaps",
         "8. Full catalogue by skill",
+        "9. Latest re-check and proposed additions",
         "Appendix: reproducing the database and example queries",
     ])  # fmt: skip
 
@@ -525,6 +530,11 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "'Open licence' badge that links to where the licence is stated.",
         "Open library page (Learn > Open library): browse all resources, filtered by skill, "
         "format and level, with a live format-by-level summary of the current selection.",
+        "Dashboard: the 'Open library picks' widget shows free resources for the skills a "
+        "learner chose in setup, in the formats they prefer (setup step 2: video, reading, "
+        "documentation, hands-on or slides).",
+        "Language: the library pages follow the website's English/Arabic switch; resource "
+        "titles and descriptions stay in the language of the resource (all English today).",
         "API: GET /api/v1/oer?skill=&format=&level= returns the same metadata as JSON.",
         "Source of truth: data/oer_catalog.json, loaded into the tables oer_resources and "
         "oer_resource_skills automatically on first use; scripts/verify_oer.py re-checks it.",
@@ -749,6 +759,25 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
                   LICENSE_LABELS[r["license"]]] for r in entries],
                 [64, 44, 19, 19, pdf.body_w - 146], size=7.4,
             )  # fmt: skip
+
+    # ---------------------------------------------------------------- 9 re-check
+    pdf.add_page()
+    pdf.h1("9. Latest re-check and proposed additions")
+    if recheck:
+        pdf.para(
+            f"On {recheck['date']} scripts/verify_oer.py checked every entry again: "
+            f"{recheck['passed']} of {recheck['total']} passed both checks (the link answers "
+            "HTTP 200 and the stated licence appears on the page or its licence page)."
+        )
+        pdf.bullets(list(recheck.get("notes", [])))
+    pdf.para(
+        "A proposed expansion (38 more skills and about 200 resources from providers such as "
+        "OpenStax, OpenLearn, MIT OpenCourseWare and Arabic translations of Microsoft's "
+        "'for Beginners' courses) was researched provider by provider: live links, licence "
+        "evidence, metadata and translations. Its findings are in the project repository "
+        "(reports/OER expansion verification.md). It is not part of this database yet: entries "
+        "are added only after they pass the same verification as the 103 above."
+    )
 
     # ---------------------------------------------------------------- appendix
     pdf.add_page()
