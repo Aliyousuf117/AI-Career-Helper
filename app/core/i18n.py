@@ -95,10 +95,8 @@ AR: dict[str, str] = {
     "Account": "الحساب",
     # ---- landing: hero
     "Personal AI career coach": "مدرّبك المهني الشخصي بالذكاء الاصطناعي",
-    "From": "من",
-    "to": "إلى",
-    '"where am I now?"': "«أين أنا الآن؟»",
-    '"where can I apply?"': "«أين أتقدّم للعمل؟»",
+    "Your step-by-step path from learning to your first job.": "طريقك خطوة بخطوة من التعلّم إلى "
+    "وظيفتك الأولى.",
     "{app} finds the gaps between your skills and your target role, then guides you through a "
     "three-stage plan with real courses, practice checks and matched jobs.": "يحدّد {app} الفجوات "
     "بين مهاراتك والوظيفة التي تستهدفها، ثم يرشدك عبر خطة من ثلاث مراحل تضم دورات حقيقية "

@@ -153,8 +153,6 @@ html[lang="ar"] [class*="tracking-"] { letter-spacing: 0; }
 html[lang="ar"] :is(em, i, .italic) { font-style: normal; }
 /* Marks above and below (hamza, shadda, kasra) reach ~1.45em, so lines need more room than Latin. */
 html[lang="ar"] :is(h1, h2) { line-height: 1.5; text-wrap: balance; }
-/* Phones: a slightly smaller hero lets "from «…»" and "to «…»" each fit on one line. */
-@media (max-width: 639.98px) { html[lang="ar"] h1 { font-size: 1.875rem; } }
 html[lang="ar"] h3 { line-height: 1.6; }
 html[lang="ar"] :is(p, li, dd, summary):not(.badge) { line-height: 1.75; text-wrap: pretty; }
 html[lang="ar"] .text-center p { text-wrap: balance; }
