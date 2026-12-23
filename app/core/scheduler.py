@@ -37,6 +37,7 @@ def start() -> None:
     if not settings.scheduler_enabled or _scheduler is not None:
         return
     from apscheduler.schedulers.asyncio import AsyncIOScheduler  # noqa: PLC0415
+
     _scheduler = AsyncIOScheduler(timezone="UTC")
     _scheduler.add_job(
         reminder_job,

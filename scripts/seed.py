@@ -1,4 +1,4 @@
-"""Seed the skill taxonomy (and optionally a demo user).
+"""Seed the skill taxonomy and the open educational resources library (and optionally a demo user).
 
 Idempotent: running it again updates existing skills/roles instead of duplicating.
 
@@ -29,6 +29,7 @@ from app.models import (
     User,
     UserStatus,
 )
+from app.services import oer as oer_service
 
 TAXONOMY_PATH = PROJECT_ROOT / "data" / "taxonomy.json"
 DEMO_EMAIL = "demo@example.com"
@@ -115,6 +116,8 @@ async def main(demo: bool) -> None:
     async with SessionLocal() as db:
         n_skills, n_roles = await seed_taxonomy(db)
         print(f"Seeded {n_skills} skills and {n_roles} roles from {TAXONOMY_PATH.name}")
+        n_oer = await oer_service.sync_catalog(db)
+        print(f"Seeded {n_oer} open educational resources from {oer_service.CATALOG_PATH.name}")
         if demo:
             created = await seed_demo_user(db)
             print(

@@ -1,0 +1,3155 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-23",
+  "inclusion_criteria": "Open educational resources as defined by UNESCO (2019): learning materials released under an open licence that permits no-cost access, re-use, adaptation and redistribution. Accepted: public domain, Creative Commons BY / BY-SA / BY-NC / BY-NC-SA, and open-source licences covering documentation. Excluded: no-derivatives (ND) licences and free-to-view material without an open licence. Every entry passed a link check (HTTP 200) and its licence was found stated on the page or on the licence page given in license_url.",
+  "resources": [
+    {
+      "key": "openstax-intro-python",
+      "title": "Introduction to Python Programming",
+      "url": "https://openstax.org/details/books/introduction-python-programming",
+      "provider": "OpenStax (Rice University)",
+      "description": "A peer-reviewed open textbook that takes complete beginners from variables and control flow to functions, collections, classes and files.",
+      "skills": [
+        "python.syntax",
+        "python.data_structures",
+        "python.functions",
+        "python.oop",
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/openstax/osbooks-introduction-python-programming/main/collections/introduction-python-programming.collection.xml",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://openstax.org/details/books/introduction-python-programming",
+        "page_title": "OpenStax",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "py4e",
+      "title": "Python for Everybody",
+      "url": "https://www.py4e.com/",
+      "provider": "Charles Severance (University of Michigan)",
+      "description": "A full introductory course with lecture videos, a free textbook and auto-graded exercises, assuming no prior programming.",
+      "skills": [
+        "python.syntax",
+        "python.data_structures",
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "mixed",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://www.py4e.com/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.py4e.com/",
+        "page_title": "PY4E - Python for Everybody",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "py4e-functions",
+      "title": "Python for Everybody: Functions",
+      "url": "https://www.py4e.com/lessons/functions",
+      "provider": "Charles Severance (University of Michigan)",
+      "description": "Lecture videos and a book chapter on defining and calling functions, parameters and return values.",
+      "skills": [
+        "python.functions"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://www.py4e.com/lessons/functions",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.py4e.com/lessons/functions",
+        "page_title": "PY4E - Python for Everybody",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "py4e-files",
+      "title": "Python for Everybody: Reading Files",
+      "url": "https://www.py4e.com/lessons/files",
+      "provider": "Charles Severance (University of Michigan)",
+      "description": "Lecture videos and exercises on opening, reading and searching through text files.",
+      "skills": [
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://www.py4e.com/lessons/files",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.py4e.com/lessons/files",
+        "page_title": "PY4E - Python for Everybody",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "py4e-objects",
+      "title": "Python for Everybody: Object Oriented Programming",
+      "url": "https://www.py4e.com/lessons/Objects",
+      "provider": "Charles Severance (University of Michigan)",
+      "description": "An introduction to classes, objects, attributes and inheritance in Python.",
+      "skills": [
+        "python.oop"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://www.py4e.com/lessons/Objects",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.py4e.com/lessons/Objects",
+        "page_title": "PY4E - Python for Everybody",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mit-6-0001",
+      "title": "Introduction to Computer Science and Programming in Python (MIT 6.0001)",
+      "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+      "provider": "MIT OpenCourseWare",
+      "description": "MIT's introductory course on computational thinking with Python: lecture videos, slides, readings and problem sets.",
+      "skills": [
+        "python.syntax",
+        "python.functions",
+        "python.oop",
+        "soft.problem_solving"
+      ],
+      "level": "beginner",
+      "format": "mixed",
+      "media": [
+        "video",
+        "text",
+        "slides",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+        "page_title": "Introduction to Computer Science and Programming in Python | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "think-python-3",
+      "title": "Think Python, 3rd edition",
+      "url": "https://allendowney.github.io/ThinkPython/",
+      "provider": "Allen B. Downey (Green Tea Press)",
+      "description": "An open textbook with runnable Jupyter notebooks for each chapter, from first programs to classes and objects.",
+      "skills": [
+        "python.syntax",
+        "python.functions",
+        "python.data_structures",
+        "python.oop"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://allendowney.github.io/ThinkPython/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://allendowney.github.io/ThinkPython/",
+        "page_title": "Think Python, 3rd edition — Think Python",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "automate-boring-stuff",
+      "title": "Automate the Boring Stuff with Python",
+      "url": "https://automatetheboringstuff.com/",
+      "provider": "Al Sweigart (No Starch Press)",
+      "description": "A practical book for beginners that teaches Python through automating everyday tasks such as working with files and spreadsheets.",
+      "skills": [
+        "python.syntax",
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://automatetheboringstuff.com/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://automatetheboringstuff.com/",
+        "page_title": "Automate the Boring Stuff with Python - Automate the Boring Stuff with Python",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "automate-files",
+      "title": "Automate the Boring Stuff: Reading and Writing Files",
+      "url": "https://automatetheboringstuff.com/2e/chapter9/",
+      "provider": "Al Sweigart (No Starch Press)",
+      "description": "A chapter on file paths, reading and writing text files and saving data with the shelve module.",
+      "skills": [
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://automatetheboringstuff.com/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://automatetheboringstuff.com/2e/chapter9/",
+        "page_title": "",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-tutorial",
+      "title": "The Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "provider": "Python Software Foundation",
+      "description": "The official tutorial that introduces the language's main features in order.",
+      "skills": [
+        "python.syntax"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/tutorial/index.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/tutorial/index.html",
+        "page_title": "The Python Tutorial — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-data-structures",
+      "title": "The Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "provider": "Python Software Foundation",
+      "description": "Official guide to lists, tuples, sets and dictionaries and the techniques for looping over them.",
+      "skills": [
+        "python.data_structures"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/tutorial/datastructures.html",
+        "page_title": "5. Data Structures — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-functions",
+      "title": "The Python Tutorial: More Control Flow Tools (defining functions)",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "provider": "Python Software Foundation",
+      "description": "Official coverage of defining functions, default and keyword arguments, lambdas and documentation strings.",
+      "skills": [
+        "python.functions"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/tutorial/controlflow.html",
+        "page_title": "4. More Control Flow Tools — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-classes",
+      "title": "The Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html",
+      "provider": "Python Software Foundation",
+      "description": "Official explanation of classes, scopes and namespaces, inheritance, private variables and iterators.",
+      "skills": [
+        "python.oop"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/tutorial/classes.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/tutorial/classes.html",
+        "page_title": "9. Classes — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-io",
+      "title": "The Python Tutorial: Input and Output",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "provider": "Python Software Foundation",
+      "description": "Official guide to formatting output, reading and writing files and saving structured data with json.",
+      "skills": [
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/tutorial/inputoutput.html",
+        "page_title": "7. Input and output — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-unittest",
+      "title": "unittest: Unit testing framework",
+      "url": "https://docs.python.org/3/library/unittest.html",
+      "provider": "Python Software Foundation",
+      "description": "Official reference for Python's built-in testing framework: test cases, fixtures, suites and the test runner.",
+      "skills": [
+        "python.testing"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/library/unittest.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/library/unittest.html",
+        "page_title": "unittest — Unit testing framework — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-asyncio",
+      "title": "asyncio: Asynchronous I/O",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "provider": "Python Software Foundation",
+      "description": "Official documentation for writing concurrent code with async and await: coroutines, tasks, streams and queues.",
+      "skills": [
+        "python.async"
+      ],
+      "level": "advanced",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/library/asyncio.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/library/asyncio.html",
+        "page_title": "asyncio — Asynchronous I/O — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-asyncio-dev",
+      "title": "Developing with asyncio",
+      "url": "https://docs.python.org/3/library/asyncio-dev.html",
+      "provider": "Python Software Foundation",
+      "description": "Official guidance on debug mode, concurrency, threads and common mistakes when building asyncio programs.",
+      "skills": [
+        "python.async"
+      ],
+      "level": "advanced",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/library/asyncio-dev.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/library/asyncio-dev.html",
+        "page_title": "Developing with asyncio — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "python-venv",
+      "title": "The Python Tutorial: Virtual Environments and Packages",
+      "url": "https://docs.python.org/3/tutorial/venv.html",
+      "provider": "Python Software Foundation",
+      "description": "Official introduction to creating virtual environments and installing packages with pip.",
+      "skills": [
+        "python.packaging"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PSF-2.0",
+      "license_url": "https://docs.python.org/3/tutorial/venv.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.python.org/3/tutorial/venv.html",
+        "page_title": "12. Virtual Environments and Packages — Python 3.15.3 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50p",
+      "title": "CS50's Introduction to Programming with Python",
+      "url": "https://cs50.harvard.edu/python/",
+      "provider": "Harvard University (CS50)",
+      "description": "Harvard's lecture-video course on Python, covering functions, exceptions, libraries, unit tests, file I/O, regular expressions and OOP.",
+      "skills": [
+        "python.syntax",
+        "python.functions",
+        "python.testing",
+        "python.file_io",
+        "python.oop"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/python/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/python/",
+        "page_title": "CS50's Introduction to Programming with Python",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50p-tests",
+      "title": "CS50P Lecture 5: Unit Tests",
+      "url": "https://cs50.harvard.edu/python/weeks/5/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture and problem set on writing unit tests with assert and pytest.",
+      "skills": [
+        "python.testing"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/python/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/python/weeks/5/",
+        "page_title": "Week 5 Unit Tests - CS50's Introduction to Programming with Python",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50p-fileio",
+      "title": "CS50P Lecture 6: File I/O",
+      "url": "https://cs50.harvard.edu/python/weeks/6/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture and problem set on reading and writing text and CSV files and working with images.",
+      "skills": [
+        "python.file_io"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/python/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/python/weeks/6/",
+        "page_title": "Week 6 File I/O - CS50's Introduction to Programming with Python",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50p-oop",
+      "title": "CS50P Lecture 8: Object-Oriented Programming",
+      "url": "https://cs50.harvard.edu/python/weeks/8/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture and problem set on classes, properties, class methods and inheritance.",
+      "skills": [
+        "python.oop"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/python/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/python/weeks/8/",
+        "page_title": "Week 8 Object-Oriented Programming - CS50's Introduction to Programming with Python",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "pytest-getting-started",
+      "title": "pytest: Get Started",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html",
+      "provider": "pytest-dev",
+      "description": "The official quick start for installing pytest, writing a first test, asserting exceptions and using fixtures.",
+      "skills": [
+        "python.testing"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/pytest-dev/pytest/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.pytest.org/en/stable/getting-started.html",
+        "page_title": "Get Started - pytest documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "carpentries-python-testing",
+      "title": "Testing and Continuous Integration with Python",
+      "url": "https://carpentries-incubator.github.io/python-testing/",
+      "provider": "The Carpentries (Incubator)",
+      "description": "A hands-on lesson on assertions, exceptions, unit tests with pytest, edge cases and running tests automatically on every change.",
+      "skills": [
+        "python.testing",
+        "devops.ci_cd"
+      ],
+      "level": "intermediate",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://carpentries-incubator.github.io/python-testing/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://carpentries-incubator.github.io/python-testing/",
+        "page_title": "Python Testing and Continuous Integration",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mit-6-006",
+      "title": "Introduction to Algorithms (MIT 6.006)",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "provider": "MIT OpenCourseWare",
+      "description": "MIT's algorithms course with lecture videos, notes and problem sets on data structures, sorting, graphs and dynamic programming.",
+      "skills": [
+        "python.data_structures",
+        "soft.problem_solving"
+      ],
+      "level": "advanced",
+      "format": "mixed",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+        "page_title": "Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "open-data-structures",
+      "title": "Open Data Structures (in pseudocode)",
+      "url": "https://opendatastructures.org/",
+      "provider": "Pat Morin (Carleton University)",
+      "description": "An open textbook on the design and analysis of lists, hash tables, trees, heaps and graphs.",
+      "skills": [
+        "python.data_structures"
+      ],
+      "level": "advanced",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-2.5",
+      "license_url": "https://opendatastructures.org/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://opendatastructures.org/",
+        "page_title": "Open Data Structures",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mdn-http-overview",
+      "title": "An overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "provider": "MDN Web Docs (Mozilla)",
+      "description": "How HTTP works: clients and servers, messages, methods, headers and the flow of a request.",
+      "skills": [
+        "web.http_apis"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-2.5",
+      "license_url": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+        "page_title": "Overview of HTTP - HTTP | MDN",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mdn-http-methods",
+      "title": "HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+      "provider": "MDN Web Docs (Mozilla)",
+      "description": "Reference for GET, POST, PUT, PATCH, DELETE and the other methods, including safety and idempotency.",
+      "skills": [
+        "web.http_apis"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-2.5",
+      "license_url": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+        "page_title": "HTTP request methods - HTTP | MDN",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fastapi-tutorial",
+      "title": "FastAPI Tutorial - User Guide",
+      "url": "https://fastapi.tiangolo.com/tutorial/",
+      "provider": "FastAPI",
+      "description": "A step-by-step guide to building HTTP APIs: path and query parameters, request bodies, validation, dependencies and security.",
+      "skills": [
+        "web.http_apis",
+        "web.frameworks"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/fastapi/fastapi/master/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://fastapi.tiangolo.com/tutorial/",
+        "page_title": "Tutorial - User Guide - FastAPI",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "django-tutorial",
+      "title": "Writing your first Django app",
+      "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+      "provider": "Django Software Foundation",
+      "description": "The official multi-part tutorial that builds a polls application with models, views, templates, forms and tests.",
+      "skills": [
+        "web.frameworks"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/django/django/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+        "page_title": "Writing your first Django app, part 1 | Django documentation | Django",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "django-models",
+      "title": "Django: Models",
+      "url": "https://docs.djangoproject.com/en/stable/topics/db/models/",
+      "provider": "Django Software Foundation",
+      "description": "Official guide to defining models, fields, relationships and model methods in Django's ORM.",
+      "skills": [
+        "db.orm"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/django/django/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.djangoproject.com/en/6.1/topics/db/models/",
+        "page_title": "Models | Django documentation | Django",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "flask-tutorial",
+      "title": "Flask Tutorial",
+      "url": "https://flask.palletsprojects.com/en/stable/tutorial/",
+      "provider": "Pallets",
+      "description": "The official tutorial that builds a small blog application with templates, a database, authentication and tests.",
+      "skills": [
+        "web.frameworks"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/pallets/flask/main/LICENSE.txt",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://flask.palletsprojects.com/en/stable/tutorial/",
+        "page_title": "Tutorial — Flask Documentation (3.1.x)",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w",
+      "title": "CS50's Web Programming with Python and JavaScript",
+      "url": "https://cs50.harvard.edu/web/",
+      "provider": "Harvard University (CS50)",
+      "description": "Harvard's lecture-video course on building web apps with HTML, CSS, Git, Python, Django, SQL, JavaScript and React.",
+      "skills": [
+        "web.frameworks",
+        "web.html_css",
+        "web.javascript",
+        "db.orm"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/",
+        "page_title": "CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w-git",
+      "title": "CS50W Lecture 1: Git",
+      "url": "https://cs50.harvard.edu/web/weeks/1/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture on version control with Git: commits, branches, merging and working with GitHub.",
+      "skills": [
+        "tools.git"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/weeks/1/",
+        "page_title": "Week 1 Git - CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w-sql",
+      "title": "CS50W Lecture 4: SQL, Models, and Migrations",
+      "url": "https://cs50.harvard.edu/web/weeks/4/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture on SQL, Django models, migrations and querying data through an ORM.",
+      "skills": [
+        "db.orm",
+        "db.sql"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/weeks/4/",
+        "page_title": "Week 4 SQL, Models, and Migrations - CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w-js",
+      "title": "CS50W Lecture 5: JavaScript",
+      "url": "https://cs50.harvard.edu/web/weeks/5/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture on JavaScript in the browser: events, the DOM, fetch and APIs.",
+      "skills": [
+        "web.javascript"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/weeks/5/",
+        "page_title": "Week 5 JavaScript - CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w-ui",
+      "title": "CS50W Lecture 6: User Interfaces (React)",
+      "url": "https://cs50.harvard.edu/web/weeks/6/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture on single-page apps, animation and building interfaces with React.",
+      "skills": [
+        "web.react"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/weeks/6/",
+        "page_title": "Week 6 User Interfaces - CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w-cicd",
+      "title": "CS50W Lecture 7: Testing, CI/CD",
+      "url": "https://cs50.harvard.edu/web/weeks/7/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture on unit and browser testing, GitHub Actions and Docker for continuous integration and delivery.",
+      "skills": [
+        "devops.ci_cd",
+        "python.testing"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/weeks/7/",
+        "page_title": "Week 7 Testing, CI/CD - CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50w-security",
+      "title": "CS50W Lecture 8: Scalability and Security",
+      "url": "https://cs50.harvard.edu/web/weeks/8/",
+      "provider": "Harvard University (CS50)",
+      "description": "A lecture on scaling web applications and on security topics such as HTTPS, passwords, SQL injection and CSRF.",
+      "skills": [
+        "web.auth_security",
+        "devops.cloud"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/web/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/web/weeks/8/",
+        "page_title": "Week 8 Scalability and Security - CS50's Web Programming with Python and JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mdn-learn-web-dev",
+      "title": "Learn web development",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "provider": "MDN Web Docs (Mozilla)",
+      "description": "MDN's structured curriculum for beginners: HTML, CSS, JavaScript and accessibility, with challenges after each module.",
+      "skills": [
+        "web.html_css",
+        "web.javascript"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-2.5",
+      "license_url": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+        "page_title": "Learn web development | MDN",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mdn-css-layout",
+      "title": "CSS layout",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout",
+      "provider": "MDN Web Docs (Mozilla)",
+      "description": "Lessons on normal flow, flexbox, grid, floats, positioning and responsive design.",
+      "skills": [
+        "web.html_css"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-2.5",
+      "license_url": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout",
+        "page_title": "CSS layout - Learn web development | MDN",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "webdev-learn-css",
+      "title": "Learn CSS",
+      "url": "https://web.dev/learn/css",
+      "provider": "web.dev (Google)",
+      "description": "A course on CSS fundamentals: the box model, selectors, the cascade, layout, flexbox, grid and more.",
+      "skills": [
+        "web.html_css"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-3.0",
+      "license_url": "https://raw.githubusercontent.com/GoogleChrome/web.dev/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://web.dev/learn/css",
+        "page_title": "Learn CSS  |  web.dev",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "webdev-learn-html",
+      "title": "Learn HTML",
+      "url": "https://web.dev/learn/html",
+      "provider": "web.dev (Google)",
+      "description": "A course on semantic HTML: document structure, headings, links, forms, tables and accessibility.",
+      "skills": [
+        "web.html_css"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-3.0",
+      "license_url": "https://raw.githubusercontent.com/GoogleChrome/web.dev/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://web.dev/learn/html",
+        "page_title": "Learn HTML  |  web.dev",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fcc-responsive-web-design",
+      "title": "Responsive Web Design Certification",
+      "url": "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
+      "provider": "freeCodeCamp",
+      "description": "Interactive, in-browser projects that teach HTML and CSS by building pages step by step.",
+      "skills": [
+        "web.html_css"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "exercises",
+        "code"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/freeCodeCamp/freeCodeCamp/main/LICENSE.md",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.freecodecamp.org/learn/2022/responsive-web-design",
+        "page_title": "",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fcc-javascript",
+      "title": "JavaScript Algorithms and Data Structures",
+      "url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/",
+      "provider": "freeCodeCamp",
+      "description": "Interactive exercises and projects covering JavaScript fundamentals, algorithms and data structures.",
+      "skills": [
+        "web.javascript",
+        "soft.problem_solving"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "exercises",
+        "code"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/freeCodeCamp/freeCodeCamp/main/LICENSE.md",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8",
+        "page_title": "",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "odin-foundations",
+      "title": "The Odin Project: Foundations",
+      "url": "https://www.theodinproject.com/paths/foundations/courses/foundations",
+      "provider": "The Odin Project",
+      "description": "A project-based path through HTML, CSS, JavaScript, Git and the command line, linking to the best free material.",
+      "skills": [
+        "web.html_css",
+        "web.javascript",
+        "tools.git"
+      ],
+      "level": "beginner",
+      "format": "mixed",
+      "media": [
+        "text",
+        "video",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/TheOdinProject/curriculum/main/license.md",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.theodinproject.com/paths/foundations/courses/foundations",
+        "page_title": "Foundations | The Odin Project",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "odin-react",
+      "title": "The Odin Project: React",
+      "url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react",
+      "provider": "The Odin Project",
+      "description": "A project-based React course: components, state, effects, routing, styling and testing.",
+      "skills": [
+        "web.react"
+      ],
+      "level": "intermediate",
+      "format": "mixed",
+      "media": [
+        "text",
+        "video",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/TheOdinProject/curriculum/main/license.md",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react",
+        "page_title": "React | The Odin Project",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mdn-js-guide",
+      "title": "JavaScript Guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "provider": "MDN Web Docs (Mozilla)",
+      "description": "MDN's overview of the language: grammar, control flow, functions, objects, promises and modules.",
+      "skills": [
+        "web.javascript"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-2.5",
+      "license_url": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+        "page_title": "JavaScript Guide - JavaScript | MDN",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "eloquent-js",
+      "title": "Eloquent JavaScript, 4th edition",
+      "url": "https://eloquentjavascript.net/",
+      "provider": "Marijn Haverbeke",
+      "description": "An open book about JavaScript and programming with an in-page code sandbox for every example and exercise.",
+      "skills": [
+        "web.javascript",
+        "soft.problem_solving"
+      ],
+      "level": "intermediate",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-3.0",
+      "license_url": "https://eloquentjavascript.net/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://eloquentjavascript.net/",
+        "page_title": "Eloquent JavaScript",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "javascript-info",
+      "title": "The Modern JavaScript Tutorial",
+      "url": "https://javascript.info/",
+      "provider": "Ilya Kantor (javascript.info)",
+      "description": "A detailed tutorial from basics to advanced topics, with tasks at the end of each chapter.",
+      "skills": [
+        "web.javascript"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-4.0",
+      "license_url": "https://raw.githubusercontent.com/javascript-tutorial/en.javascript.info/master/LICENSE.md",
+      "license_note": "Custom licence based on CC BY-NC 4.0; grants the rights to share and adapt.",
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://javascript.info/",
+        "page_title": "The Modern JavaScript Tutorial",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "react-learn",
+      "title": "React: Learn",
+      "url": "https://react.dev/learn",
+      "provider": "React (Meta)",
+      "description": "The official React course with live editable examples and challenges on components, state, effects and hooks.",
+      "skills": [
+        "web.react"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://raw.githubusercontent.com/reactjs/react.dev/main/LICENSE-DOCS.md",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://react.dev/learn",
+        "page_title": "Quick Start – React",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fullstackopen",
+      "title": "Full Stack Open",
+      "url": "https://fullstackopen.com/en/",
+      "provider": "University of Helsinki",
+      "description": "A university course on modern web development with React, Node.js, REST APIs, testing and TypeScript.",
+      "skills": [
+        "web.react",
+        "web.http_apis"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://fullstackopen.com/en/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://fullstackopen.com/en/",
+        "page_title": "Full stack open",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fullstackopen-mongo",
+      "title": "Full Stack Open Part 3: Programming a server with NodeJS and Express",
+      "url": "https://fullstackopen.com/en/part3",
+      "provider": "University of Helsinki",
+      "description": "Building a REST API with Express and saving data to MongoDB with Mongoose.",
+      "skills": [
+        "db.nosql",
+        "web.http_apis"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://fullstackopen.com/en/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://fullstackopen.com/en/part3/",
+        "page_title": "Fullstack part3",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fullstackopen-cicd",
+      "title": "Full Stack Open Part 11: Continuous Integration / Delivery",
+      "url": "https://fullstackopen.com/en/part11",
+      "provider": "University of Helsinki",
+      "description": "Setting up a CI/CD pipeline with GitHub Actions: linting, testing, building and deploying automatically.",
+      "skills": [
+        "devops.ci_cd"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://fullstackopen.com/en/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://fullstackopen.com/en/part11/",
+        "page_title": "Fullstack part11",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fullstackopen-containers",
+      "title": "Full Stack Open Part 12: Containers",
+      "url": "https://fullstackopen.com/en/part12",
+      "provider": "University of Helsinki",
+      "description": "Using Docker and docker compose to containerise and run full-stack applications.",
+      "skills": [
+        "devops.docker"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://fullstackopen.com/en/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://fullstackopen.com/en/part12/",
+        "page_title": "Fullstack part12",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "fullstackopen-sql",
+      "title": "Full Stack Open Part 13: Using relational databases",
+      "url": "https://fullstackopen.com/en/part13",
+      "provider": "University of Helsinki",
+      "description": "Using PostgreSQL through the Sequelize ORM: models, migrations, associations and queries.",
+      "skills": [
+        "db.orm",
+        "db.sql"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://fullstackopen.com/en/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://fullstackopen.com/en/part13/",
+        "page_title": "Fullstack part13",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "owasp-top10",
+      "title": "OWASP Top 10",
+      "url": "https://owasp.org/Top10/",
+      "provider": "OWASP Foundation",
+      "description": "The standard awareness document on the most critical web application security risks and how to prevent them.",
+      "skills": [
+        "web.auth_security"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/OWASP/Top10/master/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://top10.owasp.org/",
+        "page_title": "OWASP Top 10",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "owasp-auth-cheatsheet",
+      "title": "Authentication Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "provider": "OWASP Foundation",
+      "description": "Practical guidance on passwords, login flows, multi-factor authentication and error messages.",
+      "skills": [
+        "web.auth_security"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+        "page_title": "Authentication - OWASP Cheat Sheet Series",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "owasp-password-cheatsheet",
+      "title": "Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "provider": "OWASP Foundation",
+      "description": "How to store passwords safely: hashing algorithms such as Argon2id and bcrypt, salting, peppering and work factors.",
+      "skills": [
+        "web.auth_security"
+      ],
+      "level": "advanced",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+        "page_title": "Password Storage - OWASP Cheat Sheet Series",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mit-6-858",
+      "title": "Computer Systems Security (MIT 6.858)",
+      "url": "https://ocw.mit.edu/courses/6-858-computer-systems-security-fall-2014/",
+      "provider": "MIT OpenCourseWare",
+      "description": "An advanced MIT course with lecture videos and labs on threat models, web security, authentication and privacy.",
+      "skills": [
+        "web.auth_security"
+      ],
+      "level": "advanced",
+      "format": "mixed",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://ocw.mit.edu/courses/6-858-computer-systems-security-fall-2014/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://ocw.mit.edu/courses/6-858-computer-systems-security-fall-2014/",
+        "page_title": "Computer Systems Security | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50sql",
+      "title": "CS50's Introduction to Databases with SQL",
+      "url": "https://cs50.harvard.edu/sql/",
+      "provider": "Harvard University (CS50)",
+      "description": "Harvard's lecture-video course on querying, designing, writing, optimising and scaling relational databases with SQL.",
+      "skills": [
+        "db.sql"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/sql/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/sql/",
+        "page_title": "CS50's Introduction to Databases with SQL",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "swc-sql",
+      "title": "Databases and SQL",
+      "url": "https://swcarpentry.github.io/sql-novice-survey/",
+      "provider": "The Carpentries (Software Carpentry)",
+      "description": "A hands-on lesson on selecting, sorting, filtering, aggregating and joining data in SQLite.",
+      "skills": [
+        "db.sql"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://swcarpentry.github.io/sql-novice-survey/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://swcarpentry.github.io/sql-novice-survey/",
+        "page_title": "Databases and SQL: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "dc-sql-ecology",
+      "title": "Data Management with SQL for Ecologists",
+      "url": "https://datacarpentry.org/sql-ecology-lesson/",
+      "provider": "The Carpentries (Data Carpentry)",
+      "description": "A workshop lesson on database design, queries, aggregation and joins using a real ecology dataset.",
+      "skills": [
+        "db.sql"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://datacarpentry.org/sql-ecology-lesson/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://datacarpentry.github.io/sql-ecology-lesson/",
+        "page_title": "Data Management with SQL for Ecologists: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "postgres-tutorial",
+      "title": "PostgreSQL Tutorial",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html",
+      "provider": "PostgreSQL Global Development Group",
+      "description": "The official introduction to SQL with PostgreSQL: creating tables, querying, joins, aggregates, transactions and window functions.",
+      "skills": [
+        "db.sql"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "PostgreSQL",
+      "license_url": "https://www.postgresql.org/docs/current/legalnotice.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.postgresql.org/docs/current/tutorial.html",
+        "page_title": "PostgreSQL: Documentation: 19: Part I. Tutorial",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "sqlite-lang",
+      "title": "SQL As Understood By SQLite",
+      "url": "https://www.sqlite.org/lang.html",
+      "provider": "SQLite",
+      "description": "The complete reference to the SQL dialect implemented by SQLite.",
+      "skills": [
+        "db.sql"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "public-domain",
+      "license_url": "https://www.sqlite.org/copyright.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://www.sqlite.org/lang.html",
+        "page_title": "Query Language Understood by SQLite",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "sqlalchemy-tutorial",
+      "title": "SQLAlchemy Unified Tutorial",
+      "url": "https://docs.sqlalchemy.org/en/20/tutorial/index.html",
+      "provider": "SQLAlchemy",
+      "description": "The official tutorial covering connections, transactions, table metadata, the ORM, sessions and relationships.",
+      "skills": [
+        "db.orm"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/sqlalchemy/sqlalchemy/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.sqlalchemy.org/en/20/tutorial/index.html",
+        "page_title": "SQLAlchemy Unified Tutorial — SQLAlchemy 2.0 Documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "pandas-10min",
+      "title": "10 minutes to pandas",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+      "provider": "pandas",
+      "description": "The official short introduction to Series, DataFrames, selection, missing data, grouping and plotting.",
+      "skills": [
+        "data.pandas"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/pandas-dev/pandas/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+        "page_title": "10 minutes to pandas — pandas 3.1.2 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "pandas-user-guide",
+      "title": "pandas User Guide",
+      "url": "https://pandas.pydata.org/docs/user_guide/index.html",
+      "provider": "pandas",
+      "description": "In-depth official guides on indexing, merging, reshaping, time series, text data and performance.",
+      "skills": [
+        "data.pandas"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/pandas-dev/pandas/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://pandas.pydata.org/docs/user_guide/index.html",
+        "page_title": "User Guide — pandas 3.1.2 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "dc-python-ecology",
+      "title": "Data Analysis and Visualization in Python for Ecologists",
+      "url": "https://datacarpentry.org/python-ecology-lesson/",
+      "provider": "The Carpentries (Data Carpentry)",
+      "description": "A workshop lesson on loading, cleaning, combining and plotting tabular data with pandas.",
+      "skills": [
+        "data.pandas",
+        "data.visualization"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://datacarpentry.org/python-ecology-lesson/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://datacarpentry.github.io/python-ecology-lesson/",
+        "page_title": "Data Analysis and Visualization in Python for Ecologists: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "swc-python-gapminder",
+      "title": "Plotting and Programming in Python",
+      "url": "https://swcarpentry.github.io/python-novice-gapminder/",
+      "provider": "The Carpentries (Software Carpentry)",
+      "description": "A beginner lesson using the Gapminder dataset to teach Python, pandas DataFrames and plotting.",
+      "skills": [
+        "data.pandas",
+        "data.visualization",
+        "python.syntax"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://swcarpentry.github.io/python-novice-gapminder/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://swcarpentry.github.io/python-novice-gapminder/",
+        "page_title": "Plotting and Programming in Python: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "matplotlib-tutorials",
+      "title": "Matplotlib Tutorials",
+      "url": "https://matplotlib.org/stable/tutorials/index.html",
+      "provider": "Matplotlib",
+      "description": "Official tutorials on figures and axes, the pyplot interface, plot types, styling and annotation.",
+      "skills": [
+        "data.visualization"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "Matplotlib",
+      "license_url": "https://raw.githubusercontent.com/matplotlib/matplotlib/main/LICENSE/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://matplotlib.org/stable/tutorials/index.html",
+        "page_title": "Tutorials — Matplotlib 3.11.2 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "seaborn-tutorial",
+      "title": "seaborn: User guide and tutorial",
+      "url": "https://seaborn.pydata.org/tutorial.html",
+      "provider": "seaborn",
+      "description": "Official guide to statistical plots: relationships, distributions, categorical data and colour palettes.",
+      "skills": [
+        "data.visualization"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/mwaskom/seaborn/master/LICENSE.md",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://seaborn.pydata.org/tutorial.html",
+        "page_title": "User guide and tutorial — seaborn 0.13.2 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "openstax-intro-stats",
+      "title": "Introductory Statistics 2e",
+      "url": "https://openstax.org/details/books/introductory-statistics-2e",
+      "provider": "OpenStax (Rice University)",
+      "description": "A peer-reviewed open textbook covering descriptive statistics, probability, distributions, hypothesis testing and regression.",
+      "skills": [
+        "data.statistics"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/openstax/osbooks-introductory-statistics-bundle/main/collections/introductory-statistics-2e.collection.xml",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://openstax.org/details/books/introductory-statistics-2e",
+        "page_title": "OpenStax",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mit-18-05",
+      "title": "Introduction to Probability and Statistics (MIT 18.05)",
+      "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+      "provider": "MIT OpenCourseWare",
+      "description": "MIT's course on probability, Bayesian inference and frequentist statistics with class notes and problem sets.",
+      "skills": [
+        "data.statistics"
+      ],
+      "level": "advanced",
+      "format": "mixed",
+      "media": [
+        "text",
+        "slides",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+        "page_title": "Introduction to Probability and Statistics | Mathematics | MIT OpenCourseWare",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "openstax-workplace-software",
+      "title": "Workplace Software and Skills",
+      "url": "https://openstax.org/details/books/workplace-software-skills",
+      "provider": "OpenStax (Rice University)",
+      "description": "An open textbook on workplace tools, including spreadsheets (formulas, functions, charts) and professional communication.",
+      "skills": [
+        "data.excel",
+        "soft.communication"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/openstax/osbooks-workplace-software-skills/main/collections/workplace-software-skills.collection.xml",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://openstax.org/details/books/workplace-software-skills",
+        "page_title": "OpenStax",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "dc-spreadsheets",
+      "title": "Data Organization in Spreadsheets for Ecologists",
+      "url": "https://datacarpentry.org/spreadsheet-ecology-lesson/",
+      "provider": "The Carpentries (Data Carpentry)",
+      "description": "Good practice for structuring data in spreadsheets, avoiding common formatting problems, quality control and exporting.",
+      "skills": [
+        "data.excel"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://datacarpentry.org/spreadsheet-ecology-lesson/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://datacarpentry.github.io/spreadsheet-ecology-lesson/",
+        "page_title": "Data Organization in Spreadsheets for Ecologists: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "google-mlcc",
+      "title": "Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "provider": "Google for Developers",
+      "description": "Google's fast-paced introduction to machine learning with videos, interactive visualisations and exercises.",
+      "skills": [
+        "data.ml_basics"
+      ],
+      "level": "beginner",
+      "format": "mixed",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://developers.google.com/terms/site-policies",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developers.google.com/machine-learning/crash-course",
+        "page_title": "Machine Learning  |  Google for Developers",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "sklearn-tutorial",
+      "title": "scikit-learn: Getting Started",
+      "url": "https://scikit-learn.org/stable/getting_started.html",
+      "provider": "scikit-learn",
+      "description": "The official introduction to fitting estimators, preprocessing, pipelines, model evaluation and hyper-parameter search.",
+      "skills": [
+        "data.ml_basics"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "BSD-3-Clause",
+      "license_url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/COPYING",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://scikit-learn.org/stable/getting_started.html",
+        "page_title": "Getting Started — scikit-learn 1.10.0 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "d2l",
+      "title": "Dive into Deep Learning",
+      "url": "https://d2l.ai/",
+      "provider": "d2l.ai (Zhang, Lipton, Li, Smola)",
+      "description": "An interactive deep learning book with runnable code, maths and discussion for every section.",
+      "skills": [
+        "data.ml_basics"
+      ],
+      "level": "advanced",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://d2l.ai/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://d2l.ai/",
+        "page_title": "Dive into Deep Learning",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "mit-6-036",
+      "title": "Introduction to Machine Learning (MIT 6.036)",
+      "url": "https://ocw.mit.edu/courses/6-036-introduction-to-machine-learning-fall-2020/",
+      "provider": "MIT OpenCourseWare",
+      "description": "MIT's introductory machine learning course with lecture videos, notes and exercises on classification, regression and neural networks.",
+      "skills": [
+        "data.ml_basics"
+      ],
+      "level": "intermediate",
+      "format": "mixed",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://ocw.mit.edu/courses/6-036-introduction-to-machine-learning-fall-2020/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://ocw.mit.edu/courses/6-036-introduction-to-machine-learning-fall-2020/",
+        "page_title": "Introduction to Machine Learning | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "pro-git",
+      "title": "Pro Git, 2nd edition",
+      "url": "https://git-scm.com/book/en/v2",
+      "provider": "Scott Chacon and Ben Straub (git-scm.com)",
+      "description": "The complete open book on Git, from basics and branching to workflows, GitHub and Git internals.",
+      "skills": [
+        "tools.git"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-3.0",
+      "license_url": "https://git-scm.com/book/en/v2",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://git-scm.com/book/en/v2",
+        "page_title": "Git",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "swc-git",
+      "title": "Version Control with Git",
+      "url": "https://swcarpentry.github.io/git-novice/",
+      "provider": "The Carpentries (Software Carpentry)",
+      "description": "A hands-on beginner lesson on tracking changes, exploring history, remotes in GitHub, collaborating and conflicts.",
+      "skills": [
+        "tools.git"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://swcarpentry.github.io/git-novice/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://swcarpentry.github.io/git-novice/",
+        "page_title": "Version Control with Git: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "missing-semester-git",
+      "title": "The Missing Semester: Version Control (Git)",
+      "url": "https://missing.csail.mit.edu/2020/version-control/",
+      "provider": "MIT CSAIL (The Missing Semester)",
+      "description": "A lecture that explains Git's data model from the ground up, followed by notes and exercises.",
+      "skills": [
+        "tools.git"
+      ],
+      "level": "intermediate",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://missing.csail.mit.edu/2020/version-control/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://missing.csail.mit.edu/2020/version-control/",
+        "page_title": "Version Control (Git) · Missing Semester",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "missing-semester",
+      "title": "The Missing Semester of Your CS Education",
+      "url": "https://missing.csail.mit.edu/",
+      "provider": "MIT CSAIL (The Missing Semester)",
+      "description": "MIT lectures on the shell, scripting, editors, data wrangling, command-line environments, version control and debugging.",
+      "skills": [
+        "tools.linux",
+        "tools.git"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://missing.csail.mit.edu/about/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://missing.csail.mit.edu/",
+        "page_title": "The Missing Semester of Your CS Education",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "swc-shell",
+      "title": "The Unix Shell",
+      "url": "https://swcarpentry.github.io/shell-novice/",
+      "provider": "The Carpentries (Software Carpentry)",
+      "description": "A hands-on beginner lesson on navigating files, pipes and filters, loops, shell scripts and finding things.",
+      "skills": [
+        "tools.linux"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://swcarpentry.github.io/shell-novice/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://swcarpentry.github.io/shell-novice/",
+        "page_title": "The Unix Shell: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "docker-get-started",
+      "title": "Docker: Get started",
+      "url": "https://docs.docker.com/get-started/",
+      "provider": "Docker, Inc.",
+      "description": "The official introduction to containers, images, building and running applications and docker compose.",
+      "skills": [
+        "devops.docker"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code",
+        "video"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/docker/docs/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.docker.com/learn/",
+        "page_title": "Docker Learn",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "carpentries-docker",
+      "title": "Reproducible Computational Environments Using Containers: Introduction to Docker",
+      "url": "https://carpentries-incubator.github.io/docker-introduction/",
+      "provider": "The Carpentries (Incubator)",
+      "description": "A hands-on lesson on running containers, finding and creating images with Dockerfiles and sharing them.",
+      "skills": [
+        "devops.docker"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "code",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://carpentries-incubator.github.io/docker-introduction/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://carpentries-incubator.github.io/docker-introduction/",
+        "page_title": "Reproducible Computational Environments Using Containers: Introduction to Podman or Docker: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "github-actions-quickstart",
+      "title": "Quickstart for GitHub Actions",
+      "url": "https://docs.github.com/en/actions/writing-workflows/quickstart",
+      "provider": "GitHub Docs",
+      "description": "The official walkthrough for creating a first workflow that runs automatically on every push.",
+      "skills": [
+        "devops.ci_cd"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://raw.githubusercontent.com/github/docs/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.github.com/en/actions/get-started/quickstart",
+        "page_title": "Quickstart for GitHub Actions - GitHub Docs",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "dc-cloud-genomics",
+      "title": "Introduction to Cloud Computing for Genomics",
+      "url": "https://datacarpentry.org/cloud-genomics/",
+      "provider": "The Carpentries (Data Carpentry)",
+      "description": "A workshop lesson on what cloud computing is, launching and connecting to a cloud instance and working on it.",
+      "skills": [
+        "devops.cloud"
+      ],
+      "level": "intermediate",
+      "format": "interactive",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://datacarpentry.org/cloud-genomics/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://datacarpentry.github.io/cloud-genomics/",
+        "page_title": "Introduction to Cloud Computing for Genomics: Summary and Setup",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "gcp-overview",
+      "title": "Google Cloud overview",
+      "url": "https://cloud.google.com/docs/overview",
+      "provider": "Google Cloud",
+      "description": "An official overview of cloud concepts: regions and zones, projects, resources, access and ways to interact with services.",
+      "skills": [
+        "devops.cloud"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://cloud.google.com/docs/overview",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.cloud.google.com/docs/overview",
+        "page_title": "Google Cloud overview  |  Get started  |  Google Cloud Documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "umn-communication",
+      "title": "Communication in the Real World: An Introduction to Communication Studies",
+      "url": "https://open.lib.umn.edu/communication/",
+      "provider": "University of Minnesota Libraries",
+      "description": "An open textbook on communication processes, verbal and nonverbal communication, listening, groups and public speaking.",
+      "skills": [
+        "soft.communication"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://open.lib.umn.edu/communication/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://open.lib.umn.edu/communication/",
+        "page_title": "Communication in the Real World – Open Textbook",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "umn-business-communication",
+      "title": "Business Communication for Success",
+      "url": "https://open.lib.umn.edu/businesscommunication/",
+      "provider": "University of Minnesota Libraries",
+      "description": "An open textbook on workplace writing, presentations, meetings, interpersonal and intercultural communication.",
+      "skills": [
+        "soft.communication"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://open.lib.umn.edu/businesscommunication/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://open.lib.umn.edu/businesscommunication/",
+        "page_title": "Business Communication for Success – Open Textbook",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "google-tech-writing",
+      "title": "Technical Writing One",
+      "url": "https://developers.google.com/tech-writing/one",
+      "provider": "Google for Developers",
+      "description": "A self-study course for engineers on clear technical writing: words, active voice, short sentences, lists and paragraphs.",
+      "skills": [
+        "soft.communication"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-4.0",
+      "license_url": "https://developers.google.com/tech-writing/one",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://developers.google.com/tech-writing/one",
+        "page_title": "Technical Writing One introduction  |  Google for Developers",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "openstax-org-behavior",
+      "title": "Organizational Behavior",
+      "url": "https://openstax.org/details/books/organizational-behavior",
+      "provider": "OpenStax (Rice University)",
+      "description": "A peer-reviewed open textbook including chapters on groups and teams, communication, conflict and decision making.",
+      "skills": [
+        "soft.teamwork",
+        "soft.communication"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/openstax/osbooks-principles-of-management-bundle/main/collections/organizational-behavior.collection.xml",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://openstax.org/details/books/organizational-behavior",
+        "page_title": "OpenStax",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "openstax-principles-mgmt",
+      "title": "Principles of Management",
+      "url": "https://openstax.org/details/books/principles-management",
+      "provider": "OpenStax (Rice University)",
+      "description": "A peer-reviewed open textbook including chapters on teamwork, decision making and managing groups.",
+      "skills": [
+        "soft.teamwork",
+        "soft.problem_solving"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/openstax/osbooks-principles-of-management-bundle/main/collections/principles-management.collection.xml",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://openstax.org/details/books/principles-management",
+        "page_title": "OpenStax",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "scrum-guide",
+      "title": "The Scrum Guide",
+      "url": "https://scrumguides.org/scrum-guide.html",
+      "provider": "Ken Schwaber and Jeff Sutherland",
+      "description": "The definitive short guide to Scrum: its values, team roles, events and artefacts for working as a team.",
+      "skills": [
+        "soft.teamwork"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text"
+      ],
+      "resource_type": "reference",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://scrumguides.org/scrum-guide.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://scrumguides.org/scrum-guide.html",
+        "page_title": "Scrum Guide | Scrum Guides",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "cs50x",
+      "title": "CS50x: Introduction to Computer Science",
+      "url": "https://cs50.harvard.edu/x/",
+      "provider": "Harvard University (CS50)",
+      "description": "Harvard's introduction to computer science and the art of programming, built around solving problems.",
+      "skills": [
+        "soft.problem_solving"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "course",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://cs50.harvard.edu/x/license/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://cs50.harvard.edu/x/",
+        "page_title": "CS50x 2026",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "pip-getting-started",
+      "title": "pip: Getting Started",
+      "url": "https://pip.pypa.io/en/stable/getting-started/",
+      "provider": "Python Packaging Authority",
+      "description": "The official introduction to installing, upgrading and removing packages and using requirements files with pip.",
+      "skills": [
+        "python.packaging"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/pypa/pip/main/LICENSE.txt",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://pip.pypa.io/en/stable/getting-started/",
+        "page_title": "Getting Started - pip documentation v26.3.1",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "setuptools-quickstart",
+      "title": "setuptools: Quickstart",
+      "url": "https://setuptools.pypa.io/en/latest/userguide/quickstart.html",
+      "provider": "Python Packaging Authority",
+      "description": "The official guide to declaring a project in pyproject.toml, choosing packages and data files, entry points and building.",
+      "skills": [
+        "python.packaging"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/pypa/setuptools/main/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://setuptools.pypa.io/en/latest/userguide/quickstart.html",
+        "page_title": "Quickstart - setuptools 84.2.1 documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "couchdb-intro",
+      "title": "Apache CouchDB: Introduction",
+      "url": "https://docs.couchdb.org/en/stable/intro/index.html",
+      "provider": "The Apache Software Foundation",
+      "description": "An introduction to document databases with CouchDB: documents, the HTTP API, views, replication and eventual consistency.",
+      "skills": [
+        "db.nosql"
+      ],
+      "level": "beginner",
+      "format": "text",
+      "media": [
+        "text",
+        "code"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "Apache-2.0",
+      "license_url": "https://docs.couchdb.org/en/stable/intro/index.html",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://docs.couchdb.org/en/stable/intro/index.html",
+        "page_title": "1. Introduction — Apache CouchDB® 3.5 Documentation",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "seeing-theory",
+      "title": "Seeing Theory: A visual introduction to probability and statistics",
+      "url": "https://seeing-theory.brown.edu/",
+      "provider": "Brown University",
+      "description": "Interactive visualisations that explain probability, distributions, frequentist and Bayesian inference and regression.",
+      "skills": [
+        "data.statistics"
+      ],
+      "level": "beginner",
+      "format": "interactive",
+      "media": [
+        "visualisations",
+        "text"
+      ],
+      "resource_type": "tutorial",
+      "language": "en",
+      "cost": "Free",
+      "license": "Apache-2.0",
+      "license_url": "https://raw.githubusercontent.com/seeingtheory/Seeing-Theory/master/LICENSE",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://seeing-theory.brown.edu/",
+        "page_title": "Seeing Theory",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "openintro-ims",
+      "title": "Introduction to Modern Statistics, 2nd edition",
+      "url": "https://openintro-ims.netlify.app/",
+      "provider": "OpenIntro",
+      "description": "An open textbook on data, exploratory analysis, regression modelling and inference using randomisation and simulation.",
+      "skills": [
+        "data.statistics"
+      ],
+      "level": "intermediate",
+      "format": "text",
+      "media": [
+        "text",
+        "exercises"
+      ],
+      "resource_type": "textbook",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://openintro-ims.netlify.app/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://openintro-ims.netlify.app/",
+        "page_title": "Introduction to Modern Statistics (2e)",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T12:34:10+00:00"
+      }
+    },
+    {
+      "key": "missing-semester-shell",
+      "title": "The Missing Semester: Course Overview + The Shell",
+      "url": "https://missing.csail.mit.edu/2020/course-shell/",
+      "provider": "MIT CSAIL (The Missing Semester)",
+      "description": "A lecture introducing the shell: navigating the file system, programs and arguments, redirection, pipes and permissions, with notes and exercises.",
+      "skills": [
+        "tools.linux"
+      ],
+      "level": "beginner",
+      "format": "video",
+      "media": [
+        "video",
+        "text",
+        "exercises"
+      ],
+      "resource_type": "lesson",
+      "language": "en",
+      "cost": "Free",
+      "license": "CC-BY-NC-SA-4.0",
+      "license_url": "https://missing.csail.mit.edu/2020/course-shell/",
+      "license_note": null,
+      "verification": {
+        "http_status": 200,
+        "final_url": "https://missing.csail.mit.edu/2020/course-shell/",
+        "page_title": "Course Overview + The Shell · Missing Semester",
+        "link_method": "direct",
+        "checked_at": "2026-12-23T00:00:00+00:00"
+      }
+    }
+  ],
+  "review_notes": {
+    "excluded": [
+      {
+        "title": "Khan Academy: Statistics and probability",
+        "url": "https://www.khanacademy.org/math/statistics-probability",
+        "reason": "The site answers automated requests with a script challenge (also from a second network), so its licence could not be read."
+      },
+      {
+        "title": "Khan Academy: Intro to SQL",
+        "url": "https://www.khanacademy.org/computing/computer-programming/sql",
+        "reason": "The site answers automated requests with a script challenge (also from a second network), so its licence could not be read."
+      },
+      {
+        "title": "Khan Academy: Algorithms",
+        "url": "https://www.khanacademy.org/computing/computer-science/algorithms",
+        "reason": "The site answers automated requests with a script challenge (also from a second network), so its licence could not be read."
+      },
+      {
+        "title": "Problem Solving with Algorithms and Data Structures using Python (Runestone)",
+        "url": "https://runestone.academy/ns/books/published/pythonds/index.html",
+        "reason": "The site refuses automated requests (HTTP 403), so its licence could not be read."
+      },
+      {
+        "title": "How to Think Like a Computer Scientist: Interactive Edition (Runestone)",
+        "url": "https://runestone.academy/ns/books/published/thinkcspy/index.html",
+        "reason": "The site refuses automated requests (HTTP 403), so its licence could not be read."
+      },
+      {
+        "title": "Beginning Excel 2019 (Open Oregon)",
+        "url": "https://openoregon.pressbooks.pub/beginningexcel19/",
+        "reason": "The site refuses automated requests (HTTP 403), so its licence could not be read."
+      },
+      {
+        "title": "OpenIntro Statistics",
+        "url": "https://www.openintro.org/book/os/",
+        "reason": "The book page states no licence."
+      },
+      {
+        "title": "Think Stats, 3rd edition",
+        "url": "https://allendowney.github.io/ThinkStats/",
+        "reason": "The page states a non-commercial Creative Commons licence without naming its version."
+      },
+      {
+        "title": "Packaging Python Projects (Python Packaging User Guide)",
+        "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+        "reason": "No licence is stated on the page and its repository has no licence file."
+      },
+      {
+        "title": "MongoDB Manual",
+        "url": "https://www.mongodb.com/docs/manual/introduction/",
+        "reason": "The documentation licence file is no longer public, so the licence could not be confirmed."
+      }
+    ],
+    "corrections": [
+      {
+        "resource": "Python for Everybody (4 entries)",
+        "first_recorded": "CC BY 3.0",
+        "verified": "CC BY 4.0",
+        "evidence": "Licence statement in the site footer."
+      },
+      {
+        "resource": "OpenStax textbooks (5 entries)",
+        "first_recorded": "CC BY 4.0",
+        "verified": "CC BY-NC-SA 4.0",
+        "evidence": "Each book's licence metadata in OpenStax's source repositories on GitHub."
+      },
+      {
+        "resource": "web.dev Learn HTML and Learn CSS",
+        "first_recorded": "CC BY 4.0",
+        "verified": "CC BY 3.0",
+        "evidence": "The site's repository LICENSE file."
+      },
+      {
+        "resource": "The Modern JavaScript Tutorial",
+        "first_recorded": "CC BY-NC-SA 4.0",
+        "verified": "Licence based on CC BY-NC 4.0 (share and adapt)",
+        "evidence": "The tutorial's repository LICENSE.md."
+      },
+      {
+        "resource": "scikit-learn tutorial",
+        "first_recorded": "tutorial/basic/tutorial.html",
+        "verified": "getting_started.html",
+        "evidence": "The old address returns 404; the page moved."
+      }
+    ]
+  }
+}

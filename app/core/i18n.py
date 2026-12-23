@@ -65,6 +65,8 @@ AR: dict[str, str] = {
     "Your three stages and stage checks": "مراحلك الثلاث واختباراتها",
     "Resources": "المصادر",
     "Courses and workshops picked for you": "دورات وورش عمل مختارة لك",
+    "Open library": "المكتبة المفتوحة",
+    "Openly licensed courses and books by skill": "دورات وكتب بتراخيص مفتوحة حسب المهارة",
     "Schedule": "الجدول",
     "Study sessions and your calendar": "الجلسات الدراسية وتقويمك",
     "Jobs": "الوظائف",

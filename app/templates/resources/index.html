@@ -3,7 +3,7 @@
 
 {% block content %}
 <h1 class="text-2xl font-bold">Learning resources</h1>
-<p class="text-sm text-slate-600">Courses, tutorials and workshops for each stage of your roadmap, ranked by fit, with the links checked.</p>
+<p class="text-sm text-slate-600">Courses, tutorials and workshops for each stage of your roadmap, ranked by fit, with the links checked. <a href="/library" class="font-medium text-indigo-700 hover:underline">Browse the open library &rarr;</a></p>
 
 {% if not roadmap %}
 <div class="card mt-6 max-w-2xl">
@@ -42,7 +42,7 @@
       {% if search_ready %}
       <p class="text-sm text-slate-600">Searches the web for each skill in this stage. This can take up to a minute.</p>
       {% else %}
-      <p class="text-sm text-slate-600">Live web search is off (no <code>TAVILY_API_KEY</code>), so this uses the built-in starter list of free, official guides. Their links are still checked.</p>
+      <p class="text-sm text-slate-600">Live web search is off (no <code>TAVILY_API_KEY</code>), so this uses the open educational resources library and the built-in starter list of free, official guides. Their links are still checked.</p>
       {% endif %}
     </div>
     <form method="post" action="/resources/stages/{{ stage.id }}/find"

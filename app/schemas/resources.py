@@ -33,6 +33,8 @@ class ResourceOut(BaseModel):
     link_status: str
     source: str
     is_primary: bool
+    license: str | None = None
+    license_url: str | None = None
 
 
 class ResourceStatusUpdate(BaseModel):
@@ -42,6 +44,7 @@ class ResourceStatusUpdate(BaseModel):
 class ResourceSearchOut(BaseModel):
     found: int
     links_dropped: int
+    open_resources: int = 0
     used_starter_list: bool
     search_failed: bool
     resources: list[ResourceOut]
@@ -61,3 +64,22 @@ class ResourceAnnotation(BaseModel):
 
 class ResourceAnnotations(BaseModel):
     items: list[ResourceAnnotation]
+
+
+class OEROut(BaseModel):
+    key: str
+    title: str
+    url: str
+    provider: str
+    description: str
+    skills: list[str]
+    level: SkillLevel
+    format: str
+    media: list[str]
+    resource_type: str
+    language: str
+    cost: str
+    license: str
+    license_url: str
+    license_note: str | None
+    verified_at: datetime

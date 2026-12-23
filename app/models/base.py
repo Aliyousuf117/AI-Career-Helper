@@ -102,6 +102,15 @@ class ResourceStatus(enum.StrEnum):
     DISMISSED = "dismissed"
 
 
+class OERFormat(enum.StrEnum):
+    """The main medium of an open educational resource."""
+
+    VIDEO = "video"
+    TEXT = "text"
+    INTERACTIVE = "interactive"
+    MIXED = "mixed"  # a course combining video, reading and exercises
+
+
 class RegistrationStatus(enum.StrEnum):
     PREVIEW = "preview"
     CONFIRMED = "confirmed"

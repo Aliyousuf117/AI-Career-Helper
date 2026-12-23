@@ -340,6 +340,16 @@ def links(monkeypatch):
     return status
 
 
+@pytest.fixture
+def without_oer(monkeypatch):
+    """Switch the open library off for tests about web search and the starter list."""
+
+    async def none(db, skill_keys):
+        return {k: [] for k in skill_keys}
+
+    monkeypatch.setattr(rs.oer_service, "by_skill", none)
+
+
 def use_provider(monkeypatch, provider):
     monkeypatch.setattr(rs, "get_search_provider", lambda: provider)
 
@@ -354,7 +364,9 @@ async def stage_ids(db):
     return [s.id for s in (await db.execute(select(Stage).order_by(Stage.order))).scalars()]
 
 
-async def test_starter_list_works_with_no_search_key(auth_client, seeded, db, monkeypatch, links):
+async def test_starter_list_works_with_no_search_key(
+    auth_client, seeded, db, monkeypatch, links, without_oer
+):
     use_provider(monkeypatch, None)
     await build_roadmap(auth_client)
     stage_id = (await stage_ids(db))[0]
@@ -373,7 +385,7 @@ async def test_starter_list_works_with_no_search_key(auth_client, seeded, db, mo
 
 
 async def test_only_urls_from_search_are_saved_and_dead_links_are_dropped(
-    auth_client, seeded, db, monkeypatch, links
+    auth_client, seeded, db, monkeypatch, links, without_oer
 ):
     good = hit("Python basics course", "https://www.coursera.org/learn/python", "python basics")
     dead = hit("Python syntax tutorial", "https://dead.example.org/python", "python tutorial")
@@ -394,7 +406,7 @@ async def test_only_urls_from_search_are_saved_and_dead_links_are_dropped(
 
 
 async def test_search_failure_falls_back_and_is_reported(
-    auth_client, seeded, db, monkeypatch, links
+    auth_client, seeded, db, monkeypatch, links, without_oer
 ):
     use_provider(monkeypatch, FakeProvider(error=True))
     await build_roadmap(auth_client)
@@ -566,7 +578,9 @@ async def test_chosen_resources_follow_a_rebuilt_roadmap(
     assert stayed.stage_id == stage_id
 
 
-async def test_search_is_audited_without_personal_data(auth_client, seeded, db, monkeypatch, links):
+async def test_search_is_audited_without_personal_data(
+    auth_client, seeded, db, monkeypatch, links, without_oer
+):
     use_provider(monkeypatch, None)
     await build_roadmap(auth_client)
     stage_id = (await stage_ids(db))[0]
@@ -614,7 +628,9 @@ async def test_page_find_filter_and_htmx_card(auth_client, seeded, db, monkeypat
     assert "learning resource" in road.text and "/resources?stage=1" in road.text
 
 
-async def test_web_titles_are_escaped_on_the_page(auth_client, seeded, db, monkeypatch, links):
+async def test_web_titles_are_escaped_on_the_page(
+    auth_client, seeded, db, monkeypatch, links, without_oer
+):
     evil = hit("<script>alert(1)</script> Python syntax course", "https://x.org/p", "python")
     use_provider(monkeypatch, FakeProvider({"python syntax": [evil]}))
     await build_roadmap(auth_client)

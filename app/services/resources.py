@@ -4,8 +4,9 @@ Pipeline: search (or the starter list) -> read the facts stated in each result -
 check the links -> optional AI notes -> keep the best few per skill.
 
 Honesty rules enforced here:
-- A URL only ever comes from a search result or data/resource_catalog.json, and has to pass
-  the link check. Claude refers to results by id and has no way to add a link.
+- A URL only ever comes from a search result, the verified open-resource library
+  (data/oer_catalog.json) or data/resource_catalog.json, and has to pass the link check.
+  Claude refers to results by id and has no way to add a link.
 - Cost, duration, level and rating are shown only if the result states them (or the source
   is known to be free). Unknown stays unknown and scores neutrally.
 - The ranking is calculated, so the same results always give the same order.
@@ -32,6 +33,7 @@ from app.integrations.link_check import LinkResult, LinkStatus
 from app.integrations.search import SearchError, SearchHit, SearchProvider, get_search_provider
 from app.models import (
     Budget,
+    OERResource,
     Profile,
     Resource,
     ResourceStatus,
@@ -42,6 +44,7 @@ from app.models import (
     User,
 )
 from app.schemas.resources import ResourceAnnotations
+from app.services import oer as oer_service
 from app.services import profile_service, taxonomy_service
 from app.services.audit import log_action
 
@@ -57,6 +60,7 @@ LINKS_CHECKED_PER_SKILL = 5
 SEARCH_CONCURRENCY = 4
 SNIPPET_CHARS = 500
 BLOCKED_LINK_PENALTY = 0.9  # an unconfirmed link ranks a little below a confirmed one
+OER_CREDIBILITY = 0.9  # curated, link-checked and openly licensed
 
 WEIGHTS = {
     "relevance": 0.35,
@@ -404,7 +408,9 @@ def why_text(c: dict[str, Any], factors: dict[str, float], target: dict[str, Any
         reasons.append(f"from a well-known platform ({c['platform']})")
     if factors["level"] == 1.0:
         reasons.append(f"aimed at {target['to']} level, your target here")
-    if c["is_free"] is True:
+    if c.get("license"):
+        reasons.append(f"free and openly licensed ({oer_service.license_label(c['license'])})")
+    elif c["is_free"] is True:
         reasons.append("free")
     if c["event_start"] is not None:
         reasons.append(f"takes place on {c['event_start'].isoformat()}")
@@ -460,6 +466,31 @@ def starter_candidates(
     return out
 
 
+def oer_candidates(
+    entries: list[OERResource], target: dict[str, Any], weekly_hours: int, today: date
+) -> list[dict[str, Any]]:
+    """Candidates from the open library. Its curated level, cost and licence are stated facts."""
+    out = []
+    for e in entries:
+        hit = SearchHit(title=e.title, url=e.url, snippet=e.description, provider="oer")
+        c = build_candidate(hit, {**target, "terms": [e.title.lower()]}, weekly_hours, today)
+        if c:
+            c.update(
+                platform=e.provider,
+                credibility=max(c["credibility"], OER_CREDIBILITY),
+                kind=e.resource_type,
+                level=e.level.value,
+                cost=e.cost,
+                is_free=True,
+                license=e.license,
+                license_url=e.license_url,
+                oer_key=e.key,
+                oer_format=e.format.value,
+            )
+            out.append(c)
+    return out
+
+
 # ================================================================ network steps
 async def _search_skill(
     provider: SearchProvider, target: dict[str, Any], language: str | None
@@ -478,8 +509,13 @@ async def collect_candidates(
     profile: Profile,
     weekly_hours: int,
     today: date,
+    oer: dict[str, list[OERResource]] | None = None,
 ) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]], bool, bool]:
-    """Search every skill. Returns (per skill, workshops, used starter list, search failed)."""
+    """Search every skill and add the open library's matches.
+
+    Returns (per skill, workshops, used starter list, search failed). The starter list only fills
+    a skill that neither search nor the open library could supply.
+    """
     semaphore = asyncio.Semaphore(SEARCH_CONCURRENCY)
     language = profile.preferred_language
     failed = False
@@ -504,6 +540,8 @@ async def collect_candidates(
         hits = results[target["skill_key"]]
         built = [build_candidate(h, target, weekly_hours, today) for h in hits]
         candidates = [c for c in built if c and c["kind"] not in ("workshop", "event")]
+        open_ones = (oer or {}).get(target["skill_key"], [])
+        candidates += oer_candidates(open_ones, target, weekly_hours, today)
         if not candidates:
             candidates = starter_candidates(target, weekly_hours, today)
             used_starter = used_starter or bool(candidates)
@@ -647,19 +685,18 @@ async def find_for_stage(db: AsyncSession, user: User, stage: Stage) -> dict[str
     existing = list(
         (await db.execute(select(Resource).where(Resource.stage_id == stage.id))).scalars()
     )
-    keep_keys = {
-        (r.skill_key, clean_url_key(r.url))
-        for r in existing
-        if r.status != ResourceStatus.SUGGESTED
-    }
+    # By page, not by skill: one course can teach several skills, and a resource the learner
+    # chose or dismissed must not come back under another skill of the same stage.
+    keep_urls = {clean_url_key(r.url) for r in existing if r.status != ResourceStatus.SUGGESTED}
 
     provider = get_search_provider()
+    oer = await oer_service.by_skill(db, list(by_key))
     per_skill, workshops, used_starter, failed = await collect_candidates(
-        provider, targets, profile, weekly_hours, today
+        provider, targets, profile, weekly_hours, today, oer
     )
 
     def rank(cands: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        fresh = [c for c in cands if (c["skill_key"], clean_url_key(c["url"])) not in keep_keys]
+        fresh = [c for c in cands if clean_url_key(c["url"]) not in keep_urls]
         for c in fresh:
             target = by_key[c["skill_key"]]
             c["score"], c["factors"] = score_candidate(c, target, profile.budget, today)
@@ -692,13 +729,19 @@ async def find_for_stage(db: AsyncSession, user: User, stage: Stage) -> dict[str
         alive_workshops = [c for c in alive_workshops if id(c) in ids]
 
     chosen: list[dict[str, Any]] = []
+    used: set[str] = set()  # each page is listed under one skill only
     for key in by_key:
         top = select_top(
-            [_rescored(c, by_key, profile, today) for c in alive if c["skill_key"] == key],
+            [
+                _rescored(c, by_key, profile, today)
+                for c in alive
+                if c["skill_key"] == key and clean_url_key(c["url"]) not in used
+            ],
             MAX_PER_SKILL,
         )
         if top:
             top[0]["primary"] = True
+        used.update(clean_url_key(c["url"]) for c in top)
         chosen += top
     chosen += select_top(
         [_rescored(c, by_key, profile, today) for c in alive_workshops], MAX_WORKSHOPS
@@ -725,6 +768,7 @@ async def find_for_stage(db: AsyncSession, user: User, stage: Stage) -> dict[str
             "found": len(rows),
             "links_dropped": dropped,
             "used_starter_list": used_starter,
+            "open_resources": sum(1 for c in chosen if c.get("license")),
             "search_failed": failed,
             "ai_notes": ai_used,
         },
@@ -733,6 +777,7 @@ async def find_for_stage(db: AsyncSession, user: User, stage: Stage) -> dict[str
     return {
         "found": len(rows),
         "links_dropped": dropped,
+        "open_resources": sum(1 for c in chosen if c.get("license")),
         "used_starter_list": used_starter,
         "search_failed": failed,
         "resources": rows,
@@ -789,6 +834,18 @@ def _to_row(
             "factors": c["factors"],
             "ai_notes": "why_ai" in c,
             "snippet": c["snippet"],
+            **(
+                {
+                    "oer": {
+                        "key": c["oer_key"],
+                        "license": c["license"],
+                        "license_url": c["license_url"],
+                        "format": c["oer_format"],
+                    }
+                }
+                if c.get("license")
+                else {}
+            ),
         },
     )
 

@@ -58,6 +58,7 @@ Errors use FastAPI's shape: `{"detail": "..."}` with `400/401/403/404/409/410/42
 | GET | `/api/v1/roadmap/stages/{stage_id}/resources` | Saved resources for a stage (`?free=true`). |
 | POST | `/api/v1/roadmap/stages/{stage_id}/resources` | Search, rank and link-check resources for a stage. |
 | PATCH | `/api/v1/resources/{resource_id}` | Set a resource's status: `selected`, `completed`, `dismissed`, `suggested`. |
+| GET | `/api/v1/oer` | Open educational resources library with licence and verification metadata (`?skill=`, `?format=video\|text\|interactive\|mixed`, `?level=beginner\|intermediate\|advanced`). |
 | GET | `/api/v1/approvals` | The user's approval requests (pending, executed, failed, rejected). |
 | GET | `/api/v1/schedule/events` | Calendar events planned in the app. |
 | GET | `/api/v1/checks/{attempt_id}` | A stage-check attempt's result. |

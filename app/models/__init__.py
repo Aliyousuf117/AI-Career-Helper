@@ -16,6 +16,7 @@ from app.models.base import (
     ExperienceKind,
     ExtractionStatus,
     JobMatchStatus,
+    OERFormat,
     OutreachStatus,
     QuizKind,
     RegistrationStatus,
@@ -29,6 +30,7 @@ from app.models.career import AgentTask, AgentToolCall, CVVersion, ProfileVersio
 from app.models.chat import ChatMessage
 from app.models.document import Document
 from app.models.jobs import JobMatch, JobPosting
+from app.models.oer import OERResource, OERResourceSkill
 from app.models.profile import Certificate, Experience, Profile, Project
 from app.models.roadmap import CalendarEvent, Registration, Resource, Roadmap, Stage
 from app.models.skill import Role, RoleSkillRequirement, Skill, UserSkill
@@ -56,6 +58,9 @@ __all__ = [
     "JobMatchStatus",
     "JobPosting",
     "Notification",
+    "OERFormat",
+    "OERResource",
+    "OERResourceSkill",
     "OAuthAccount",
     "OptOutContact",
     "OutreachMessage",

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Open library · {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold">Open educational resources</h1>
+<p class="mt-1 max-w-3xl text-sm text-slate-600">
+  Free courses, textbooks and tutorials released under open licences, so you can use, adapt and share them.
+  Every link and licence was checked on {{ verified_on }}. These also appear next to web results when you find resources for your roadmap.
+</p>
+
+<form method="get" action="/library" class="card mt-5 grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+  <div>
+    <label class="label" for="skill">Skill</label>
+    <select class="input" id="skill" name="skill" onchange="this.form.submit()">
+      <option value="">All skills</option>
+      {% for category, skills in categories.items() %}
+      <optgroup label="{{ category }}">
+        {% for s in skills %}<option value="{{ s.key }}" {% if selected.skill == s.key %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="label" for="format">Format</label>
+    <select class="input" id="format" name="format" onchange="this.form.submit()">
+      <option value="">All formats</option>
+      {% for value, label in formats.items() %}<option value="{{ value.value }}" {% if selected.format == value.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="label" for="level">Level</label>
+    <select class="input" id="level" name="level" onchange="this.form.submit()">
+      <option value="">All levels</option>
+      {% for lv in levels %}<option value="{{ lv.value }}" {% if selected.level == lv.value %}selected{% endif %}>{{ lv.value|title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="flex gap-2">
+    <noscript><button type="submit" class="btn-primary">Filter</button></noscript>
+    {% if selected.skill or selected.format or selected.level %}<a href="/library" class="btn-secondary">Clear</a>{% endif %}
+  </div>
+</form>
+
+<section class="mt-5 grid gap-4 lg:grid-cols-[1fr_20rem]" aria-label="Results">
+  <div>
+    <p class="text-sm text-slate-600" role="status">
+      <span class="font-semibold text-slate-900 tabular-nums">{{ rows|length }}</span> resource{{ "" if rows|length == 1 else "s" }}
+      {% if selected.skill %} for <span class="font-medium text-slate-900">{{ skill_names[selected.skill] }}</span>{% endif %}
+    </p>
+
+    {% if not rows %}
+    <div class="card mt-3"><p class="text-sm text-slate-600">No open resources match these filters. Try another format or level.</p></div>
+    {% endif %}
+
+    <div class="mt-3 grid gap-3 xl:grid-cols-2">
+      {% for r in rows %}
+      <article class="rounded-lg border border-slate-200 bg-white p-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="badge bg-indigo-50 text-indigo-700">{{ formats[r.format] }}</span>
+          <span class="badge bg-slate-100 text-slate-700">{{ r.level.value|title }}</span>
+          <a href="{{ r.license_url }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-emerald-50 text-emerald-700 hover:underline" title="Where the licence is stated">{{ license_label(r.license) }}</a>
+        </div>
+        <h2 class="mt-2 font-semibold leading-snug">
+          <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ r.title }}</a>
+        </h2>
+        <p class="mt-0.5 text-sm text-slate-500">{{ r.provider }} · {{ r.resource_type }}</p>
+        <p class="mt-2 text-sm text-slate-700">{{ r.description }}</p>
+        <p class="mt-2 flex flex-wrap gap-1.5">
+          {% for key in r.skill_keys %}<a href="/library?skill={{ key }}" class="rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:border-indigo-300 hover:text-indigo-700">{{ skill_names.get(key, key) }}</a>{% endfor %}
+        </p>
+        <p class="mt-2 text-xs text-slate-500">
+          Includes {{ r.media|join(", ") }}. {{ r.cost }}. Link checked {{ r.verified_at.strftime("%d %b %Y") }}.
+          {% if r.license_note %}{{ r.license_note }}{% endif %}
+        </p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside class="card h-fit" aria-labelledby="mix-title">
+    <h2 id="mix-title" class="font-semibold">Format and level</h2>
+    <p class="mt-0.5 text-xs text-slate-500">How the resources shown here are spread.</p>
+    <table class="mt-3 w-full text-sm">
+      <caption class="sr-only">Number of resources by format and level</caption>
+      <thead>
+        <tr class="text-xs text-slate-500">
+          <th scope="col" class="pb-1 text-start font-medium">Format</th>
+          {% for lv in levels %}<th scope="col" class="pb-1 text-end font-medium">{{ lv.value[:3]|title }}<span class="sr-only">{{ lv.value[3:] }}</span></th>{% endfor %}
+          <th scope="col" class="pb-1 text-end font-medium">All</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for label, counts in stats.grid %}
+        <tr>
+          <th scope="row" class="py-1.5 text-start font-normal text-slate-700">{{ label }}</th>
+          {% for n in counts %}<td class="py-1.5 text-end tabular-nums {{ 'text-slate-400' if not n else 'text-slate-900' }}">{{ n }}</td>{% endfor %}
+          <td class="py-1.5 text-end font-semibold tabular-nums">{{ counts|sum }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </aside>
+</section>
+
+<p class="mt-8 max-w-3xl text-xs text-slate-500">
+  Open educational resources are learning materials whose licence permits free access, reuse, adaptation and redistribution.
+  Licences marked NC allow reuse for non-commercial purposes only; ShareAlike (SA) asks you to share adaptations under the same licence.
+  Pages can change after they were checked, so please confirm the licence on the source before reusing material.
+</p>
+{% endblock %}

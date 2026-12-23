@@ -20,6 +20,15 @@ templates.env.globals["_"] = gettext
 templates.env.globals["request_lang"] = request_lang
 
 
+def _license_label(code: str | None) -> str:
+    from app.services.oer import license_label  # services import models; keep templating light
+
+    return license_label(code) if code else ""
+
+
+templates.env.filters["license_label"] = _license_label
+
+
 def md_lite(text: str | None) -> Markup:
     """Escape, then allow only **bold**, "- " bullet lists and line breaks (mirrors chat.js)."""
     html: list[str] = []

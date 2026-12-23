@@ -8,6 +8,7 @@
     {% if scheduled %}<span class="badge bg-sky-50 text-sky-700">In my calendar</span>{% endif %}
     {% if done %}<span class="badge bg-emerald-50 text-emerald-700">Finished</span>{% endif %}
     <span class="badge bg-slate-100 text-slate-700">{{ r.kind }}</span>
+    {% if r.license %}<a href="{{ r.license_url }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-emerald-50 text-emerald-700 hover:underline" title="Where the licence is stated">Open licence: {{ r.license|license_label }}</a>{% endif %}
   </div>
   <h4 class="mt-2 font-semibold leading-snug">
     <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ r.title }}</a>
@@ -30,7 +31,7 @@
   <p class="mt-2 text-xs text-slate-500">
     {% if r.url_verified_at %}Link checked {{ r.url_verified_at.strftime("%d %b %Y") }}.
     {% else %}This site blocks automatic checks, so please confirm the page when you open it.{% endif %}
-    {% if r.source == "starter_list" %}From the built-in starter list.{% else %}Found by web search.{% endif %}
+    {% if r.source == "starter_list" %}From the built-in starter list.{% elif r.source == "oer" %}From the open educational resources library.{% else %}Found by web search.{% endif %}
     Score {{ r.score|round|int }}/100.
   </p>
 

@@ -4,6 +4,7 @@ Vercel looks for a callable named `app` or `handler` in api/index.py.
 We import the FastAPI app and re-export it so the @vercel/python runtime
 can wrap it as an ASGI handler.
 """
+
 import sys
 from pathlib import Path
 

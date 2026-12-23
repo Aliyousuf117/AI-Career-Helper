@@ -131,6 +131,15 @@ class Resource(Base, UUIDMixin, TimestampMixin):
     def is_primary(self) -> bool:
         return bool((self.raw or {}).get("primary"))
 
+    @property
+    def license(self) -> str | None:
+        """Open licence code when the resource came from the OER library."""
+        return (self.raw or {}).get("oer", {}).get("license")
+
+    @property
+    def license_url(self) -> str | None:
+        return (self.raw or {}).get("oer", {}).get("license_url")
+
 
 class CalendarEvent(Base, UUIDMixin, TimestampMixin):
     """A study session or workshop slot. Times are stored in UTC; `timezone` is how it was planned.
