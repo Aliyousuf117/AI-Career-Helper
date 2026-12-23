@@ -263,7 +263,11 @@ class Report(FPDF):
         self.ln(1.5)
 
     # ---- tables
-    def table(self, headers: list[str], rows: list[list[str]], widths: list[float],
+    def _line_count(self, text: str, width: float, line_h: float) -> int:
+        lines = self.multi_cell(width, line_h, text, dry_run=True, output="LINES")
+        return len(lines) if isinstance(lines, list) else 1
+
+    def data_table(self, headers: list[str], rows: list[list[str]], widths: list[float],
               size: float = 8, align: list[str] | None = None) -> None:  # fmt: skip
         align = align or ["L"] * len(headers)
         line_h = size * 0.48
@@ -280,8 +284,7 @@ class Report(FPDF):
         self.set_font("Helvetica", "", size)
         for row in rows:
             lines = max(
-                len(self.multi_cell(w - 1.5, line_h, str(v), dry_run=True, output="LINES"))
-                for v, w in zip(row, widths, strict=True)
+                self._line_count(str(v), w - 1.5, line_h) for v, w in zip(row, widths, strict=True)
             )
             height = lines * line_h + 2
             if self.get_y() + height > self.h - self.b_margin:
@@ -545,14 +548,14 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
     notes = doc.get("review_notes", {})
     pdf.h2("Corrections made by verification")
     pdf.para("Where the first recorded value turned out to be wrong, the verified value is used:")
-    pdf.table(
+    pdf.data_table(
         ["Resource", "First recorded", "Verified", "Evidence"],
         [[c["resource"], c["first_recorded"], c["verified"], c["evidence"]]
          for c in notes.get("corrections", [])],
         [46, 30, 42, pdf.body_w - 118],
     )  # fmt: skip
     pdf.h2("Candidates excluded")
-    pdf.table(
+    pdf.data_table(
         ["Resource", "Reason"],
         [[e["title"], e["reason"]] for e in notes.get("excluded", [])],
         [70, pdf.body_w - 70],
@@ -565,7 +568,7 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "skills live in a link table rather than a column; this is what makes the skill "
         "correlations below a simple query."
     )
-    pdf.table(
+    pdf.data_table(
         ["Table", "Holds", "Key columns"],
         [
             ["oer_resources", "One row per resource with all metadata in section 4.",
@@ -587,11 +590,11 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "Each field, its type, meaning and the closest term in Dublin Core (dcterms), LRMI or "
         "schema.org, so the records can be mapped to other OER repositories."
     )
-    pdf.table(["Field", "Type", "Description", "Standard term"],
+    pdf.data_table(["Field", "Type", "Description", "Standard term"],
               [list(m) for m in METADATA], [27, 27, 78, pdf.body_w - 132], size=7.6)  # fmt: skip
     example = next(r for r in resources if r["key"] == "swc-git")
     pdf.h2("Example record", space=70)
-    pdf.table(
+    pdf.data_table(
         ["Field", "Value"],
         [
             ["title", example["title"]], ["provider", example["provider"]],
@@ -667,7 +670,7 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
             category, str(len(items)), str(len(res)), str(len(cat_links)),
             " / ".join(str(fmt[f]) for f in FORMATS), " / ".join(str(lvl[lv]) for lv in LEVELS),
         ])  # fmt: skip
-    pdf.table(
+    pdf.data_table(
         ["Category", "Skills", "Resources", "Skill links", "Video / Text / Inter. / Mixed",
          "Beg. / Int. / Adv."],
         rows, [30, 16, 22, 22, 50, pdf.body_w - 140], align=["L", "C", "C", "C", "C", "C"],
@@ -740,7 +743,7 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
             if pdf.get_y() > pdf.h - 40:
                 pdf.add_page()
             pdf.cell(0, 6, f"{s['name']}  ({len(entries)})", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-            pdf.table(
+            pdf.data_table(
                 ["Title", "Provider", "Level", "Format", "Licence"],
                 [[r["title"], r["provider"], LEVEL_NAMES[r["level"]], FORMAT_NAMES[r["format"]],
                   LICENSE_LABELS[r["license"]]] for r in entries],
