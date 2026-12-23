@@ -46,6 +46,13 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     claude_model: str = "claude-opus-5-5"
 
+    # --- Local model via Ollama (no key; data stays on this machine) ---
+    llm_provider: Literal["anthropic", "ollama"] = "anthropic"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.1"
+    ollama_num_ctx: int = 8192  # context window; Ollama's default is too short for the coach
+    ollama_timeout_seconds: float = 300.0  # local models are slow on small GPUs
+
     # --- OAuth providers ---
     linkedin_client_id: str = ""
     linkedin_client_secret: str = ""

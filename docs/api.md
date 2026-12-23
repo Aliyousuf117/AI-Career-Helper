@@ -51,7 +51,7 @@ Errors use FastAPI's shape: `{"detail": "..."}` with `400/401/403/404/409/410/42
 | GET | `/api/v1/me/projects` | List projects. |
 | POST | `/api/v1/me/projects` | Add a project. |
 | DELETE | `/api/v1/me/projects/{project_id}` | Delete a project. |
-| POST | `/api/v1/chat/messages` | Send a message to the coach; the reply streams back as Server-Sent Events. Needs `ANTHROPIC_API_KEY`. |
+| POST | `/api/v1/chat/messages` | Send a message to the coach; the reply streams back as Server-Sent Events. Needs `ANTHROPIC_API_KEY` or `LLM_PROVIDER=ollama`. |
 | GET | `/api/v1/roadmap` | The active roadmap with its three stages and gap report. |
 | POST | `/api/v1/roadmap` | Run the gap analysis and build a new roadmap (`role_key`, `weekly_hours`). |
 | GET | `/api/v1/roadmap/gaps` | Gap analysis only (`?role_key=`), nothing saved. |

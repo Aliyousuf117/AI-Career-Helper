@@ -138,6 +138,9 @@ async def _loop(db: AsyncSession, user: User, task: AgentTask) -> None:
         except anthropic.APIError as exc:
             await _finish(db, task, "failed", error=llm.friendly_error(exc))
             return
+        except llm.LLMError as exc:
+            await _finish(db, task, "failed", error=str(exc))
+            return
         if final.stop_reason == "refusal":
             await _finish(db, task, "failed", error="The agent can't help with that request.")
             return

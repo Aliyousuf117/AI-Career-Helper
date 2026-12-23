@@ -453,6 +453,10 @@ async def run_turn(user_id: str, text: str) -> AsyncIterator[Event]:
             except ValueError:
                 yield {"type": "error", "message": "The AI reply was malformed. Please resend."}
                 return
+            except llm.LLMError as exc:
+                logger.warning("Chat turn failed for user %s: %s", user_id, exc)
+                yield {"type": "error", "message": str(exc)}
+                return
 
             if final.stop_reason == "refusal":
                 yield {"type": "error", "message": "The coach can't help with that request."}

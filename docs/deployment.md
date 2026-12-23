@@ -71,6 +71,28 @@ one with a comment. A test fails if a setting is missing from that file.
 | `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
 | `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process |
 
+### Local AI with Ollama (Llama 3.1)
+
+Instead of Claude, every AI feature can run on a local model through [Ollama](https://ollama.com),
+with no API key and no data leaving the computer:
+
+1. Install Ollama (Windows: `winget install Ollama.Ollama`) and download the model:
+   `ollama pull llama3.1` (about 4.9 GB). Keep Ollama running (tray icon or `ollama serve`).
+2. In `.env`: `LLM_PROVIDER=ollama` (optionally `OLLAMA_MODEL`, `OLLAMA_BASE_URL`,
+   `OLLAMA_NUM_CTX`, `OLLAMA_TIMEOUT_SECONDS`), then restart the app. `/api/v1/health` shows
+   `"llm_provider": "ollama"`.
+
+All calls still go through `app/agents/llm.py`; `app/agents/ollama.py` translates them to
+Ollama's `/api/chat` (JSON-schema output for structured answers, tool calls for the coach and the
+career agent). The grounding checks, approvals and template fallbacks are unchanged, and if Ollama
+is stopped the features fall back exactly as they do without a Claude key.
+
+Limits: this is for running on your own computer. A hosted deployment such as Vercel can't reach a
+model on your laptop (don't expose Ollama to the internet to make it). The 8B model is much weaker
+than Claude, so more answers are rejected by the grounding checks and fall back to templates; and
+Claude-only options (effort, refusal fallback) don't apply. Llama 3.1 is under the Llama 3.1
+Community License.
+
 ### Google and LinkedIn sign-in
 
 Each button appears once its two keys are set (in development an unconfigured one shows greyed out).

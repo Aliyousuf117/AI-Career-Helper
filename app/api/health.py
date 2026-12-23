@@ -21,6 +21,10 @@ async def health(db: DB) -> dict:
         "env": settings.app_env,
         "claude_model": settings.claude_model,
         "claude_configured": bool(settings.anthropic_api_key),
+        "llm_provider": settings.llm_provider,
+        "llm_model": settings.ollama_model
+        if settings.llm_provider == "ollama"
+        else settings.claude_model,
         "linkedin_oauth": settings.linkedin_enabled,
         "google_oauth": settings.google_enabled,
         "code_checker": "container" if settings.sandbox_socket else "local",

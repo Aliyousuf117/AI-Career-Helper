@@ -1,8 +1,9 @@
-"""Single entry point for every Claude call.
+"""Single entry point for every AI call (Claude, or a local model through Ollama).
 
 All model/key handling, refusal fallbacks, error translation and prompt loading live
 here, so the rest of the app (and the tests, which monkeypatch `open_stream` and
-`parse_structured`) never touch the SDK directly.
+`parse_structured`) never touch the SDK directly. LLM_PROVIDER=ollama sends the same
+calls to a local model (see `app/agents/ollama.py`); callers don't change.
 """
 
 from __future__ import annotations
@@ -15,14 +16,12 @@ import anthropic
 from anthropic import AsyncAnthropic
 from pydantic import BaseModel
 
+from app.agents import ollama
+from app.agents.errors import LLMError
 from app.core.config import get_settings
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 T = TypeVar("T", bound=BaseModel)
-
-
-class LLMError(Exception):
-    """A Claude call failed; `str(exc)` is safe to show to the user."""
 
 
 @lru_cache
@@ -38,13 +37,19 @@ def get_client() -> AsyncAnthropic:
     return AsyncAnthropic(**kwargs)
 
 
+def uses_ollama() -> bool:
+    return get_settings().llm_provider == "ollama"
+
+
 def model_name() -> str:
-    """The model id from the `CLAUDE_MODEL` env var (default: claude-opus-5-5)."""
-    return get_settings().claude_model
+    """CLAUDE_MODEL (default claude-opus-5-5), or OLLAMA_MODEL with LLM_PROVIDER=ollama."""
+    settings = get_settings()
+    return settings.ollama_model if uses_ollama() else settings.claude_model
 
 
 def llm_configured() -> bool:
-    return bool(get_settings().anthropic_api_key)
+    """Whether AI features are on: a Claude key, or a local model via Ollama (no key)."""
+    return uses_ollama() or bool(get_settings().anthropic_api_key)
 
 
 @lru_cache
@@ -92,7 +97,12 @@ def friendly_error(exc: anthropic.APIError) -> str:
 
 
 def open_stream(**params: Any) -> Any:
-    """Start a streaming Messages request; use as `async with open_stream(...) as s:`."""
+    """Start a streaming Messages request; use as `async with open_stream(...) as s:`.
+
+    With Ollama, a failure raises LLMError (its message is safe to show).
+    """
+    if uses_ollama():
+        return ollama.open_stream(**params)
     model = model_name()
     return get_client().beta.messages.stream(model=model, **_fallback_params(model), **params)
 
@@ -106,6 +116,10 @@ async def parse_structured(
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium",
 ) -> T:
     """One structured-output call, validated against a Pydantic schema."""
+    if uses_ollama():  # raises OllamaError, a kind of LLMError
+        return await ollama.parse_structured(
+            schema, system=system, content=content, max_tokens=max_tokens
+        )
     model = model_name()
     try:
         response = await get_client().beta.messages.parse(
