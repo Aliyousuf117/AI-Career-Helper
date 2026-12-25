@@ -1,7 +1,8 @@
 # Setup and deployment
 
-Two supported ways to run the app: **locally** with Python (SQLite, quickest for development and
-demos) and with **Docker Compose** (PostgreSQL, the isolated code checker, closest to production).
+Three supported ways to run the app: **locally** with Python (SQLite, quickest for development and
+demos), with **Docker Compose** (PostgreSQL, the isolated code checker), and **on Vercel** with a
+hosted PostgreSQL database (the live site).
 
 ## 1. Local (Windows, macOS, Linux)
 
@@ -61,7 +62,10 @@ one with a comment. A test fails if a setting is missing from that file.
 | `TOKEN_ENCRYPTION_KEY` | Production | Fernet key for OAuth tokens at rest. Generate: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
 | `APP_ENV` | Production | `production` turns on Secure cookies and the checks above |
 | `BASE_URL` | OAuth | Public URL; OAuth redirects are built from it |
-| `DATABASE_URL` | | SQLite (`sqlite+aiosqlite:///./data/dev.db`) or PostgreSQL (`postgresql+asyncpg://...`) |
+| `DATABASE_URL` | Production | SQLite (`sqlite+aiosqlite:///./data/dev.db`) or PostgreSQL. A provider's own address (`postgres://...?sslmode=require`) works as it is; the server's certificate is then checked |
+| `DB_POOL` | Serverless hosts | `false` opens a connection per request, which a provider's connection pooler needs |
+| `AUTO_MIGRATE` | Hosts without a release step | `true` updates the tables, skills, roles and library when a new release starts |
+| `UPLOAD_STORAGE` | Hosts without a permanent disk | `database` keeps uploaded files next to the accounts instead of in `UPLOAD_DIR` |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | AI features | Without a key every feature uses its deterministic path |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in, Calendar, Gmail | Redirect `{BASE_URL}/auth/google/callback`; enable the Calendar and Gmail APIs |
 | `TAVILY_API_KEY` | Live resource search | Otherwise the starter list |
@@ -100,8 +104,23 @@ Register both redirect URLs, local and public, for example
 On Vercel, add the keys as encrypted Production variables (`vercel env add GOOGLE_CLIENT_ID
 production --sensitive`, the same for the secret) and redeploy; `BASE_URL` must be the public address.
 
-The skill taxonomy (skills and roles) loads itself at startup when the database lacks it, so a
-fresh deployment, such as each new Vercel instance, works without running `scripts.seed`.
+### Vercel with a permanent database
+
+`vercel.json` holds the settings that aren't secret: `AUTO_MIGRATE=true`, `DB_POOL=false`,
+`UPLOAD_STORAGE=database` and `MAX_UPLOAD_MB=4` (Vercel refuses requests over 4.5 MB). The database
+itself comes from the environment:
+
+1. Create a PostgreSQL database and connect it to the project for **Production**, for example Neon
+   from the Vercel Marketplace (`vercel integration add neon`), in the region the functions run in
+   (`iad1`). This adds `DATABASE_URL`. Never copy that value into the repository.
+2. Deploy. The first server to start creates the tables and loads the skills, roles and library;
+   the same step brings an existing database up to date on every later release
+   (`app/services/db_update.py`). Servers that start together wait for each other, a failed update
+   is undone as a whole, and a rolled-back release leaves a newer database alone.
+3. Open `/api/v1/health`: it must show `"database": "postgresql"`.
+
+Without `DATABASE_URL` the app refuses to start on Vercel, because a SQLite file there disappears
+together with the server and every account in it.
 
 - **Google:** Google Cloud Console → APIs & Services → OAuth consent screen (External; add yourself
   as a test user while it is in testing) → Credentials → Create OAuth client ID → *Web application*
@@ -130,16 +149,17 @@ How accounts are matched:
 - [ ] Behind a reverse proxy, set `FORWARDED_ALLOW_IPS` to the proxy's address so Uvicorn trusts its
       `X-Forwarded-For`. The app never reads that header itself, so a client can't forge its IP to
       get around rate limits.
-- [ ] PostgreSQL, `AUTO_CREATE_TABLES=false`, `alembic upgrade head` on each release (the Docker
-      image does this on start). A persistent database is also what keeps people logged in: the
-      login cookies last `REFRESH_TOKEN_DAYS` (30, renewed on every visit), but on a host whose
-      database resets (SQLite in `/tmp` on Vercel) the account itself disappears at each restart.
+- [ ] PostgreSQL, `AUTO_CREATE_TABLES=false`, and the migrations on each release: the Docker image
+      runs `alembic upgrade head` on start, Vercel uses `AUTO_MIGRATE=true`. A permanent database is
+      also what keeps people logged in: the login cookies last `REFRESH_TOKEN_DAYS` (30, renewed on
+      every visit), but the account has to exist when they come back.
 - [ ] Run a single web process (one Uvicorn worker): rate limits and the scheduler live in memory.
       Scaling out needs a shared store (for example Redis) first.
 - [ ] Keep the `sandbox` service; don't set `SANDBOX_SOCKET` empty on a public server.
 - [ ] OAuth redirect URIs registered for the public `BASE_URL`; for Google, the app's consent screen
       published or test users added.
-- [ ] Back up the database and the `uploads` volume.
+- [ ] Back up the database and the `uploads` volume (with `UPLOAD_STORAGE=database` the files are in the
+      database backup).
 - [ ] Real keys only in the server's environment, never in the repository (`.env` is git-ignored).
 
 ## 5. Continuous integration
@@ -149,6 +169,7 @@ How accounts are matched:
 | Job | Steps |
 |---|---|
 | test | ruff lint and format check, mypy, `alembic upgrade head` + `alembic check` on a fresh database, pytest with coverage, the evaluation script (fails on any duplicate send) with its report in the run summary |
+| postgres | The migrations and the whole test suite again on PostgreSQL. To do the same on your computer, set `TEST_DATABASE_URL` to an empty scratch database (its tables are dropped) |
 | css | `npm ci && npm run build:css`, then fails if `app/static/css/tailwind.css` differs from the committed file |
 | docker | `docker compose config`, image build, then starts the code checker with `--network none` and checks that learner code can't open a connection |
 

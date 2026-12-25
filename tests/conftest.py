@@ -1,7 +1,8 @@
 """Shared pytest fixtures.
 
 Environment variables are set *before* any `app` import so the cached settings
-and the engine use an in-memory SQLite database.
+and the engine use an in-memory SQLite database. To run the same tests on PostgreSQL, as the
+live site does, set TEST_DATABASE_URL to an empty scratch database (every table is dropped).
 """
 
 from __future__ import annotations
@@ -10,7 +11,10 @@ import os
 
 os.environ["APP_ENV"] = "test"
 os.environ["DEBUG"] = "false"
-os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+os.environ["DB_POOL"] = "false"  # each test has its own event loop, so no shared connections
+os.environ["AUTO_MIGRATE"] = "false"
+os.environ["UPLOAD_STORAGE"] = "disk"
 os.environ["AUTO_CREATE_TABLES"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-0123456789abcdef"
 os.environ["ANTHROPIC_API_KEY"] = ""
@@ -21,19 +25,28 @@ from collections.abc import AsyncIterator  # noqa: E402
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 
 from app.core.database import SessionLocal, engine  # noqa: E402
 from app.core.rate_limit import reset_rate_limits  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Base  # noqa: E402
 
+_tables_ready = False
+
 
 @pytest.fixture(autouse=True)
 async def _fresh_db() -> AsyncIterator[None]:
-    """Recreate all tables for every test, and reset rate limits."""
+    """Empty tables for every test, and reset rate limits."""
+    global _tables_ready
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-        await conn.run_sync(Base.metadata.create_all)
+        if _tables_ready and conn.dialect.name == "postgresql":  # much faster than recreating
+            deletes = (f'DELETE FROM "{t.name}";' for t in reversed(Base.metadata.sorted_tables))
+            await conn.execute(text(f"DO $$ BEGIN {' '.join(deletes)} END $$"))
+        else:
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.run_sync(Base.metadata.create_all)
+            _tables_ready = True
     reset_rate_limits()
     yield
 

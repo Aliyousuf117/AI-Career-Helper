@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from sqlalchemy import text
 
 from app.core.config import get_settings
+from app.core.database import engine
 from app.core.deps import DB
 
 router = APIRouter(prefix="/api/v1", tags=["health"])
@@ -19,6 +20,7 @@ async def health(db: DB) -> dict:
         "status": "ok",
         "app": settings.app_name,
         "env": settings.app_env,
+        "database": engine.dialect.name,
         "claude_model": settings.claude_model,
         "claude_configured": bool(settings.anthropic_api_key),
         "llm_provider": settings.llm_provider,

@@ -19,6 +19,7 @@ SQLAlchemy[asyncio]>=2.0.36
 alembic>=1.13
 aiosqlite>=0.20
 asyncpg>=0.29
+certifi>=2024.7        # checks the certificate of a hosted database
 
 # --- Auth / security ---
 PyJWT>=2.9

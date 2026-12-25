@@ -1,10 +1,11 @@
-"""Uploaded documents (CVs, certificates) and their extraction results."""
+"""Uploaded documents (CVs, certificates), their extraction results and, on hosts without a
+permanent disk, the files themselves."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import JSON, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Enum, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, DocumentKind, ExtractionStatus, TimestampMixin, UUIDMixin
@@ -30,3 +31,15 @@ class Document(Base, UUIDMixin, TimestampMixin):
     extracted_text: Mapped[str | None] = mapped_column(Text)
     extracted_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class DocumentFile(Base):
+    """The bytes of a document when `UPLOAD_STORAGE=database`. Kept apart from `documents` so
+    listing documents never loads them; deleted together with the document or the account."""
+
+    __tablename__ = "document_files"
+
+    document_id: Mapped[str] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)

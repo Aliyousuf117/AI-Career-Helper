@@ -19,7 +19,7 @@ flowchart LR
       Approvals["services/approvals<br/>Approval Queue"]
     end
     Sandbox["sandbox container<br/>code checks<br/>no network, no secrets"]
-    DB[("SQLite (dev)<br/>PostgreSQL (Docker)")]
+    DB[("SQLite (dev)<br/>PostgreSQL (live site, Docker)")]
     Claude[["Claude API"]]
     Ext[["Tavily search · Arbeitnow / Adzuna / JSearch<br/>Google Calendar · Gmail · workshop sites"]]
     OAuth[["LinkedIn OpenID Connect<br/>Google OAuth 2.0"]]
@@ -161,6 +161,13 @@ How the important things are represented:
 
 The cycle `job_matches.cv_version_id` <-> `cv_versions.job_match_id` uses a named foreign key with
 `use_alter`, so both SQLite and PostgreSQL can create and drop the tables.
+
+- **Uploaded files.** On disk by default; with `UPLOAD_STORAGE=database` (Vercel, which has no
+  permanent disk) the bytes are in `document_files`, one row per document, and go when the document
+  or the account is deleted.
+- **Releases.** `app_state` stores a fingerprint of the tables and built-in lists. With
+  `AUTO_MIGRATE=true` a starting server compares it and, only when it differs, runs the migrations
+  and reloads skills, roles and the library in one locked transaction (`app/services/db_update.py`).
 
 ## Code-check isolation
 

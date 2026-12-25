@@ -1,8 +1,9 @@
 """Document upload, text extraction and CV -> profile import (with user confirmation).
 
-Pipeline: validate bytes -> store under uploads/<user_id>/ -> extract text (PDF, DOCX,
-TXT, image OCR) -> structured extraction (Claude, or keyword matching when no API key)
--> the user reviews and picks what to save -> `apply_extraction` writes the records.
+Pipeline: validate bytes -> store under uploads/<user_id>/, or in the database with
+UPLOAD_STORAGE=database -> extract text (PDF, DOCX, TXT, image OCR) -> structured extraction
+(Claude, or keyword matching when no API key) -> the user reviews and picks what to save ->
+`apply_extraction` writes the records.
 Extracted text is treated as untrusted data throughout.
 """
 
@@ -25,7 +26,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents import llm
 from app.core.config import get_settings
-from app.models import Document, DocumentKind, ExtractionStatus, SkillLevel, SkillSource, User
+from app.models import (
+    Document,
+    DocumentFile,
+    DocumentKind,
+    ExtractionStatus,
+    SkillLevel,
+    SkillSource,
+    User,
+)
 from app.schemas.cv import CVExtraction
 from app.schemas.profile import CertificateIn, ExperienceIn, ProjectIn
 from app.services import onboarding, profile_service, taxonomy_service
@@ -44,6 +53,7 @@ CONTENT_TYPES = {
     "jpg": "image/jpeg",
     "jpeg": "image/jpeg",
 }
+IN_DATABASE = "database:"  # `storage_path` prefix of files kept in `document_files`
 _url = TypeAdapter(HttpUrl)
 
 
@@ -118,24 +128,49 @@ async def store_document(
     ).scalar_one_or_none()
     if existing is not None:
         return existing, False
-    path = _user_dir(user.id) / f"{uuid.uuid4().hex}.{ext}"
-    await asyncio.to_thread(path.write_bytes, data)
+    name = f"{uuid.uuid4().hex}.{ext}"
+    in_database = get_settings().upload_storage == "database"
+    if in_database:
+        storage_path = IN_DATABASE + name
+    else:
+        path = _user_dir(user.id) / name
+        await asyncio.to_thread(path.write_bytes, data)
+        storage_path = str(path)
     doc = Document(
         user_id=user.id,
         kind=kind,
         original_filename=Path(filename).name[:255] or f"upload.{ext}",
         content_type=CONTENT_TYPES[ext],
         size_bytes=len(data),
-        storage_path=str(path),
+        storage_path=storage_path,
         sha256=digest,
     )
     db.add(doc)
+    if in_database:
+        await db.flush()  # gives the document its id
+        db.add(DocumentFile(document_id=doc.id, content=data))
     await log_action(
         db, "document.uploaded", user_id=user.id, entity_type="document", details={"ext": ext}
     )
     await db.commit()
     await db.refresh(doc)
     return doc, True
+
+
+async def read_file(db: AsyncSession, doc: Document) -> bytes | None:
+    """The stored file, or None when it's gone. On disk, only from inside the upload folder."""
+    if doc.storage_path.startswith(IN_DATABASE):
+        content: bytes | None = await db.scalar(
+            select(DocumentFile.content).where(DocumentFile.document_id == doc.id)
+        )
+        return content
+
+    def _from_disk() -> bytes | None:
+        path = Path(doc.storage_path).resolve()
+        inside = path.is_relative_to(get_settings().upload_dir.resolve())
+        return path.read_bytes() if inside and path.is_file() else None
+
+    return await asyncio.to_thread(_from_disk)
 
 
 async def list_documents(db: AsyncSession, user: User) -> list[Document]:
@@ -156,7 +191,8 @@ async def delete_document(db: AsyncSession, user: User, doc_id: str) -> bool:
     doc = await get_document(db, user, doc_id)
     if doc is None:
         return False
-    await asyncio.to_thread(Path(doc.storage_path).unlink, missing_ok=True)
+    if not doc.storage_path.startswith(IN_DATABASE):  # that copy goes with the document row
+        await asyncio.to_thread(Path(doc.storage_path).unlink, missing_ok=True)
     await db.delete(doc)
     await log_action(db, "document.deleted", user_id=user.id, entity_type="document")
     await db.commit()
@@ -164,29 +200,28 @@ async def delete_document(db: AsyncSession, user: User, doc_id: str) -> bool:
 
 
 # ---------------------------------------------------------------- text extraction
-def extract_text(path: Path) -> str:
-    """Plain text from a stored document (blocking; run in a thread)."""
-    ext = path.suffix.lower().lstrip(".")
+def extract_text(data: bytes, ext: str) -> str:
+    """Plain text from a document's bytes (blocking; run in a thread)."""
     if ext == "pdf":
         import pdfplumber
 
-        with pdfplumber.open(path) as pdf:
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
             if len(pdf.pages) > MAX_PDF_PAGES:
                 raise DocumentError(f"PDFs longer than {MAX_PDF_PAGES} pages aren't supported.")
             text = "\n".join(page.extract_text() or "" for page in pdf.pages)
     elif ext == "docx":
         import docx
 
-        document = docx.Document(str(path))
+        document = docx.Document(io.BytesIO(data))
         parts = [p.text for p in document.paragraphs]
         for table in document.tables:
             for row in table.rows:
                 parts.append(" | ".join(cell.text for cell in row.cells))
         text = "\n".join(parts)
     elif ext == "txt":
-        text = path.read_text(encoding="utf-8")
+        text = data.decode("utf-8")
     else:
-        text = _ocr(path)
+        text = _ocr(data)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     if not text:
@@ -199,14 +234,14 @@ def extract_text(path: Path) -> str:
     return text
 
 
-def _ocr(path: Path) -> str:
+def _ocr(data: bytes) -> str:
     try:
         import pytesseract
         from PIL import Image
     except ImportError as exc:  # pragma: no cover - packages are in requirements
         raise DocumentError("Image OCR is not installed on this server.") from exc
     try:
-        with Image.open(path) as img:
+        with Image.open(io.BytesIO(data)) as img:
             return str(pytesseract.image_to_string(img))
     except pytesseract.TesseractNotFoundError as exc:
         raise DocumentError(
@@ -271,7 +306,11 @@ async def _postprocess(db: AsyncSession, extraction: CVExtraction, text: str) ->
 async def run_extraction(db: AsyncSession, user: User, doc: Document) -> Document:
     """Extract text + structure and store the proposal on the document (nothing applied yet)."""
     try:
-        text = await asyncio.to_thread(extract_text, Path(doc.storage_path))
+        content = await read_file(db, doc)
+        if content is None:
+            raise DocumentError("This file is no longer stored here. Upload it again.")
+        ext = Path(doc.storage_path).suffix.lstrip(".")
+        text = await asyncio.to_thread(extract_text, content, ext)
         doc.extracted_text = text
         if llm.llm_configured():
             extraction = await _llm_extract(db, text)

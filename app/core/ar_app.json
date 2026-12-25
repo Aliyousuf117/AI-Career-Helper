@@ -1232,6 +1232,7 @@
   "Your account and all data have been deleted.": "حُذف حسابك وجميع بياناته.",
   "New password must be at least 8 characters.": "يجب ألا تقل كلمة المرور الجديدة عن 8 أحرف.",
   "Something went wrong while reading this file. Try another format.": "حدث خطأ أثناء قراءة هذا الملف. جرّب صيغة أخرى.",
+  "This file is no longer stored here. Upload it again.": "لم يعد هذا الملف محفوظًا هنا. ارفعه مرة أخرى.",
   "The code checker isn't available right now. Try again in a minute.": "مصحّح الكود غير متاح الآن. حاول مرة أخرى بعد دقيقة.",
   "Your code is too long (limit 20,000 characters).": "الكود الخاص بك طويل جدًا (الحد 20,000 حرف).",
   "Your code stopped the test run (it may have used too much memory or exited).": "أوقف الكود الخاص بك تشغيل الاختبارات (ربما استهلك ذاكرة كبيرة أو أنهى التشغيل).",

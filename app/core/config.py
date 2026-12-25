@@ -6,6 +6,7 @@ All secrets come from the environment. Nothing is hard-coded. Use
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -23,6 +24,7 @@ class Settings(BaseSettings):
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,  # a startup error must never print keys or passwords
     )
 
     # --- App ---
@@ -35,7 +37,15 @@ class Settings(BaseSettings):
     auto_create_tables: bool = True
 
     # --- Database ---
+    # SQLite for one computer, PostgreSQL for a hosted site. A provider's own
+    # `postgres://...?sslmode=require` address works as it is.
     database_url: str = "sqlite+aiosqlite:///./data/dev.db"
+    # False on serverless hosts: a connection per request instead of a pool kept in the app,
+    # which is also what a transaction-mode pooler (Neon, PgBouncer) needs.
+    db_pool: bool = True
+    # Update the tables and the built-in lists (skills, roles, library) when a new release
+    # starts, for hosts with no release step of their own.
+    auto_migrate: bool = False
 
     # --- Auth ---
     access_token_minutes: int = 60
@@ -92,6 +102,16 @@ class Settings(BaseSettings):
     # --- Uploads ---
     upload_dir: Path = PROJECT_ROOT / "uploads"
     max_upload_mb: int = 10
+    # "database" keeps the files next to the accounts, for hosts without a permanent disk.
+    upload_storage: Literal["disk", "database"] = "disk"
+
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, v: str) -> str:
+        for scheme in ("postgres://", "postgresql://"):
+            if v.startswith(scheme):
+                return "postgresql+asyncpg://" + v.removeprefix(scheme)
+        return v
 
     @field_validator("upload_dir", mode="before")
     @classmethod
@@ -103,6 +123,13 @@ class Settings(BaseSettings):
     def _no_dev_secret_in_production(self) -> Settings:
         if self.app_env == "production" and self.secret_key in PLACEHOLDER_SECRETS:
             raise ValueError("Set SECRET_KEY to a long random value before running in production.")
+        return self
+
+    @model_validator(mode="after")
+    def _no_temporary_database_on_vercel(self) -> Settings:
+        # A SQLite file there disappears with the server: better no start than lost accounts.
+        if os.environ.get("VERCEL") and self.database_url.startswith("sqlite"):
+            raise ValueError("Set DATABASE_URL to a PostgreSQL database before running on Vercel.")
         return self
 
     # --- Derived helpers ---

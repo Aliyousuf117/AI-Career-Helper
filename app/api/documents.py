@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import asyncio
-from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.agents import llm
 from app.core.config import get_settings
@@ -114,30 +113,20 @@ async def apply_document(doc_id: str, request: Request, user: CurrentUser, db: D
 INLINE_TYPES = {"application/pdf", "image/png", "image/jpeg"}
 
 
-def _stored_file(storage_path: str) -> Path | None:
-    """The file on disk, only if it exists inside the upload folder."""
-    root = get_settings().upload_dir.resolve()
-    path = Path(storage_path).resolve()
-    return path if path.is_relative_to(root) and path.is_file() else None
-
-
 @router.get("/documents/{doc_id}/file")
-async def document_file(doc_id: str, user: CurrentUser, db: DB) -> FileResponse:
+async def document_file(doc_id: str, user: CurrentUser, db: DB) -> Response:
     doc = await doc_service.get_document(db, user, doc_id)
-    path = await asyncio.to_thread(_stored_file, doc.storage_path) if doc else None
-    if doc is None or path is None:
+    content = await doc_service.read_file(db, doc) if doc else None
+    if doc is None or content is None:
         raise HTTPException(status_code=404, detail="File not found")
-    inline = doc.content_type in INLINE_TYPES
-    headers = {"Cache-Control": "private, no-store"}
+    disposition = "inline" if doc.content_type in INLINE_TYPES else "attachment"
+    headers = {
+        "Cache-Control": "private, no-store",
+        "Content-Disposition": f"{disposition}; filename*=utf-8''{quote(doc.original_filename)}",
+    }
     if doc.content_type != "application/pdf":  # the browser's PDF viewer won't run sandboxed
         headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; sandbox"
-    return FileResponse(
-        path,
-        media_type=doc.content_type,
-        filename=doc.original_filename,
-        content_disposition_type="inline" if inline else "attachment",
-        headers=headers,
-    )
+    return Response(content, media_type=doc.content_type, headers=headers)
 
 
 @router.delete("/documents/{doc_id}")

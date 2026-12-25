@@ -2,27 +2,59 @@
 
 Supports SQLite (dev / tests) and PostgreSQL (production) through the
 `DATABASE_URL` setting. The `get_db` dependency yields one session per request.
+Set `DB_POOL=false` on serverless hosts (see `build_engine`).
 """
 
 from __future__ import annotations
 
+import ssl
+import uuid
 from collections.abc import AsyncIterator
 from typing import Any
 
+import certifi
 from sqlalchemy import event
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 
 from app.core.config import PROJECT_ROOT, get_settings
 
 
-def build_engine(url: str) -> AsyncEngine:
-    """Create an async engine, normalising sqlite paths and pooling."""
+def _postgres(url: str, pool: bool) -> tuple[URL, dict[str, Any]]:
+    """Address and engine options for asyncpg, which doesn't know libpq's URL parameters."""
+    address = make_url(url)
+    connect_args: dict[str, Any] = {}
+    sslmode = address.query.get("sslmode")
+    if sslmode in ("require", "verify-ca", "verify-full"):
+        # Encrypted and with the server's certificate checked. That check also stands in for
+        # `channel_binding`, which asyncpg can't do.
+        connect_args["ssl"] = ssl.create_default_context(cafile=certifi.where())
+    elif sslmode:
+        connect_args["ssl"] = sslmode
+    address = address.difference_update_query(["sslmode", "channel_binding"])
+    if pool:
+        return address, {"connect_args": connect_args, "pool_pre_ping": True}
+    # Behind a transaction-mode pooler the next statement may reach another server session,
+    # so nothing prepared is reused and names never collide.
+    connect_args |= {
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+        "prepared_statement_name_func": lambda: f"__asyncpg_{uuid.uuid4().hex}__",
+    }
+    return address, {"connect_args": connect_args, "poolclass": NullPool}
+
+
+def build_engine(url: str, *, pool: bool = True) -> AsyncEngine:
+    """Create an async engine, normalising sqlite paths, PostgreSQL options and pooling."""
+    if url.startswith("postgresql"):
+        address, options = _postgres(url, pool)
+        return create_async_engine(address, **options)
     kwargs: dict[str, Any] = {"echo": False}
     if url.startswith("sqlite"):
         # Make relative sqlite paths resolve from the project root regardless of CWD.
@@ -47,7 +79,7 @@ def build_engine(url: str) -> AsyncEngine:
     return eng
 
 
-engine: AsyncEngine = build_engine(get_settings().database_url)
+engine: AsyncEngine = build_engine(get_settings().database_url, pool=get_settings().db_pool)
 SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

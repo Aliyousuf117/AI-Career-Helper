@@ -305,7 +305,8 @@ async def eval_cvs(cvs: list[dict[str, Any]]) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         async with SessionLocal() as db:
             for cv in cvs:
-                text = documents.extract_text(write_cv(cv, Path(tmp)))
+                path = write_cv(cv, Path(tmp))
+                text = documents.extract_text(path.read_bytes(), path.suffix.lstrip("."))
                 data = await documents._postprocess(db, empty, text)
                 found = {s["skill_key"] for s in data["skills"]}
                 truth = set(cv["skills"])

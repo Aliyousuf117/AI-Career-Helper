@@ -27,10 +27,13 @@
   ],
   "env": {
     "APP_ENV": "production",
-    "AUTO_CREATE_TABLES": "true",
+    "AUTO_CREATE_TABLES": "false",
+    "AUTO_MIGRATE": "true",
+    "DB_POOL": "false",
     "SCHEDULER_ENABLED": "false",
     "REGISTRATION_ENABLED": "false",
-    "DATABASE_URL": "sqlite+aiosqlite:////tmp/aich.db",
-    "UPLOAD_DIR": "/tmp/uploads"
+    "UPLOAD_STORAGE": "database",
+    "UPLOAD_DIR": "/tmp/uploads",
+    "MAX_UPLOAD_MB": "4"
   }
 }

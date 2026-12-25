@@ -84,8 +84,9 @@ See [.env.example](.env.example). The important ones:
 |----------|---------|
 | `SECRET_KEY` | Signs JWTs and the session cookie. Use a long random value. |
 | `TOKEN_ENCRYPTION_KEY` | Fernet key that encrypts OAuth tokens at rest. Required in production. |
-| `DATABASE_URL` | `sqlite+aiosqlite:///./data/dev.db` or `postgresql+asyncpg://…` |
+| `DATABASE_URL` | `sqlite+aiosqlite:///./data/dev.db`, or a PostgreSQL address (a provider's own `postgres://…` works). |
 | `AUTO_CREATE_TABLES` | `true` for local dev. Set `false` and use Alembic in production. |
+| `AUTO_MIGRATE`, `DB_POOL`, `UPLOAD_STORAGE` | For hosts such as Vercel: update the database when a release starts, one connection per request, uploaded files kept in the database. See [Setup and deployment](docs/deployment.md). |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Claude API key and model id (default `claude-opus-5-5`). |
 | `SEARCH_PROVIDER`, `TAVILY_API_KEY` | Web search for learning resources (Tavily, free tier 1,000 searches a month). Optional: without a key the built-in starter list is used. |
 | `CV_FONT_PATH` | Optional `.ttf` for CV PDFs (Arabic and other non-Latin names). DejaVu, Arial or Liberation are found automatically. |
