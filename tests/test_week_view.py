@@ -5,11 +5,13 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+import httpx
 import pytest
 from sqlalchemy import select
 
+from app.integrations import google_calendar
 from app.integrations.google_calendar import CalendarError
-from app.models import CalendarEvent, User
+from app.models import CalendarEvent, OAuthAccount, User
 from app.services import scheduling
 from tests.test_scheduling import FakeCalendar, connect_google
 
@@ -112,6 +114,76 @@ async def test_google_errors_do_not_break_the_page(auth_client, db, google):
     google.busy = busy
     page = await auth_client.get("/schedule")
     assert page.status_code == 200 and "Couldn't read Google Calendar" in page.text
+
+
+@pytest.fixture
+def google_api(monkeypatch):
+    """The real calendar client, with Google's servers replaced by `answer`."""
+    calls: list[str] = []
+    state = {"answer": lambda request: httpx.Response(200, json={"items": []}), "calls": calls}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.host)
+        return state["answer"](request)
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(
+        google_calendar.httpx,
+        "AsyncClient",
+        lambda **kw: real(**{**kw, "transport": httpx.MockTransport(handler)}),
+    )
+    monkeypatch.setattr(scheduling, "provider_enabled", lambda name: True)
+    return state
+
+
+async def _connected(db, expires_in: timedelta) -> None:
+    await connect_google(db)
+    account = (await db.execute(select(OAuthAccount))).scalar_one()
+    account.token_expires_at = datetime.now(UTC) + expires_in
+    await db.commit()
+
+
+async def test_schedule_opens_after_connecting_google(auth_client, db, google_api):
+    # SQLite returns the saved expiry time without a time zone; comparing it crashed the page.
+    await _connected(db, timedelta(hours=1))
+    page = await auth_client.get("/schedule")
+    assert page.status_code == 200 and "Synced with Google Calendar" in page.text
+    assert google_api["calls"] == ["www.googleapis.com"]  # still valid: no refresh
+
+
+async def test_expired_google_access_is_renewed(auth_client, db, google_api):
+    def answer(request):
+        if request.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "new", "expires_in": 3600})
+        assert request.headers["authorization"] == "Bearer new"
+        return httpx.Response(200, json={"items": []})
+
+    google_api["answer"] = answer
+    await _connected(db, timedelta(hours=-1))
+    page = await auth_client.get("/schedule")
+    assert page.status_code == 200 and "Synced with Google Calendar" in page.text
+    assert google_api["calls"] == ["oauth2.googleapis.com", "www.googleapis.com"]
+
+
+async def test_schedule_opens_when_google_cannot_be_reached(auth_client, db, google_api):
+    def answer(request):
+        raise httpx.ConnectError("no network")
+
+    google_api["answer"] = answer
+    await _connected(db, timedelta(hours=-1))  # the renewal itself fails
+    page = await auth_client.get("/schedule")
+    assert page.status_code == 200 and "Couldn't read Google Calendar" in page.text
+
+
+async def test_calendar_api_switched_off_is_explained(auth_client, db, google_api):
+    google_api["answer"] = lambda request: httpx.Response(
+        403, json={"error": {"errors": [{"reason": "accessNotConfigured"}]}}
+    )
+    await _connected(db, timedelta(hours=1))
+    page = await auth_client.get("/schedule")
+    assert page.status_code == 200 and "switched on for this site yet" in page.text
+    await auth_client.get("/lang/ar")
+    assert "لم يُفعَّل تقويم Google لهذا الموقع بعد" in (await auth_client.get("/schedule")).text
 
 
 async def test_dashboard_offers_to_connect_google_calendar(auth_client, db, monkeypatch):

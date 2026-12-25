@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint
@@ -71,6 +71,12 @@ class OAuthAccount(Base, UUIDMixin, TimestampMixin):
     scopes: Mapped[str] = mapped_column(Text, default="", nullable=False)  # space-separated
 
     user: Mapped[User] = relationship(back_populates="oauth_accounts")
+
+    @property
+    def access_expires_at(self) -> datetime | None:
+        """`token_expires_at` with its time zone, which SQLite drops when it saves the value."""
+        expires = self.token_expires_at
+        return expires if expires is None or expires.tzinfo else expires.replace(tzinfo=UTC)
 
     def has_scope(self, scope: str) -> bool:
         return scope in self.scopes.split()

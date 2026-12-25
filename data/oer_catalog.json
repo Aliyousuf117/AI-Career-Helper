@@ -2,11 +2,11 @@
   "version": 1,
   "verified_on": "2026-12-23",
   "last_recheck": {
-    "date": "2026-12-24",
-    "passed": 101,
+    "date": "2026-12-25",
+    "passed": 100,
     "total": 103,
     "notes": [
-      "py4e-functions and py4e-files (Python for Everybody lessons): both links answer HTTP 200, but the lesson pages no longer show a licence statement. The site's home page, https://www.py4e.com/, still states 'Copyright Creative Commons Attribution 4.0 - Charles R. Severance', so the CC BY 4.0 entries are kept and flagged for review."
+      "py4e-functions, py4e-files and py4e-objects (Python for Everybody lessons): all three links answer HTTP 200, but the lesson pages no longer show a licence statement. The third one still passed on 2026-12-24. The site's home page, https://www.py4e.com/, still states 'Copyright Creative Commons Attribution 4.0 - Charles R. Severance', so the CC BY 4.0 entries are kept and flagged for review."
     ]
   },
   "inclusion_criteria": "Open educational resources as defined by UNESCO (2019): learning materials released under an open licence that permits no-cost access, re-use, adaptation and redistribution. Accepted: public domain, Creative Commons BY / BY-SA / BY-NC / BY-NC-SA, and open-source licences covering documentation. Excluded: no-derivatives (ND) licences and free-to-view material without an open licence. Every entry passed a link check (HTTP 200) and its licence was found stated on the page or on the licence page given in license_url.",

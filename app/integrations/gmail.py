@@ -24,6 +24,7 @@ import httpx
 SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 MAX_ATTEMPTS = 3
+UNREACHABLE = "Couldn't reach Gmail. Nothing was sent; please try again later."
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 
 
@@ -118,15 +119,18 @@ class Gmail:
     async def _refresh_token(self, client: httpx.AsyncClient) -> None:
         if not self._refresh:
             raise GmailError("Google access has expired. Connect Gmail again.", reconnect=True)
-        resp = await client.post(
-            TOKEN_URL,
-            data={
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
-                "refresh_token": self._refresh,
-                "grant_type": "refresh_token",
-            },
-        )
+        try:
+            resp = await client.post(
+                TOKEN_URL,
+                data={
+                    "client_id": self._client_id,
+                    "client_secret": self._client_secret,
+                    "refresh_token": self._refresh,
+                    "grant_type": "refresh_token",
+                },
+            )
+        except httpx.HTTPError as exc:  # no message has been sent at this point
+            raise GmailError(UNREACHABLE) from exc
         if resp.status_code != 200:
             raise GmailError(
                 "Google didn't accept the saved permission. Connect Gmail again.", reconnect=True
@@ -189,7 +193,7 @@ class Gmail:
                         )
                 if attempt < MAX_ATTEMPTS - 1:
                     await asyncio.sleep(0.5 * 3**attempt)
-        raise GmailError("Couldn't reach Gmail. Nothing was sent; please try again later.")
+        raise GmailError(UNREACHABLE)
 
 
 def _reason(resp: httpx.Response) -> str:

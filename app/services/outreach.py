@@ -239,7 +239,7 @@ def make_gmail(db: AsyncSession, account: OAuthAccount) -> gmail_int.Gmail:
     return gmail_int.Gmail(
         access_token=crypto.decrypt(account.access_token_enc),
         refresh_token=crypto.decrypt(account.refresh_token_enc),
-        expires_at=account.token_expires_at,
+        expires_at=account.access_expires_at,
         client_id=settings.google_client_id,
         client_secret=settings.google_client_secret,
         on_refresh=_save,

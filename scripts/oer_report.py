@@ -13,6 +13,7 @@ Writes to docs/oer/:
 from __future__ import annotations
 
 import csv
+import json
 import sqlite3
 from collections import Counter, defaultdict
 from datetime import date
@@ -25,6 +26,7 @@ from fpdf.enums import XPos, YPos
 from app.core.config import PROJECT_ROOT
 from app.services.oer import (
     LICENSE_LABELS,
+    TAXONOMY_PATH,
     allows_commercial_use,
     license_family,
     load_catalog,
@@ -58,7 +60,11 @@ def load() -> dict[str, Any]:
     by_key = {s["key"]: s for s in skills}
     resources = sorted(doc["resources"], key=lambda r: r["title"].lower())
     links = [(r, by_key[k]) for r in resources for k in r["skills"]]
-    return {"doc": doc, "skills": skills, "by_key": by_key, "resources": resources, "links": links}
+    roles = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))["roles"]
+    return {
+        "doc": doc, "skills": skills, "by_key": by_key, "resources": resources, "links": links,
+        "roles": roles,
+    }  # fmt: skip
 
 
 # ================================================================ exports
@@ -460,6 +466,7 @@ METADATA = [
 
 def build_pdf(data: dict[str, Any], path: Path) -> None:
     doc, resources, links, skills = data["doc"], data["resources"], data["links"], data["skills"]
+    roles = data["roles"]
     recheck = doc.get("last_recheck") or {}
     pdf = Report(doc["verified_on"], recheck.get("date", ""))
     categories: dict[str, list[dict[str, str]]] = defaultdict(list)
@@ -500,6 +507,13 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "SQLite file and a CSV export.",
         size=10,
     )
+    if recheck:
+        flagged = recheck["total"] - recheck["passed"]
+        pdf.para(
+            f"Latest re-check, {recheck['date']}: {recheck['passed']} of {recheck['total']} "
+            f"entries passed both checks and {flagged} are flagged for review (section 9).",
+            size=10,
+        )
     pdf.ln(2)
     pdf.h2("Contents")
     pdf.bullets([
@@ -522,7 +536,9 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "AI Career Helper builds each learner a three-stage roadmap over 30 skills in 7 "
         "categories (Python, Web, Databases, Data, Tools, DevOps and Soft skills). The open "
         "educational resources (OER) database gives every one of those skills a curated set of "
-        "openly licensed courses, textbooks and tutorials at stated levels and in several media."
+        "openly licensed courses, textbooks and tutorials at stated levels and in several media. "
+        f"Those skills make up {len(roles)} target roles in {len({r['field'] for r in roles})} "
+        "fields (section 5.4)."
     )
     pdf.bullets([
         "Roadmap resources: when a learner looks for resources for a stage, matching OER join "
@@ -550,10 +566,11 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         "Licence: the licence name and version had to appear on the page itself or on the "
         "licence page in license_url (for example a repository LICENSE file or a book's "
         "licence metadata). Matching is exact, so CC BY 3.0 cannot pass as CC BY 4.0.",
-        "openstax.org resets connections from the project's network, so its five pages were "
-        "confirmed by a fetch from a second network (link_method = remote); their licences "
-        "come from OpenStax's own book metadata.",
-        f"Result: {len(resources)} of {len(resources)} entries passed both checks.",
+        "openstax.org has at times reset automated connections from the project's network; its "
+        "five pages answered when they were checked, and their licences come from OpenStax's own "
+        "book metadata.",
+        f"Result on {doc['verified_on']}: {len(resources)} of {len(resources)} entries passed both "
+        "checks. Later re-checks are in section 9.",
     ])  # fmt: skip
     notes = doc.get("review_notes", {})
     pdf.h2("Corrections made by verification")
@@ -686,6 +703,41 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         rows, [30, 16, 22, 22, 50, pdf.body_w - 140], align=["L", "C", "C", "C", "C", "C"],
     )  # fmt: skip
 
+    pdf.h2("5.4 Target role by format and by level", space=110)
+    pdf.para(
+        f"The website offers {len(roles)} target roles. Each row counts the resources that teach "
+        "at least one skill the role needs, once per role; the number of skills is in brackets. A "
+        "resource can serve several roles, so the rows are not meant to be added up."
+    )
+    labels, values = [], []
+    role_totals: dict[str, int] = {}
+    for field in dict.fromkeys(r["field"] for r in roles):
+        labels.append(field.upper())
+        values.append(None)
+        for role in (r for r in roles if r["field"] == field):
+            needs = {q["skill"] for q in role["requirements"]}
+            serving = [r for r in resources if needs & set(r["skills"])]
+            fmt = Counter(r["format"] for r in serving)
+            lvl = Counter(r["level"] for r in serving)
+            role_totals[role["name"]] = len(serving)
+            labels.append(f"   {role['name']} ({len(needs)})")
+            values.append([fmt[f] for f in FORMATS] + [lvl[lv] for lv in LEVELS])
+    pdf.heatmap(
+        labels,
+        [("Multimedia format", [FORMAT_NAMES[f] for f in FORMATS]),
+         ("Level", ["Beg.", "Int.", "Adv."])],
+        values, label_w=62, cell_w=14.5, row_h=5.2,
+    )  # fmt: skip
+    most, least = (
+        max(role_totals, key=role_totals.__getitem__),
+        min(role_totals, key=role_totals.__getitem__),
+    )
+    pdf.para(
+        f"{most} has the most resources ({role_totals[most]}) and {least} the fewest "
+        f"({role_totals[least]}). Every skill a role needs has at least "
+        f"{min(per_skill.values())} resources."
+    )
+
     # ---------------------------------------------------------------- 6 licences etc.
     pdf.add_page()
     pdf.h1("6. Licences, providers and media")
@@ -720,6 +772,8 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         s["name"] for s in skills if not sf[(s["key"], "video")] and not sf[(s["key"], "mixed")]
     ]
     no_adv = [s["name"] for s in skills if not sl[(s["key"], "advanced")]]
+    wanted = {q["skill"] for r in roles for q in r["requirements"] if q["min_level"] == "advanced"}
+    unmet = [s["name"] for s in skills if s["key"] in wanted and not sl[(s["key"], "advanced")]]
     thin = [f"{s['name']} ({per_skill[s['key']]})" for s in skills if per_skill[s["key"]] <= 2]
     pdf.para("Computed from the matrix in section 5.2; they show where to look next.")
     pdf.bullets([
@@ -730,6 +784,9 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         f"Skills with no advanced resource ({len(no_adv)} of {len(skills)}): this is expected for "
         "a beginner-to-job-ready roadmap, but advanced material could be added for the "
         "Professional stage.",
+        f"Most useful additions: at least one target role asks for an advanced level in "
+        f"{len(wanted)} skills, and {len(unmet)} of those have no advanced resource yet: "
+        f"{', '.join(unmet)}.",
         "Language: all resources are in English. The website now has an Arabic interface, so "
         "openly licensed Arabic material is a natural next addition once licences can be verified.",
     ])  # fmt: skip

@@ -9,6 +9,7 @@ Tokens are refreshed with the stored refresh token; tokens never appear in error
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -21,6 +22,9 @@ API = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 RETRY_STATUS = {429, 500, 502, 503, 504}
 MAX_ATTEMPTS = 3
+NO_ANSWER = "Google Calendar didn't respond. Please try again."
+
+logger = logging.getLogger(__name__)
 
 
 class CalendarError(Exception):
@@ -129,15 +133,18 @@ class GoogleCalendar:
             raise CalendarError(
                 "Google access has expired. Connect Google Calendar again.", reconnect=True
             )
-        resp = await client.post(
-            TOKEN_URL,
-            data={
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
-                "refresh_token": self._refresh,
-                "grant_type": "refresh_token",
-            },
-        )
+        try:
+            resp = await client.post(
+                TOKEN_URL,
+                data={
+                    "client_id": self._client_id,
+                    "client_secret": self._client_secret,
+                    "refresh_token": self._refresh,
+                    "grant_type": "refresh_token",
+                },
+            )
+        except httpx.HTTPError as exc:
+            raise CalendarError(NO_ANSWER) from exc
         if resp.status_code != 200:
             raise CalendarError(
                 "Google didn't accept the saved permission. Connect Google Calendar again.",
@@ -154,7 +161,6 @@ class GoogleCalendar:
 
     async def _request(self, method: str, url: str, **kwargs: Any) -> dict[str, Any]:
         timeout = httpx.Timeout(20.0, connect=5.0)
-        reason = ""
         async with httpx.AsyncClient(timeout=timeout, transport=self._transport) as client:
             if not self._access or (
                 self._expires and self._expires < datetime.now(UTC) + timedelta(seconds=60)
@@ -166,7 +172,7 @@ class GoogleCalendar:
                 try:
                     resp = await client.request(method, url, headers=headers, **kwargs)
                 except httpx.HTTPError as exc:
-                    reason = type(exc).__name__
+                    logger.warning("Google Calendar request failed: %s", type(exc).__name__)
                 else:
                     if resp.status_code in (200, 201):
                         return dict(resp.json())
@@ -176,6 +182,13 @@ class GoogleCalendar:
                         refreshed = True
                         await self._refresh_token(client)
                         continue
+                    if resp.status_code == 403 and "accessNotConfigured" in resp.text:
+                        # The project owner has to enable the API; connecting again can't help.
+                        logger.error("The Google Calendar API is not enabled in Google Cloud")
+                        raise CalendarError(
+                            "Google Calendar isn't switched on for this site yet. Use the calendar "
+                            "file instead."
+                        )
                     if resp.status_code in (401, 403):
                         raise CalendarError(
                             "Google Calendar permission is missing. Allow calendar access again.",
@@ -185,10 +198,10 @@ class GoogleCalendar:
                         raise CalendarError(
                             f"Google Calendar rejected the request (HTTP {resp.status_code})."
                         )
-                    reason = f"HTTP {resp.status_code}"
+                    logger.warning("Google Calendar answered HTTP %s", resp.status_code)
                 if attempt < MAX_ATTEMPTS - 1:
                     await asyncio.sleep(0.5 * 3**attempt)
-        raise CalendarError(f"Google Calendar didn't respond ({reason}). Please try again.")
+        raise CalendarError(NO_ANSWER)
 
 
 class _Conflict(Exception):

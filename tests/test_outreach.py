@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import email
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import httpx
@@ -13,6 +13,7 @@ import pytest
 from sqlalchemy import select
 
 from app.agents import llm, tools
+from app.core import crypto
 from app.core.config import get_settings
 from app.integrations import gmail as gmail_int
 from app.models import (
@@ -22,6 +23,7 @@ from app.models import (
     JobMatchStatus,
     JobPosting,
     Notification,
+    OAuthAccount,
     OutreachMessage,
     User,
 )
@@ -131,6 +133,43 @@ def _client(handler):
         client_secret="s",
         transport=httpx.MockTransport(handler),
     )
+
+
+async def test_gmail_works_with_the_saved_expiry_time(auth_client, db, monkeypatch):
+    # SQLite returns the expiry time without a time zone, which used to crash the first send.
+    user = (await db.execute(select(User))).scalar_one()
+    account = OAuthAccount(
+        user_id=user.id,
+        provider="google",
+        provider_user_id="g-1",
+        access_token_enc=crypto.encrypt("tok"),
+        refresh_token_enc=crypto.encrypt("ref"),
+        token_expires_at=datetime.now(UTC) + timedelta(hours=1),
+        scopes="openid",
+    )
+    db.add(account)
+    await db.commit()
+    await db.refresh(account)
+    msg = gmail_int.build_message(
+        sender_name=None, sender_email=None, to_email="a@b.com", to_name=None, subject="s", body="b"
+    )
+    gmail = outreach.make_gmail(db, account)
+    gmail._transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"id": "abc"}))
+    assert await gmail.send(msg) == "abc"
+
+    # Expired, and Google can't be reached to renew it: a clear error, and nothing was sent.
+    account.token_expires_at = datetime.now(UTC) - timedelta(hours=1)
+    await db.commit()
+    await db.refresh(account)
+
+    def down(request):
+        raise httpx.ConnectError("no network")
+
+    gmail = outreach.make_gmail(db, account)
+    gmail._transport = httpx.MockTransport(down)
+    with pytest.raises(gmail_int.GmailError, match="Nothing was sent") as err:
+        await gmail.send(msg)
+    assert not err.value.uncertain
 
 
 async def test_gmail_retries_only_when_nothing_could_have_been_sent(monkeypatch):
