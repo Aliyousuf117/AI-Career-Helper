@@ -177,7 +177,7 @@ async def _about_ctx(db: DB, user: User, form: dict[str, Any] | None = None, **e
     profile = ctx["profile"]
     ctx["statuses"] = list(UserStatus)
     ctx["budgets"] = list(Budget)
-    ctx["roles"] = [r.name for r in await taxonomy_service.all_roles(db)]
+    ctx["roles"] = await taxonomy_service.all_roles(db)
     ctx["values"] = form or {
         "status": profile.status.value if profile.status else "",
         "target_role": profile.target_role or "",

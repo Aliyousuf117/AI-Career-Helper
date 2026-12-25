@@ -97,6 +97,11 @@ Community License.
 The Google button appears once its two keys are set (in development an unconfigured one shows greyed out).
 Register both redirect URLs, local and public, for example
 `http://localhost:8000/auth/google/callback` and `https://<your-site>/auth/google/callback`.
+On Vercel, add the keys as encrypted Production variables (`vercel env add GOOGLE_CLIENT_ID
+production --sensitive`, the same for the secret) and redeploy; `BASE_URL` must be the public address.
+
+The skill taxonomy (skills and roles) loads itself at startup when the database lacks it, so a
+fresh deployment, such as each new Vercel instance, works without running `scripts.seed`.
 
 - **Google:** Google Cloud Console → APIs & Services → OAuth consent screen (External; add yourself
   as a test user while it is in testing) → Credentials → Create OAuth client ID → *Web application*

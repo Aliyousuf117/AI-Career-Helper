@@ -38,10 +38,11 @@ from app.api import (
 )
 from app.core import scheduler, security
 from app.core.config import get_settings
-from app.core.database import create_all_tables
+from app.core.database import SessionLocal, create_all_tables
 from app.core.deps import RENEW_STATE, LoginRedirect
 from app.core.logging import setup_logging
 from app.core.templating import templates
+from app.services import taxonomy_service
 
 logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -55,6 +56,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.auto_create_tables:
         await create_all_tables()
         logger.info("Database tables ensured (AUTO_CREATE_TABLES=true)")
+        async with SessionLocal() as db:  # a fresh database (e.g. each Vercel instance) is empty
+            if await taxonomy_service.ensure_taxonomy(db):
+                logger.info("Skill taxonomy loaded")
     logger.info(
         "%s started (env=%s, model=%s)", settings.app_name, settings.app_env, settings.claude_model
     )

@@ -1,0 +1,37 @@
+{# Ready-made roles as chips under the "Target role" input (id="target_role"). Picking a chip
+   fills the input; typing a role's name selects its chip. Any other role can still be typed. #}
+<div class="mt-3 space-y-3" data-role-picker>
+  {% for field, items in roles | groupby("field") %}
+  <fieldset>
+    <legend class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ field | t }}</legend>
+    <div class="mt-1.5 flex flex-wrap gap-2">
+      {% for r in items %}
+      <label class="choice-chip group">
+        <input type="radio" name="role_pick" value="{{ r.name }}" data-field="{{ r.field }}" class="sr-only" data-role-chip>
+        {{ r.name | t }}
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <p class="text-xs text-slate-500">{{ _("These roles come with a ready-made roadmap. You can also type any other role.") }}</p>
+</div>
+<script>
+(() => {
+  const picker = document.currentScript.previousElementSibling;
+  const input = document.getElementById("target_role");
+  if (!picker || !input) return;
+  const chips = [...picker.querySelectorAll("[data-role-chip]")];
+  const sync = () => {
+    const typed = input.value.trim().toLowerCase();
+    chips.forEach((c) => { c.checked = c.value.toLowerCase() === typed; });
+  };
+  const field = document.getElementById("target_field");  // the profile form also has a Field box
+  chips.forEach((c) => c.addEventListener("change", () => {
+    input.value = c.value;
+    if (field && !field.value.trim()) field.value = c.dataset.field;
+  }));
+  input.addEventListener("input", sync);
+  sync();
+})();
+</script>

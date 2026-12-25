@@ -31,7 +31,7 @@
     <select id="role_key" name="role_key" class="input" required>
       <option value="" disabled {% if not selected_role %}selected{% endif %}>{{ _("Choose a role or your skills") }}</option>
       {% if custom_skills %}<option value="{{ custom_key }}" {% if selected_role == custom_key %}selected{% endif %}>{{ _("My chosen skills ({n})", n=custom_skills | length) }}</option>{% endif %}
-      {% for r in roles %}<option value="{{ r.key }}" {% if r.key == selected_role %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+      {% for field, items in roles | groupby("field") %}<optgroup label="{{ field | t }}">{% for r in items %}<option value="{{ r.key }}" {% if r.key == selected_role %}selected{% endif %}>{{ r.name | t }}</option>{% endfor %}</optgroup>{% endfor %}
     </select>
   </div>
   <div>

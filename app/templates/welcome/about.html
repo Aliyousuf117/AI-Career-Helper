@@ -21,8 +21,8 @@
     </fieldset>
     <div class="mt-4">
       <label class="label" for="target_role">{{ _("Target role") }}</label>
-      <input class="input" id="target_role" name="target_role" maxlength="120" list="role-options" value="{{ values.target_role }}" placeholder="{{ _("e.g. Data analyst") }}">
-      <datalist id="role-options">{% for r in roles %}<option value="{{ r }}">{% endfor %}</datalist>
+      <input class="input" id="target_role" name="target_role" maxlength="120" value="{{ values.target_role }}" placeholder="{{ _("e.g. Data analyst") }}">
+      {% include "partials/role_picker.html" %}
     </div>
   </section>
 

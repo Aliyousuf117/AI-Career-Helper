@@ -117,6 +117,120 @@
         {"skill": "devops.ci_cd", "min_level": "beginner", "weight": 0.3, "is_core": false},
         {"skill": "soft.teamwork", "min_level": "intermediate", "weight": 0.5}
       ]
+    },
+    {
+      "key": "full_stack_developer",
+      "name": "Full-stack Developer",
+      "field": "Software engineering",
+      "aliases": "full stack developer, full-stack developer, fullstack developer, full stack engineer, junior full stack developer",
+      "requirements": [
+        {"skill": "web.html_css", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "web.javascript", "min_level": "intermediate", "weight": 0.9},
+        {"skill": "web.react", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "python.syntax", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "web.http_apis", "min_level": "intermediate", "weight": 0.9},
+        {"skill": "web.frameworks", "min_level": "intermediate", "weight": 0.9},
+        {"skill": "db.sql", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "db.orm", "min_level": "beginner", "weight": 0.6},
+        {"skill": "web.auth_security", "min_level": "beginner", "weight": 0.6},
+        {"skill": "tools.git", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "devops.docker", "min_level": "beginner", "weight": 0.4, "is_core": false},
+        {"skill": "soft.teamwork", "min_level": "intermediate", "weight": 0.5}
+      ]
+    },
+    {
+      "key": "qa_engineer",
+      "name": "QA Automation Engineer",
+      "field": "Software engineering",
+      "aliases": "qa engineer, qa automation engineer, test automation engineer, software tester, quality assurance engineer, sdet",
+      "requirements": [
+        {"skill": "python.syntax", "min_level": "intermediate", "weight": 0.9},
+        {"skill": "python.functions", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "python.oop", "min_level": "beginner", "weight": 0.6},
+        {"skill": "python.testing", "min_level": "advanced", "weight": 1.0},
+        {"skill": "web.http_apis", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "web.html_css", "min_level": "beginner", "weight": 0.5},
+        {"skill": "db.sql", "min_level": "beginner", "weight": 0.6},
+        {"skill": "tools.git", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "devops.ci_cd", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "soft.problem_solving", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "soft.communication", "min_level": "intermediate", "weight": 0.5}
+      ]
+    },
+    {
+      "key": "data_scientist",
+      "name": "Data Scientist (Junior)",
+      "field": "Data",
+      "aliases": "data scientist, junior data scientist, data science",
+      "requirements": [
+        {"skill": "python.syntax", "min_level": "intermediate", "weight": 1.0},
+        {"skill": "python.data_structures", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "data.pandas", "min_level": "advanced", "weight": 1.0},
+        {"skill": "data.statistics", "min_level": "advanced", "weight": 1.0},
+        {"skill": "data.ml_basics", "min_level": "intermediate", "weight": 1.0},
+        {"skill": "data.visualization", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "db.sql", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "tools.git", "min_level": "beginner", "weight": 0.5},
+        {"skill": "soft.communication", "min_level": "intermediate", "weight": 0.6},
+        {"skill": "devops.cloud", "min_level": "beginner", "weight": 0.3, "is_core": false}
+      ]
+    },
+    {
+      "key": "data_engineer",
+      "name": "Data Engineer (Junior)",
+      "field": "Data",
+      "aliases": "data engineer, junior data engineer, etl developer, big data engineer",
+      "requirements": [
+        {"skill": "python.syntax", "min_level": "advanced", "weight": 1.0},
+        {"skill": "python.file_io", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "db.sql", "min_level": "advanced", "weight": 1.0},
+        {"skill": "db.orm", "min_level": "intermediate", "weight": 0.6},
+        {"skill": "db.nosql", "min_level": "beginner", "weight": 0.6},
+        {"skill": "data.pandas", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "devops.docker", "min_level": "intermediate", "weight": 0.6},
+        {"skill": "devops.ci_cd", "min_level": "beginner", "weight": 0.5},
+        {"skill": "devops.cloud", "min_level": "beginner", "weight": 0.6},
+        {"skill": "tools.linux", "min_level": "intermediate", "weight": 0.6},
+        {"skill": "tools.git", "min_level": "intermediate", "weight": 0.7}
+      ]
+    },
+    {
+      "key": "ml_engineer",
+      "name": "Machine Learning Engineer (Junior)",
+      "field": "Data",
+      "aliases": "machine learning engineer, ml engineer, ai engineer, junior ml engineer, junior machine learning engineer",
+      "requirements": [
+        {"skill": "python.syntax", "min_level": "advanced", "weight": 1.0},
+        {"skill": "python.oop", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "python.testing", "min_level": "intermediate", "weight": 0.6},
+        {"skill": "python.packaging", "min_level": "intermediate", "weight": 0.6},
+        {"skill": "data.pandas", "min_level": "intermediate", "weight": 0.8},
+        {"skill": "data.statistics", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "data.ml_basics", "min_level": "advanced", "weight": 1.0},
+        {"skill": "web.http_apis", "min_level": "beginner", "weight": 0.5},
+        {"skill": "devops.docker", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "devops.cloud", "min_level": "beginner", "weight": 0.5},
+        {"skill": "tools.git", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "tools.linux", "min_level": "beginner", "weight": 0.4, "is_core": false}
+      ]
+    },
+    {
+      "key": "devops_engineer",
+      "name": "DevOps Engineer (Junior)",
+      "field": "DevOps and cloud",
+      "aliases": "devops engineer, junior devops engineer, site reliability engineer, sre, cloud engineer, platform engineer",
+      "requirements": [
+        {"skill": "tools.linux", "min_level": "advanced", "weight": 1.0},
+        {"skill": "tools.git", "min_level": "advanced", "weight": 0.9},
+        {"skill": "devops.docker", "min_level": "advanced", "weight": 1.0},
+        {"skill": "devops.ci_cd", "min_level": "intermediate", "weight": 1.0},
+        {"skill": "devops.cloud", "min_level": "intermediate", "weight": 1.0},
+        {"skill": "python.syntax", "min_level": "intermediate", "weight": 0.7},
+        {"skill": "python.packaging", "min_level": "beginner", "weight": 0.5},
+        {"skill": "web.http_apis", "min_level": "beginner", "weight": 0.5},
+        {"skill": "web.auth_security", "min_level": "beginner", "weight": 0.5},
+        {"skill": "soft.problem_solving", "min_level": "intermediate", "weight": 0.6}
+      ]
     }
   ]
 }

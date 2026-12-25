@@ -248,3 +248,15 @@ def test_format_preferences_match_resources():
     lab = {"fmt": "text", "media": ["text", "code", "exercises"], "resource_type": "tutorial"}
     assert setup.matches_format(["interactive"], **lab)
     assert setup.matches_format(None, **book)  # no preference: everything fits
+
+
+async def test_step_four_and_profile_offer_ready_made_roles(client, seeded):
+    await _signup(client)
+    page = (await client.get("/welcome/about")).text
+    assert page.count("data-role-chip>") == 10
+    assert 'value="Full-stack Developer"' in page and "DevOps and cloud" in page
+    page = (await client.get("/profile/edit")).text
+    assert page.count("data-role-chip>") == 10
+    await client.get("/lang/ar")
+    page = (await client.get("/welcome/about")).text
+    assert "مهندس بيانات (مبتدئ)" in page and 'value="Data Engineer (Junior)"' in page

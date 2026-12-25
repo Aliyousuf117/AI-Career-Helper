@@ -1400,7 +1400,16 @@
   "A polished project at the standard employers expect, ready to show in interviews.": "مشروع متقن بالمستوى الذي يتوقعه أصحاب العمل، جاهز للعرض في المقابلات.",
   "Complete, documented project": "مشروع مكتمل وموثّق",
   "Evidence of best practices": "دليل على اتباع أفضل الممارسات",
-  "Presentation or demo": "عرض تقديمي أو تجريبي"
+  "Presentation or demo": "عرض تقديمي أو تجريبي",
+  "Full-stack Developer": "مطوّر برمجيات متكاملة (Full-stack)",
+  "QA Automation Engineer": "مهندس أتمتة اختبار الجودة",
+  "Data Scientist (Junior)": "عالِم بيانات (مبتدئ)",
+  "Data Engineer (Junior)": "مهندس بيانات (مبتدئ)",
+  "Machine Learning Engineer (Junior)": "مهندس تعلّم آلة (مبتدئ)",
+  "DevOps Engineer (Junior)": "مهندس DevOps (مبتدئ)",
+  "Software engineering": "هندسة البرمجيات",
+  "DevOps and cloud": "DevOps والحوسبة السحابية",
+  "These roles come with a ready-made roadmap. You can also type any other role.": "هذه الوظائف لها خارطة طريق جاهزة، ويمكنك أيضًا كتابة أي وظيفة أخرى."
  },
  "More interface text": {
   "Working… (step {n})": "قيد العمل… (الخطوة {n})",

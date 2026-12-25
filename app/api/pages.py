@@ -17,7 +17,14 @@ from app.core.templating import is_htmx, templates
 from app.integrations import oauth as oauth_mod
 from app.models import Budget, ExperienceKind, UserStatus
 from app.schemas.profile import CertificateIn, ExperienceIn, ProfileUpdate, ProjectIn
-from app.services import attachments, auth_service, documents, profile_service, setup
+from app.services import (
+    attachments,
+    auth_service,
+    documents,
+    profile_service,
+    setup,
+    taxonomy_service,
+)
 from app.services import dashboard as dashboard_service
 from app.services.auth_service import AuthError
 
@@ -131,6 +138,7 @@ async def _profile_context(request: Request, user, db) -> dict:
         "statuses": list(UserStatus),
         "budgets": list(Budget),
         "experience_kinds": list(ExperienceKind),
+        "roles": await taxonomy_service.all_roles(db),
     }
 
 

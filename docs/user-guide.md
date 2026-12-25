@@ -53,7 +53,7 @@ approvals waiting for you, skill levels, profile completeness and your backgroun
       many sessions a week. Your weekly study hours follow from this. If Google sign-in is set up,
       you can tick *Connect Google Calendar next*.
    4. **About you** (getting to know you): whether you're a student or a job seeker, your target
-      role, a goal date and your budget for courses. You can also upload your CV here (the app then
+      role (pick one of 10 ready-made roles, grouped by field, or type any other), a goal date and your budget for courses. You can also upload your CV here (the app then
       shows what it found for you to review) and tick *Take the 5-minute level check when I finish*.
 3. Change any of this later on **Profile** > **Edit profile**, or tell the **Coach** on the
    dashboard: "I'm a graduate aiming for a data analyst job, 8 hours a week, free courses only."
@@ -79,7 +79,9 @@ one easier. Choose **I'm not sure** rather than guessing; it gives a more accura
 
 ## 4. Get your roadmap
 
-On **Roadmap**, choose a target role, or **My chosen skills** (the skills from setup, each planned to
+On **Roadmap**, choose a target role (Software engineering: Python, Backend, Frontend, Full-stack, QA
+Automation; Data: Data Analyst, Data Scientist, Data Engineer, Machine Learning Engineer; DevOps and
+cloud: DevOps Engineer), or **My chosen skills** (the skills from setup, each planned to
 intermediate level), and your weekly hours, then press **Build my roadmap**. You get:
 
 - a **gap analysis**: each skill the target needs, your level, and what's missing;

@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.config import PROJECT_ROOT
 from app.models import Role, RoleSkillRequirement, Skill, SkillLevel, SkillSource, UserSkill
+
+TAXONOMY_PATH = PROJECT_ROOT / "data" / "taxonomy.json"
 
 # Higher-trust evidence is never overwritten by lower-trust evidence.
 TRUST: dict[SkillSource, int] = {
@@ -19,6 +25,67 @@ TRUST: dict[SkillSource, int] = {
     SkillSource.QUIZ: 3,
     SkillSource.CERTIFICATE: 3,
 }
+
+
+async def sync_taxonomy(db: AsyncSession, path: Path = TAXONOMY_PATH) -> tuple[int, int]:
+    """Upsert skills, roles and role requirements. Returns (n_skills, n_roles)."""
+    data = json.loads(await asyncio.to_thread(path.read_text, encoding="utf-8"))
+
+    existing = {s.key: s for s in (await db.execute(select(Skill))).scalars()}
+    for order, item in enumerate(data["skills"]):
+        skill = existing.get(item["key"]) or Skill(key=item["key"])
+        skill.name = item["name"]
+        skill.category = item["category"]
+        skill.aliases = item.get("aliases", "")
+        skill.description = item.get("description")
+        skill.sort_order = order
+        db.add(skill)
+        existing[skill.key] = skill
+    await db.flush()
+
+    roles = {r.key: r for r in (await db.execute(select(Role))).scalars()}
+    for item in data["roles"]:
+        role = roles.get(item["key"]) or Role(key=item["key"])
+        role.name = item["name"]
+        role.field = item["field"]
+        role.aliases = item.get("aliases", "")
+        role.description = item.get("description")
+        db.add(role)
+        await db.flush()
+
+        # Replace requirements wholesale so removals in the JSON are honoured.
+        old = await db.execute(
+            select(RoleSkillRequirement).where(RoleSkillRequirement.role_id == role.id)
+        )
+        for req in old.scalars():
+            await db.delete(req)
+        await db.flush()
+        for req in item["requirements"]:
+            if req["skill"] not in existing:
+                raise ValueError(f"Role {role.key} references unknown skill {req['skill']}")
+            db.add(
+                RoleSkillRequirement(
+                    role_id=role.id,
+                    skill_id=existing[req["skill"]].id,
+                    min_level=SkillLevel(req["min_level"]),
+                    weight=req.get("weight", 1.0),
+                    is_core=req.get("is_core", True),
+                )
+            )
+    await db.commit()
+    return len(data["skills"]), len(data["roles"])
+
+
+async def ensure_taxonomy(db: AsyncSession, path: Path = TAXONOMY_PATH) -> bool:
+    """Load the taxonomy when the database lacks part of it (fresh deploy, a new role in the
+    JSON). Called at startup; returns True when it loaded."""
+    data = json.loads(await asyncio.to_thread(path.read_text, encoding="utf-8"))
+    n_skills = await db.scalar(select(func.count()).select_from(Skill)) or 0
+    n_roles = await db.scalar(select(func.count()).select_from(Role)) or 0
+    if n_skills >= len(data["skills"]) and n_roles >= len(data["roles"]):
+        return False
+    await sync_taxonomy(db, path)
+    return True
 
 
 async def all_skills(db: AsyncSession) -> list[Skill]:
