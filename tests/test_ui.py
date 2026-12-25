@@ -77,11 +77,11 @@ def test_dark_css_is_up_to_date_and_covers_every_colour_class():
 @pytest.mark.parametrize(
     ("token", "expected"),
     [
-        ("bg-white", "#0f172a"),
+        ("bg-white", "#101c38"),
         ("text-white", build_dark_css.KEEP),
-        ("bg-indigo-600", build_dark_css.KEEP),
-        ("text-amber-800", "rgb(253 230 138)"),
-        ("hover:bg-slate-50", "#1e293b"),
+        ("bg-indigo-600", "#1757ea"),
+        ("text-amber-800", "rgb(255 240 170)"),
+        ("hover:bg-slate-50", "#1a2850"),
     ],
 )
 def test_dark_mapping_examples(token, expected):

@@ -1,3 +1,4 @@
+{% from "partials/brand.html" import steps with context %}
 {% set difficulty_label = {1: _("Beginner"), 2: _("Intermediate"), 3: _("Advanced")} %}
 <div id="assessment" class="card">
   {% if question %}
@@ -5,9 +6,7 @@
     <span>{{ _("Question") }} {{ number }} {{ _("of") }} {{ total }}</span>
     <span class="badge bg-slate-100 text-slate-700">{{ (question.skill_name or question.skill_key) | t }} · {{ difficulty_label.get(question.difficulty, "") }}</span>
   </div>
-  <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-    <div class="h-1.5 rounded-full bg-indigo-600 transition-all" style="width: {{ (100 * (number - 1) / total) | round | int }}%"></div>
-  </div>
+  <div class="mt-3">{{ steps(number - 1, total, next=true, small=true) }}</div>
 
   <p class="mt-5 whitespace-pre-wrap font-medium leading-relaxed text-slate-900">{{ question.prompt }}</p>
 

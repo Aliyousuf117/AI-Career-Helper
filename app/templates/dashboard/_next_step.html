@@ -1,0 +1,39 @@
+{#- The next-step card: one action, one reason, one button. Needs `next` from services/next_step.py.
+    It is the only yellow surface on the page, apart from the current stage it belongs to. -#}
+{% if next %}
+{% set k = next.key %}
+<section class="next-step mt-6" aria-labelledby="next-step-title" data-next-step="{{ k }}">
+  <div>
+    <p class="kicker">{{ _("Your next step") }}</p>
+    {% if k == "setup" %}
+    <h2 id="next-step-title">{{ _("Finish setting up your plan") }}</h2>
+    <p>{{ setup_answered }} {{ _("of 4 steps done: the skills you want to learn, how you like to learn, when you can study, and a little about you.") }}</p>
+    {% elif k == "target" %}
+    <h2 id="next-step-title">{{ _("Choose your target role") }}</h2>
+    <p>{{ _("The gap can only be measured against a role. You can change it at any time.") }}</p>
+    {% elif k == "level_check" %}
+    <h2 id="next-step-title">{{ _("Take the level check") }}</h2>
+    <p>{% if profile.target_role %}{{ _("It takes about five minutes and shows where you stand in the skills your target role needs.") }}{% else %}{{ _("It takes about five minutes and shows the level your plan should start from.") }}{% endif %}</p>
+    {% elif k == "build_roadmap" %}
+    <h2 id="next-step-title">{{ _("Build your roadmap") }}</h2>
+    <p>{{ _("Your level is known. Now turn the gaps into three stages that fit your weekly hours.") }}</p>
+    {% elif k == "this_week" %}
+    <h2 id="next-step-title">{{ next.item.label | t }}</h2>
+    <p>{{ _n("{n} hour this week. Week {a} of {b} in {stage}.", "{n} hours this week. Week {a} of {b} in {stage}.", next.item.hours, a=next.week.index, b=next.week.of, stage=next.week.stage.name | t) }}</p>
+    {% elif k == "stage_check" %}
+    <h2 id="next-step-title">{{ _("Take the stage check") }}</h2>
+    <p>{% if next.stage.order < 3 %}{{ _("The planned weeks for {stage} are done. Pass the check to open the next stage.", stage=next.stage.name | t) }}{% else %}{{ _("The planned weeks for {stage} are done. Pass the check to finish your roadmap.", stage=next.stage.name | t) }}{% endif %}</p>
+    {% else %}
+    <h2 id="next-step-title">{{ _("Look at your job matches") }}</h2>
+    <p>{{ _("Every stage is done. These openings are scored against the skills you have proved.") }}</p>
+    {% endif %}
+  </div>
+  {% if k == "setup" %}<a class="btn-ink" href="/welcome">{% if setup_answered %}{{ _("Continue setup") }}{% else %}{{ _("Start setup") }}{% endif %}</a>
+  {% elif k == "target" %}<a class="btn-ink" href="/profile/edit">{{ _("Choose a role") }}</a>
+  {% elif k == "level_check" %}<a class="btn-ink" href="/assessment">{{ _("Start the check") }}</a>
+  {% elif k == "build_roadmap" %}<a class="btn-ink" href="/roadmap">{{ _("Build my roadmap") }}</a>
+  {% elif k == "this_week" %}<a class="btn-ink" href="/resources?stage={{ next.week.stage.order }}">{{ _("Open the resources") }}</a>
+  {% elif k == "stage_check" %}<a class="btn-ink" href="/roadmap/stages/{{ next.stage.id }}/check">{{ _("Go to the check") }}</a>
+  {% else %}<a class="btn-ink" href="/jobs">{{ _("See the jobs") }}</a>{% endif %}
+</section>
+{% endif %}

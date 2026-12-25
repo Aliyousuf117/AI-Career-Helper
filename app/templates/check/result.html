@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ attempt.quiz.title }}{{ _(": result ·") }} {{ settings.app_name }}{% endblock %}
+{% from "partials/brand.html" import badge, meter with context %}
 {% set skills = fb.get("skills", {}) %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
@@ -9,7 +10,7 @@
       <h1 class="page-title">{{ attempt.quiz.title }}</h1>
       <p class="page-lead">{{ attempt.completed_at | short_date(true, true) }} {{ _("UTC · pass mark") }} {{ pass_score | int }}%</p>
     </div>
-    <p class="text-3xl font-bold tabular-nums">{{ attempt.score | round | int }}%</p>
+    <p class="text-3xl font-display font-semibold tabular-nums">{{ attempt.score | round | int }}%</p>
   </div>
 
   {% if attempt.passed %}
@@ -18,7 +19,7 @@
     <a href="/roadmap" class="font-semibold underline">{{ _("See your next stage") }}</a>.
   </div>
   {% else %}
-  <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">
+  <div class="mt-4 alert-next" role="status">
     {{ _("Not passed yet. You need") }} {{ pass_score | int }}{{ _("% overall and at least 50% in every skill. Practise the skills below, then take the check again.") }}
   </div>
   {% endif %}
@@ -31,9 +32,9 @@
       <li class="py-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-medium">{{ s.name | t }} <span class="text-xs font-normal text-slate-500">({{ _("{level} level", level=s.target | t) }})</span></span>
-          <span class="badge {% if weak %}bg-amber-50 text-amber-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">{{ s.percent | round | int }}%{% if not weak %} {{ _("· strong") }}{% else %} {{ _("· practise this") }}{% endif %}</span>
+          {{ badge("part" if weak else "done", (s.percent | round | int) ~ "% " ~ (_("· practise this") if weak else _("· strong"))) }}
         </div>
-        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200"><div class="h-1.5 rounded-full {% if weak %}bg-amber-500{% else %}bg-emerald-500{% endif %}" style="width: {{ s.percent | int }}%"></div></div>
+        <div class="mt-2">{{ meter(s.percent, label=s.name | t) }}</div>
         {% if weak %}
         {% set res = fb.get("resources", {}).get(key, []) %}
         <p class="mt-2 text-sm text-slate-600">{% if res %}{{ _("Try:") }}{% else %}{{ _("No saved resources for this skill yet.") }}{% endif %}
@@ -72,7 +73,7 @@
         {% else %}
           {% if r.load_error %}<p class="mt-2 text-sm text-rose-700">{{ _("Your code didn't run:") }} <span class="whitespace-pre-wrap font-mono text-xs">{{ r.load_error | t }}</span></p>{% endif %}
           <ul class="mt-2 space-y-0.5 text-sm">
-            {% for t in r.tests %}<li>{% if t.passed %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %} {{ t.name }}{% if t.message and not t.passed %} <span class="font-mono text-xs text-slate-600">({{ t.message }})</span>{% endif %}{% if not t.visible %} <span class="text-xs text-slate-400">{{ _("hidden test") }}</span>{% endif %}</li>{% endfor %}
+            {% for t in r.tests %}<li>{% if t.passed %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %} {{ t.name }}{% if t.message and not t.passed %} <span class="font-mono text-xs text-slate-600">({{ t.message }})</span>{% endif %}{% if not t.visible %} <span class="text-xs text-slate-500">{{ _("hidden test") }}</span>{% endif %}</li>{% endfor %}
           </ul>
           <details class="mt-2 text-sm"><summary class="cursor-pointer text-indigo-700">{{ _("Your code") }}</summary><pre class="mt-1 overflow-x-auto rounded bg-slate-50 p-2 text-xs">{{ r.code }}</pre></details>
         {% endif %}

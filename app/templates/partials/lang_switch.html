@@ -2,7 +2,7 @@
 {%- set target = "en" if ui_lang == "ar" else "ar" -%}
 {%- set label = _("Switch to English") if target == "en" else _("Switch to Arabic") -%}
 <a href="/lang/{{ target }}?next={{ request.url.path | urlencode }}" class="nav-link lang-switch whitespace-nowrap"
-   hreflang="{{ target }}" aria-label="{{ label }}" title="{{ label }}" data-lang-switch="{{ target }}">
+   hreflang="{{ target }}" aria-label="{{ target | upper }}: {{ label }}" title="{{ label }}" data-lang-switch="{{ target }}">
   {%- if target == "ar" %}
   <svg class="lang-flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
     <rect width="30" height="20" fill="#DB161B"/>

@@ -8,7 +8,7 @@
       <h1 class="page-title">{{ _("Welcome,") }} {{ user.full_name or user.email }}</h1>
       <p class="page-lead">
         {% if profile.status %}{{ profile.status.value.replace("_", " ").title() | t }}{% else %}{{ _("Status not set") }}{% endif %}
-        {% if profile.target_role %} {{ _("· Target:") }} <span class="font-medium">{{ profile.target_role }}</span>{% endif %}
+        {% if profile.target_role %} {{ _("· Target:") }} <span class="font-medium">{{ profile.target_role | t }}</span>{% endif %}
       </p>
     </div>
   </div>
@@ -33,16 +33,9 @@
 <p class="alert-ok mt-6" role="status">{{ _("You're all set. Your roadmap, resources and schedule now follow your choices.") }}</p>
 {% elif welcome_skipped %}
 <p class="alert-ok mt-6" role="status">{{ _("Setup finished. You can choose skills, formats and study times any time from the widgets below.") }}</p>
-{% elif setup_step and not edit %}
-{% set done_steps = setup_answered %}
-<div class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-5 py-4">
-  <div class="min-w-0">
-    <p class="font-semibold text-indigo-900">{{ _("Finish setting up your plan") }}</p>
-    <p class="text-sm text-indigo-800">{{ done_steps }} {{ _("of 4 steps done: the skills you want to learn, how you like to learn, when you can study, and a little about you.") }}</p>
-  </div>
-  <a href="/welcome" class="btn-primary">{% if done_steps %}{{ _("Continue setup") }}{% else %}{{ _("Start setup") }}{% endif %}</a>
-</div>
 {% endif %}
+
+{% if not edit %}{% include "dashboard/_next_step.html" %}{% endif %}
 
 {% if edit %}
 <p class="mt-6 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-3 text-sm text-indigo-900">

@@ -1,7 +1,7 @@
 <section id="coach" class="card flex-1 scroll-mt-24 p-0" aria-labelledby="coach-title">
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
     <div class="flex min-w-0 items-center gap-3">
-      <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white" aria-hidden="true">AI</span>
+      <span class="coach-avatar" aria-hidden="true"></span>
       <div class="min-w-0">
         <h2 id="coach-title" class="font-semibold">{{ _("Your learning coach") }}</h2>
         <p class="text-sm text-slate-600">{{ _("Tell it about your goal, background and time. It saves what you share to your profile.") }}</p>
@@ -22,8 +22,8 @@
     <div id="chat-log" class="flex-1 space-y-4 overflow-y-auto p-5" style="max-height: 28rem" aria-live="polite">
       {% if not messages %}
       <div id="chat-empty" class="flex gap-3">
-        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white" aria-hidden="true">AI</span>
-        <div class="max-w-[85%] rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800">
+        <span class="coach-avatar" aria-hidden="true"></span>
+        <div dir="auto" class="max-w-[85%] rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-[15px] leading-relaxed text-slate-800">
           {{ _("Hi") }}{% if user.full_name %} {{ user.full_name.split(" ")[0] }}{% endif %}{{ _("! I'm your career coach. To build a plan that fits you, I'll ask a few short questions.") }}<br><br>
           {{ _("To start: are you a") }} <strong>{{ _("student") }}</strong> {{ _("or a") }} <strong>{{ _("job seeker") }}</strong>{{ _(", and which role are you aiming for?") }}
         </div>
@@ -32,12 +32,12 @@
       {% for m in messages %}
         {% if m.role == "user" %}
         <div class="flex justify-end">
-          <div class="max-w-[85%] rounded-2xl rounded-se-sm bg-indigo-600 px-4 py-3 text-sm leading-relaxed text-white">{{ m.text | md_lite }}</div>
+          <div dir="auto" class="max-w-[85%] rounded-2xl rounded-se-sm bg-indigo-600 px-4 py-3 text-[15px] leading-relaxed text-white">{{ m.text | md_lite }}</div>
         </div>
         {% else %}
         <div class="flex gap-3">
-          <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white" aria-hidden="true">AI</span>
-          <div class="max-w-[85%] rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800">{{ m.text | md_lite }}</div>
+          <span class="coach-avatar" aria-hidden="true"></span>
+          <div dir="auto" class="max-w-[85%] rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-[15px] leading-relaxed text-slate-800">{{ m.text | md_lite }}</div>
         </div>
         {% endif %}
       {% endfor %}

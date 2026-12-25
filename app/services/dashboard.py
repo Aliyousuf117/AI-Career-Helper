@@ -19,6 +19,7 @@ from app.agents import chatbot, llm
 from app.models import ApprovalStatus, Profile, StageStatus, User
 from app.services import (
     approvals,
+    next_step,
     onboarding,
     profile_service,
     scheduling,
@@ -162,16 +163,19 @@ async def context(db: AsyncSession, user: User, profile: Profile, keys: set[str]
         "setup_step": setup.next_step(profile),
         "setup_answered": setup.answered(profile),
     }
-    roadmap = None
-    if keys & {"roadmap", "this_week", "library", "my_skills"}:
-        roadmap = await roadmap_service.active_roadmap(db, user)
-        ctx["roadmap"] = roadmap
+    # Always loaded: the next-step card needs it whichever widgets are shown.
+    roadmap = await roadmap_service.active_roadmap(db, user)
+    this_week = roadmap_service.current_week(roadmap, date.today()) if roadmap else None
+    ctx["roadmap"] = roadmap
+    ctx["next"] = next_step.choose(
+        profile, setup_step=ctx["setup_step"], roadmap=roadmap, this_week=this_week
+    )
     if "coach" in keys:
         history = await chatbot.load_history(db, user.id)
         ctx["messages"] = chatbot.display_messages(history)[-40:]
         ctx["llm_ready"] = llm.llm_configured()
-    if "this_week" in keys and roadmap is not None:
-        ctx["this_week"] = roadmap_service.current_week(roadmap, date.today())
+    if "this_week" in keys:
+        ctx["this_week"] = this_week
     if keys & {"my_skills", "library"}:
         names = {k: s.name for k, s in (await taxonomy_service.skill_map(db)).items()}
         chosen = [k for k in (profile.learning_skills or []) if k in names]

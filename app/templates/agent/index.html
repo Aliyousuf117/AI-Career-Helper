@@ -19,7 +19,7 @@
     </form>
   </section>
   {% else %}
-  <div class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ _("The agent needs") }} <code>ANTHROPIC_API_KEY</code> {{ _("in") }} <code>.env</code>{{ _(". You can do the same things yourself here:") }}</div>
+  <div class="mt-6 alert-next">{{ _("The agent needs") }} <code>ANTHROPIC_API_KEY</code> {{ _("in") }} <code>.env</code>{{ _(". You can do the same things yourself here:") }}</div>
   {% endif %}
 
   <section class="card mt-6">

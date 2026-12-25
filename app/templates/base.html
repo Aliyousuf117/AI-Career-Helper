@@ -7,8 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#101c38" media="(prefers-color-scheme: dark)">
   <title>{% block title %}{{ settings.app_name }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/brand/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/img/brand/apple-touch-icon.png">
+  <meta property="og:title" content="{{ settings.app_name }}">
+  <meta property="og:description" content="{{ _("Know your next step") }}">
+  <meta property="og:image" content="{{ settings.base_url.rstrip('/') }}/static/img/brand/share-{{ ui_lang }}.png">
   <script>
     // Theme: "system" (default, follows the OS/browser), "light" or "dark". Runs before the page
     // paints so there is no flash. Saved per device in localStorage; see Settings > Appearance.
@@ -44,10 +49,11 @@
       };
     })();
   </script>
-  {% if ui_lang == "ar" %}{% for w in (400, 700) %}<link rel="preload" href="/static/fonts/ibm-plex-sans-arabic-{{ w }}.woff2" as="font" type="font/woff2" crossorigin>{% endfor %}{% endif %}
+  {% if ui_lang == "ar" %}{% for w in (400, 600) %}<link rel="preload" href="/static/fonts/ibm-plex-sans-arabic-{{ w }}.woff2" as="font" type="font/woff2" crossorigin>{% endfor %}{% endif %}
   <link rel="stylesheet" href="/static/css/app.css">
   <link rel="stylesheet" href="/static/css/dark.css">
   <link rel="stylesheet" href="/static/css/tailwind.css">
+  <link rel="stylesheet" href="/static/css/brand.css">
   <script src="/static/js/htmx.min.js"></script>
 </head>
 <body class="flex min-h-full flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100" hx-boost="false">
@@ -69,7 +75,7 @@
   </footer>
 
   <button type="button" data-back-to-top hidden
-          class="fixed bottom-5 end-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg hover:bg-slate-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
+          class="fixed bottom-5 end-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-400 bg-white text-slate-700 hover:bg-slate-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
           aria-label="{{ _('Back to top') }}" title="{{ _('Back to top') }}">
     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
   </button>

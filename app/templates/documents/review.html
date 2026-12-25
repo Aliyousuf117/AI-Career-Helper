@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Review") }} {{ doc.original_filename }} · {{ settings.app_name }}{% endblock %}
-{% set level_cls = {"beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
+{% set level_cls = {"beginner": "bg-slate-100 text-slate-700", "intermediate": "bg-slate-100 text-slate-700", "advanced": "bg-slate-100 text-slate-700"} %}
 {% block content %}
 <a href="/documents" class="text-sm text-indigo-700 hover:underline">{{ _("← My documents") }}</a>
 <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
@@ -36,7 +36,7 @@
 {% else %}
 
 {% if data.get("needs_confirmation") %}
-<div class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+<div class="mt-6 alert-next">
   <p class="font-semibold">{{ _("Please double-check") }}</p>
   <ul class="mt-1 list-disc ps-5">{% for q in data.needs_confirmation %}<li>{{ q }}</li>{% endfor %}</ul>
 </div>
@@ -54,7 +54,7 @@
     </label>
     <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
       {% for field in ["headline", "education", "location"] %}{% if data.get(field) %}
-      <div><dt class="text-xs uppercase tracking-wide text-slate-500">{{ field }}</dt><dd>{{ data[field] }}</dd></div>
+      <div><dt class="text-sm font-medium text-slate-500">{{ field }}</dt><dd>{{ data[field] }}</dd></div>
       {% endif %}{% endfor %}
     </dl>
   </section>

@@ -72,25 +72,6 @@
 /* Landing page */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 .landing-section { scroll-margin-top: 4.5rem; }
-.landing-hero {
-  background-image:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(99 102 241 / 0.12), transparent 70%),
-    radial-gradient(rgb(100 116 139 / 0.16) 1px, transparent 1px);
-  background-size: auto, 22px 22px;
-}
-.dark .landing-hero {
-  background-image:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(99 102 241 / 0.18), transparent 70%),
-    radial-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px);
-}
-.landing-cta-btn {
-  display: inline-flex; align-items: center; border-radius: 0.5rem; padding: 0.625rem 1.25rem;
-  background: #fff; color: #4338ca; font-size: 0.875rem; font-weight: 600;
-  transition: background-color 0.15s;
-}
-.landing-cta-btn:hover { background: #eef2ff; }
-.landing-cta-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
 /* Language switch (landing page): the flag of the language you can switch to. */
 .lang-switch { gap: 0.4rem; font-weight: 600; letter-spacing: 0.02em; }
 .lang-flag {
@@ -117,8 +98,9 @@
 }
 
 /* Arabic: IBM Plex Sans Arabic (SIL OFL, see fonts/OFL-IBMPlexSansArabic.txt), subset to the Arabic
-   block so Latin words keep the system font. Its letter bodies are short next to Segoe UI's x-height,
-   so 108% brings mixed lines (AI Career Helper, LinkedIn) into balance without oversized alefs. */
+   block so Latin words use IBM Plex Sans. Its letter bodies are short next to a Latin x-height,
+   so 108% brings mixed lines (SQL, LinkedIn) into balance without oversized alefs.
+   English headings use Readex Pro; Arabic ones stay in IBM Plex Sans Arabic (brand.css). */
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   src: url("/static/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2");
@@ -144,7 +126,7 @@
   unicode-range: U+0600-0671, U+200C-200F, U+00AB, U+00BB;
 }
 html[lang="ar"] body {
-  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", system-ui, sans-serif;
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", system-ui, sans-serif;
   font-synthesis: none; /* Arabic has no italic, and faux bold smears the joins */
   font-kerning: normal;
   word-spacing: 0.03em;
@@ -158,14 +140,4 @@ html[lang="ar"] :is(p, li, dd, summary):not(.badge) { line-height: 1.75; text-wr
 html[lang="ar"] .text-center p { text-wrap: balance; }
 html[lang="ar"] :is(p, li, dd, summary):is(.text-xs, .text-sm):not(.badge) { line-height: 1.7; }
 html[lang="ar"] .badge { line-height: 1.6; }
-[dir="rtl"] .landing-hero {
-  background-image:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(99 102 241 / 0.12), transparent 70%),
-    radial-gradient(rgb(100 116 139 / 0.16) 1px, transparent 1px);
-}
-.dark[dir="rtl"] .landing-hero {
-  background-image:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(99 102 241 / 0.18), transparent 70%),
-    radial-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px);
-}
-.dark .ring-white { --tw-ring-color: #0f172a; }
+.dark .ring-white { --tw-ring-color: #101c38; }

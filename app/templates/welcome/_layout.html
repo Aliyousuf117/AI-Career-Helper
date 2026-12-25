@@ -19,10 +19,10 @@
     {% if loop.index0 < current %}{% set state = "done" if step_answered[s] else "skipped" %}{% elif loop.index0 == current %}{% set state = "current" %}{% else %}{% set state = "todo" %}{% endif %}
     <li>
       {% if state in ("done", "skipped") %}<a href="{{ step_urls[s] }}" class="-m-1 block rounded-lg p-1 hover:bg-slate-100">{% else %}<div{% if state == "current" %} aria-current="step"{% endif %}>{% endif %}
-        <span class="block h-1.5 rounded-full {% if state in ('todo', 'skipped') %}bg-slate-200{% else %}bg-indigo-600{% endif %}"></span>
-        <span class="mt-2 flex items-center gap-1.5 text-sm {% if state == 'current' %}font-semibold text-indigo-700{% elif state == 'done' %}font-medium text-slate-700{% else %}text-slate-500{% endif %}">
+        <span class="step mx-0.5 {{ {'done': 'step-done', 'current': 'step-next'}.get(state) }}" aria-hidden="true"></span>
+        <span class="mt-2 flex items-start gap-1 text-xs leading-4 sm:items-center sm:gap-1.5 sm:text-sm {% if state == 'current' %}font-semibold text-slate-900{% elif state == 'done' %}font-medium text-slate-700{% else %}text-slate-500{% endif %}">
           {% if state == "done" %}<svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" clip-rule="evenodd"/></svg>
-          {% else %}<span class="tabular-nums">{{ loop.index }}.</span>{% endif %}
+          {% else %}<span class="hidden tabular-nums sm:inline">{{ loop.index }}.</span>{% endif %}
           {{ step_labels[s] | t }}{% if state == "skipped" %} <span class="font-normal text-slate-500">{{ _("(skipped)") }}</span>{% endif %}
         </span>
       {% if state in ("done", "skipped") %}</a>{% else %}</div>{% endif %}

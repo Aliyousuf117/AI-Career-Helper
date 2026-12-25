@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Jobs ·") }} {{ settings.app_name }}{% endblock %}
+{% from "partials/brand.html" import meter with context %}
 {% block content %}
 <h1 class="page-title">{{ _("Job matches") }}</h1>
 <p class="page-lead">{{ _("Openings from legal job sources, scored against your skills and experience, with what fits and what's still missing. We never scrape LinkedIn; the LinkedIn links open a normal LinkedIn search for you.") }}</p>
@@ -29,14 +30,14 @@
       {% if ready.missing %}<p class="mt-1 text-xs text-slate-600">{{ _("Biggest gaps:") }} {{ ready.missing | map("t") | join(_(", ")) }}. <a href="/roadmap" class="text-indigo-700 underline">{{ _("Keep going with your roadmap") }}</a>.</p>{% endif %}
       {% endif %}
     </div>
-    <span class="text-3xl font-bold tabular-nums {% if ready.ready %}text-emerald-700{% else %}text-slate-700{% endif %}">{{ ready.readiness }}%</span>
+    <span class="text-3xl font-display font-semibold tabular-nums {% if ready.ready %}text-emerald-700{% else %}text-slate-700{% endif %}">{{ ready.readiness }}%</span>
   </div>
-  <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200"><div class="h-2 rounded-full {% if ready.ready %}bg-emerald-500{% else %}bg-indigo-600{% endif %}" style="width: {{ ready.readiness }}%"></div></div>
+  <div class="mt-3">{{ meter(ready.readiness, label=_("Readiness")) }}</div>
 
   <form method="post" action="/jobs/search" class="mt-5 grid gap-4 sm:grid-cols-3 sm:items-end"
         onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Searching…';">
     <div><label class="label" for="keywords">{{ _("Role") }}</label><input class="input" id="keywords" name="keywords" value="{{ ready.role.name }}" maxlength="100"></div>
-    <div><label class="label" for="location">{{ _("Location") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label><input class="input" id="location" name="location" value="{{ profile.location or '' }}" maxlength="100" placeholder="{{ _("City, Country") }}"></div>
+    <div><label class="label" for="location">{{ _("Location") }} <span class="font-normal text-slate-500">{{ _("(optional)") }}</span></label><input class="input" id="location" name="location" value="{{ profile.location or '' }}" maxlength="100" placeholder="{{ _("City, Country") }}"></div>
     <div class="flex flex-wrap items-center gap-3">
       <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remote_only" value="true" class="rounded border-slate-300"> {{ _("Remote only") }}</label>
       <button type="submit" class="btn-primary" {% if not providers %}disabled{% endif %}>{{ _("Find jobs") }}</button>

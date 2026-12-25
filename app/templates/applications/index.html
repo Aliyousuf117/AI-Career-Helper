@@ -23,7 +23,7 @@
 </nav>
 
 {% if due %}
-<section class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+<section class="mt-6 alert-next">
   <p class="font-semibold">{{ _("Follow up today") }}</p>
   <ul class="mt-1 list-disc ps-5">
     {% for m in due %}<li><a class="underline" href="/applications/{{ m.id }}">{{ m.job.title }}{% if m.job.company %} {{ _("at") }} {{ m.job.company }}{% endif %}</a> {{ _("(planned for") }} {{ m.follow_up_at | short_date }})</li>{% endfor %}

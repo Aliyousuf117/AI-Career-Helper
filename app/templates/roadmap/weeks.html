@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Week by week · Roadmap ·") }} {{ settings.app_name }}{% endblock %}
 {% set kinds = {
-  "learn": {"label": _("Learn"), "bar": "bg-indigo-500"},
-  "project": {"label": _("Project"), "bar": "bg-amber-500"},
-  "checkpoint": {"label": _("Stage check"), "bar": "bg-emerald-500"},
+  "learn": {"label": _("Learn"), "bar": "step-dot-learn"},
+  "project": {"label": _("Project"), "bar": "step-dot-project"},
+  "checkpoint": {"label": _("Stage check"), "bar": "step-dot-goal"},
 } %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
     <h1 class="page-title">{{ _("Your learning roadmap") }}</h1>
-    <p class="page-lead">{{ roadmap.target_role | t }} · {{ roadmap.total_weeks }} {{ _("weeks at") }} {{ roadmap.weekly_hours }} {{ _("hours a week") }}</p>
+    <p class="page-lead">{{ roadmap.target_role | t }} · {{ _("{weeks} at {hours} hours a week", weeks=_n("{n} week", "{n} weeks", roadmap.total_weeks), hours=roadmap.weekly_hours) }}</p>
   </div>
   {% if current_week %}<a href="#week-{{ current_week }}" class="btn-secondary">{{ _("Jump to this week") }}</a>{% endif %}
 </div>
@@ -23,7 +23,7 @@
     {% endfor %}
   </nav>
   <ul class="flex flex-wrap items-center gap-4 text-xs text-slate-600" aria-label="{{ _("Legend") }}">
-    {% for key, k in kinds.items() %}<li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm {{ k.bar }}" aria-hidden="true"></span>{{ k.label }}</li>{% endfor %}
+    {% for key, k in kinds.items() %}<li class="flex items-center gap-1.5"><span class="step-dot {{ k.bar }}" aria-hidden="true"></span>{{ k.label }}</li>{% endfor %}
   </ul>
 </div>
 
@@ -38,22 +38,22 @@
     {% for w in s.weekly_plan %}
     {% set now = w.week == current_week %}
     {% set start = starts.get(w.week) %}
-    <li id="week-{{ w.week }}" class="min-w-0 scroll-mt-24 rounded-xl border bg-white p-4 {% if now %}border-indigo-400 ring-2 ring-indigo-100{% else %}border-slate-200{% endif %}" {% if now %}aria-current="date"{% endif %}>
+    <li id="week-{{ w.week }}" class="min-w-0 scroll-mt-24 rounded-xl border bg-white p-4 {% if now %}is-next{% else %}border-slate-200{% endif %}" {% if now %}aria-current="date"{% endif %}>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <p class="font-semibold text-slate-900">{{ _("Week") }} {{ w.week }}{% if now %} <span class="badge ms-1 bg-indigo-600 text-white">{{ _("This week") }}</span>{% endif %}</p>
+        <p class="font-semibold text-slate-900">{{ _("Week") }} {{ w.week }}{% if now %} <span class="badge badge-next ms-1">{{ _("This week") }}</span>{% endif %}</p>
         <p class="text-xs text-slate-500 tabular-nums">{% if start %}{{ start | short_date }} · {% endif %}{{ _("{n} h", n=w.hours) }}</p>
       </div>
       {# How the week's hours split between learning, the project and the check (text below repeats it). #}
       <div class="mt-2 flex h-2 gap-0.5" aria-hidden="true">
         {% for it in w["items"] %}
-        <span class="rounded-full {{ kinds.get(it.kind, {'bar': 'bg-slate-400'}).bar }}" style="width: {{ (100 * it.hours / w.hours) | round(1) if w.hours else 0 }}%"></span>
+        <span class="step-dot {{ kinds.get(it.kind, {'bar': ''}).bar }}" style="flex: 0 1 auto; width: {{ (100 * it.hours / w.hours) | round(1) if w.hours else 0 }}%"></span>
         {% endfor %}
       </div>
       <ul class="mt-3 space-y-1.5">
         {% for it in w["items"] %}
         <li class="flex items-center justify-between gap-3 text-sm">
           <span class="flex min-w-0 items-center gap-2">
-            <span class="h-2 w-2 shrink-0 rounded-sm {{ kinds.get(it.kind, {'bar': 'bg-slate-400'}).bar }}" aria-hidden="true"></span>
+            <span class="step-dot {{ kinds.get(it.kind, {'bar': ''}).bar }}" aria-hidden="true"></span>
             <span class="truncate {% if it.kind != 'learn' %}font-medium{% endif %}">{{ it.label | t }}</span>
             {% if it.kind != "learn" %}<span class="sr-only">({{ kinds.get(it.kind, {'label': it.kind}).label }})</span>{% endif %}
           </span>

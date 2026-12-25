@@ -1,11 +1,10 @@
+{% from "partials/brand.html" import steps with context %}
 <div id="chat-progress" class="rounded-xl border border-slate-200 p-4">
   <div class="flex items-center justify-between">
     <h2 class="font-semibold">{{ _("Getting to know you") }}</h2>
     <span class="text-sm font-medium text-slate-600">{{ progress.done }}/{{ progress.total }}</span>
   </div>
-  <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-    <div class="h-2 rounded-full bg-indigo-600 transition-all" style="width: {{ (100 * progress.done / progress.total) | round | int }}%"></div>
-  </div>
+  <div class="mt-3">{{ steps(progress.done, progress.total, next=true, small=true) }}</div>
   <ol class="mt-4 space-y-3">
     {% for step in progress.steps %}
     <li class="flex gap-3">

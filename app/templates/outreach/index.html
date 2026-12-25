@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Outreach ·") }} {{ settings.app_name }}{% endblock %}
 {% set msg_cls = {"drafted": "bg-slate-100 text-slate-700", "approved": "bg-sky-50 text-sky-700", "sent": "bg-emerald-50 text-emerald-700", "replied": "bg-indigo-50 text-indigo-700", "failed": "bg-rose-50 text-rose-700", "discarded": "bg-slate-100 text-slate-500"} %}
+{% from "partials/brand.html" import meter with context %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
@@ -13,17 +14,17 @@
 
 <div class="mt-6 grid gap-4 sm:grid-cols-3">
   <div class="card">
-    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ _("Sent in the last 24 hours") }}</p>
+    <p class="text-sm font-medium text-slate-500">{{ _("Sent in the last 24 hours") }}</p>
     <p class="mt-1 text-2xl font-bold">{{ usage.used }} <span class="text-base font-medium text-slate-500">{{ _("of") }} {{ usage.cap }}</span></p>
-    <div class="mt-2 h-1.5 rounded-full bg-slate-200"><div class="h-1.5 rounded-full {{ 'bg-rose-600' if usage.remaining == 0 else 'bg-indigo-600' }}" style="width: {{ (100 * usage.used / usage.cap) | round | int if usage.cap else 100 }}%"></div></div>
+    <div class="mt-3">{{ meter(100 * usage.used / usage.cap if usage.cap else 100, label=_("Sent in the last 24 hours")) }}</div>
   </div>
   <div class="card">
-    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ _("Gmail") }}</p>
+    <p class="text-sm font-medium text-slate-500">{{ _("Gmail") }}</p>
     <p class="mt-1 font-semibold">{{ {"ready": _("Connected (send only)"), "no_scope": _("Sending not allowed yet"), "not_connected": _("Not connected"), "not_configured": _("Not set up on this server")}[gmail] }}</p>
     {% if gmail in ("no_scope", "not_connected") %}<a href="/auth/google/login?gmail=true&next=/outreach" class="mt-2 inline-block text-sm text-indigo-700 hover:underline">{{ _("Connect Gmail →") }}</a>{% endif %}
   </div>
   <div class="card">
-    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ _("Rules") }}</p>
+    <p class="text-sm font-medium text-slate-500">{{ _("Rules") }}</p>
     <p class="mt-1 text-sm text-slate-600">{{ _("One first message per contact, one follow-up after a week (as a draft), never to your stop list.") }}</p>
   </div>
 </div>
@@ -33,7 +34,7 @@
   {% if messages %}
   <div class="mt-3 overflow-x-auto">
     <table class="w-full min-w-[36rem] text-start text-sm">
-      <thead class="text-xs uppercase tracking-wide text-slate-500">
+      <thead class="text-sm font-medium text-slate-500">
         <tr><th class="py-2 pe-3 font-medium">{{ _("To") }}</th><th class="py-2 pe-3 font-medium">{{ _("About") }}</th><th class="py-2 pe-3 font-medium">{{ _("Date") }}</th><th class="py-2 font-medium">{{ _("Status") }}</th></tr>
       </thead>
       <tbody class="divide-y divide-slate-100">

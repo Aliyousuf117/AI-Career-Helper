@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Roadmap ·") }} {{ settings.app_name }}{% endblock %}
-{% set level_cls = {"none": "bg-slate-100 text-slate-700", "beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
-{% set status_cls = {"missing": "bg-rose-50 text-rose-700", "partial": "bg-amber-50 text-amber-700", "met": "bg-emerald-50 text-emerald-700"} %}
-{% set stage_cls = {"active": "border-indigo-400 ring-2 ring-indigo-100", "completed": "border-emerald-200", "locked": "border-slate-200"} %}
+{% from "partials/brand.html" import badge, gap_mark, steps with context %}
+{% set rank = {"none": 0, "beginner": 1, "intermediate": 2, "advanced": 3} %}
+{% set status_kind = {"missing": "locked", "partial": "part", "met": "done"} %}
+{% set stage_cls = {"active": "is-next", "completed": "border-emerald-200", "locked": "border-slate-200"} %}
 {% set icon_paths = {
   "objectives": "M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9",
   "skills": "M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z",
@@ -70,30 +71,30 @@
 <!-- Summary -->
 <section class="card mt-6">
   <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="min-w-0 max-w-2xl">
-      <p class="text-xs font-semibold uppercase tracking-wide text-indigo-700">{{ roadmap.target_role | t }}</p>
+    <div class="flex min-w-0 max-w-2xl flex-1 basis-96 items-start gap-5">
+    {{ gap_mark(report.readiness) }}
+    <div class="min-w-0">
+      <h2 class="text-xl font-semibold">{{ roadmap.target_role | t }}</h2>
       <p class="mt-1 text-slate-800">{{ roadmap.summary | t }}</p>
       {% if roadmap.prompt_version and roadmap.prompt_version.startswith("roadmap") %}<span class="badge mt-2 bg-indigo-50 text-indigo-700">{{ _("Stage wording by AI · structure and timing calculated") }}</span>{% endif %}
     </div>
+    </div>
     <dl class="grid grid-cols-3 gap-4 text-center">
-      <div><dt class="text-xs text-slate-500">{{ _("Readiness") }}</dt><dd class="text-2xl font-bold tabular-nums">{{ report.readiness }}%</dd></div>
-      <div><dt class="text-xs text-slate-500">{{ _("Weeks") }}</dt><dd class="text-2xl font-bold tabular-nums">{{ roadmap.total_weeks }}</dd></div>
-      <div><dt class="text-xs text-slate-500">{{ _("Hours / week") }}</dt><dd class="text-2xl font-bold tabular-nums">{{ roadmap.weekly_hours }}</dd></div>
+      <div><dt class="text-xs text-slate-500">{{ _("Readiness") }}</dt><dd class="text-2xl font-display font-semibold tabular-nums">{{ report.readiness }}%</dd></div>
+      <div><dt class="text-xs text-slate-500">{{ _("Weeks") }}</dt><dd class="text-2xl font-display font-semibold tabular-nums">{{ roadmap.total_weeks }}</dd></div>
+      <div><dt class="text-xs text-slate-500">{{ _("Hours / week") }}</dt><dd class="text-2xl font-display font-semibold tabular-nums">{{ roadmap.weekly_hours }}</dd></div>
     </dl>
   </div>
-  <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200" aria-label="{{ _("Readiness") }} {{ report.readiness }}%">
-    <div class="h-2 rounded-full bg-indigo-600" style="width: {{ report.readiness }}%"></div>
-  </div>
   <p class="mt-3 text-sm text-slate-600">
-    {{ _("About {n} hours in total. Estimated finish:", n=report.total_hours) }} <strong>{{ sched.finish_date }}</strong>.
+    {{ _("About {n} hours in total. Estimated finish:", n=report.total_hours) }} <strong class="whitespace-nowrap">{{ sched.finish_date | short_date(true) }}</strong>.
     {% if sched.goal_date %}
-      {% if sched.on_track %}<span class="text-emerald-700">{{ _("On track for your goal date ({date}).", date=sched.goal_date) }}</span>
-      {% elif sched.hours_needed_per_week %}<span class="text-amber-700">{{ _("Your goal date is {date}: to make it, plan about {n} hours a week.", date=sched.goal_date, n=sched.hours_needed_per_week) }}</span>
-      {% else %}<span class="text-amber-700">{{ _("Your goal date ({date}) has passed or is very close; consider a new date.", date=sched.goal_date) }}</span>{% endif %}
+      {% if sched.on_track %}<span class="text-emerald-700">{{ _("On track for your goal date ({date}).", date=sched.goal_date | short_date(true)) }}</span>
+      {% elif sched.hours_needed_per_week %}<span class="text-amber-700">{{ _("Your goal date is {date}: to make it, plan about {n} hours a week.", date=sched.goal_date | short_date(true), n=sched.hours_needed_per_week) }}</span>
+      {% else %}<span class="text-amber-700">{{ _("Your goal date ({date}) has passed or is very close; consider a new date.", date=sched.goal_date | short_date(true)) }}</span>{% endif %}
     {% endif %}
   </p>
   {% if stale %}
-  <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ _("Your skill levels changed since this roadmap was built. Rebuild it below to update the plan.") }}</div>
+  <div class="alert-next mt-4">{{ _("Your skill levels changed since this roadmap was built. Rebuild it below to update the plan.") }}</div>
   {% endif %}
   <details class="mt-4 border-t border-slate-100 pt-4">
     <summary class="cursor-pointer text-sm font-medium text-indigo-700">{{ _("Rebuild with a different target or weekly hours") }}</summary>
@@ -106,24 +107,24 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-lg font-semibold">{{ _("Gap analysis") }}</h2>
     <div class="flex gap-2 text-xs">
-      <span class="badge {{ status_cls.missing }}">{{ report.counts.missing }} {{ _("missing") }}</span>
-      <span class="badge {{ status_cls.partial }}">{{ report.counts.partial }} {{ _("partial") }}</span>
-      <span class="badge {{ status_cls.met }}">{{ report.counts.met }} {{ _("met") }}</span>
+      {{ badge("locked", report.counts.missing ~ " " ~ _("missing")) }}
+      {{ badge("part", report.counts.partial ~ " " ~ _("partial")) }}
+      {{ badge("done", report.counts.met ~ " " ~ _("met")) }}
     </div>
   </div>
   <div class="mt-3 overflow-x-auto">
     <table class="w-full min-w-[36rem] text-sm">
-      <thead class="text-start text-xs uppercase tracking-wide text-slate-500">
-        <tr><th class="py-2 pe-3">{{ _("Skill") }}</th><th class="py-2 pe-3">{{ _("You") }}</th><th class="py-2 pe-3">{{ _("Needed") }}</th><th class="py-2 pe-3">{{ _("Status") }}</th><th class="py-2">{{ _("Evidence") }}</th></tr>
+      <thead class="text-sm text-slate-500">
+        <tr>{% for h in (_("Skill"), _("You"), _("Needed"), _("Status"), _("Evidence")) %}<th scope="col" class="py-2 pe-3 text-start font-medium">{{ h }}</th>{% endfor %}</tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         {% for i in report["items"] %}
         <tr>
-          <td class="py-2 pe-3 font-medium">{{ i.name | t }}{% if not i.is_core %} <span class="text-xs font-normal text-slate-500">{{ _("(nice to have)") }}</span>{% endif %}</td>
-          <td class="py-2 pe-3"><span class="badge {{ level_cls[i.current] }}">{{ i.current | t }}</span></td>
-          <td class="py-2 pe-3"><span class="badge {{ level_cls[i.required] }}">{{ i.required | t }}</span></td>
-          <td class="py-2 pe-3"><span class="badge {{ status_cls[i.status] }}">{{ i.status | t }}</span></td>
-          <td class="py-2 text-xs text-slate-500">
+          <td class="py-3 pe-3 font-semibold">{{ i.name | t }}{% if not i.is_core %} <span class="text-xs font-normal text-slate-500">{{ _("(nice to have)") }}</span>{% endif %}</td>
+          <td class="py-3 pe-3"><span class="flex items-center gap-3"><span class="w-[6.75rem] shrink-0">{{ steps(rank[i.current], [rank[i.required], 1] | max, goal=true, small=true, fixed=true) }}</span><span>{{ i.current | t | capitalize }}</span></span></td>
+          <td class="py-3 pe-3">{{ i.required | t | capitalize }}</td>
+          <td class="py-3 pe-3">{{ badge(status_kind[i.status], i.status | t | capitalize) }}</td>
+          <td class="py-3 text-sm text-slate-500">
             {% if i.source %}{{ i.source.replace("_", " ") | t }}{% if not i.verified %} {{ _("· unverified") }}{% endif %}{% else %}—{% endif %}
           </td>
         </tr>
@@ -145,13 +146,12 @@
   {% for stage in roadmap.stages %}
   {% set st = stage.status.value %}
   <li>
-    <a href="#stage-{{ stage.order }}" class="flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors {% if st == 'active' %}border-indigo-300 bg-indigo-50 hover:bg-indigo-100{% elif st == 'completed' %}border-emerald-200 bg-emerald-50 hover:bg-emerald-100{% else %}border-slate-200 bg-white hover:bg-slate-50{% endif %}">
-      <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold {% if st == 'active' %}bg-indigo-600 text-white{% elif st == 'completed' %}bg-emerald-600 text-white{% else %}bg-slate-200 text-slate-600{% endif %}">
-        {% if st == "completed" %}<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" clip-rule="evenodd"/></svg>{% else %}{{ stage.order }}{% endif %}
-      </span>
-      <span class="min-w-0">
-        <span class="block truncate text-sm font-semibold text-slate-900">{{ stage.name | t }}</span>
-        <span class="block text-xs text-slate-500">{% if st == "completed" %}{{ _("Done") if stage.skill_targets else _("Not needed") }}{% elif st == "active" %}{{ _("Current stage") }}{% else %}{{ _("Locked") }}{% endif %}{% if stage.estimated_weeks %} · {{ stage.estimated_weeks }} {{ _("weeks") }}{% endif %}</span>
+    <a href="#stage-{{ stage.order }}" class="block rounded-xl p-2 transition-colors hover:bg-slate-100">
+      <span class="step mx-1 {{ {'completed': 'step-done', 'active': 'step-next'}.get(st) }}" aria-hidden="true"></span>
+      <span class="mt-3 block font-display text-lg font-semibold text-slate-900">{{ stage.order }}. {{ stage.name | t }}</span>
+      <span class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        {% if st == "completed" %}{{ badge("done", _("Done") if stage.skill_targets else _("Not needed")) }}{% elif st == "active" %}{{ badge("next", _("Current stage")) }}{% else %}{{ badge("locked", _("Locked")) }}{% endif %}
+        {% if stage.estimated_weeks %}<span>{{ _n("{n} week", "{n} weeks", stage.estimated_weeks) }}</span>{% endif %}
       </span>
     </a>
   </li>
@@ -165,13 +165,13 @@
   <section id="stage-{{ stage.order }}" class="card scroll-mt-24 border {{ stage_cls[st] }}" aria-labelledby="stage-{{ stage.order }}-name">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ _("Stage") }} {{ stage.order }} · {{ stage.level.value | t }}</p>
-        <h3 id="stage-{{ stage.order }}-name" class="text-lg font-semibold">{{ stage.name | t }}</h3>
+        <p class="text-sm text-slate-500">{{ _("Stage") }} {{ stage.order }} · {{ stage.level.value | t }}</p>
+        <h3 id="stage-{{ stage.order }}-name" class="text-xl font-semibold">{{ stage.name | t }}</h3>
       </div>
       <div class="text-end">
-        {% if st == "completed" %}<span class="badge bg-emerald-50 text-emerald-700">{{ _("Done") if stage.skill_targets else _("Not needed") }}</span>
-        {% elif st == "active" %}<span class="badge bg-indigo-600 text-white">{{ _("Current stage") }}</span>
-        {% else %}<span class="badge bg-slate-100 text-slate-600">{{ _("Locked") }}</span>{% endif %}
+        {% if st == "completed" %}{{ badge("done", _("Done") if stage.skill_targets else _("Not needed")) }}
+        {% elif st == "active" %}{{ badge("next", _("Current stage")) }}
+        {% else %}{{ badge("locked", _("Locked")) }}{% endif %}
         {% if stage.estimated_weeks %}
         <p class="mt-1 text-xs text-slate-500 tabular-nums">{{ _("Weeks") }} {{ stage.weekly_plan[0].week }}–{{ stage.weekly_plan[-1].week }} · {{ _("{n} h", n=stage.estimated_hours) }}</p>
         {% endif %}
@@ -195,7 +195,9 @@
           <ul class="mt-3 space-y-2">
             {% for g in stage.goals %}
             <li class="flex gap-2 text-sm text-slate-700">
-              <svg class="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+              {# A tick means finished, so it appears only once the stage is. #}
+              {% if st == "completed" %}<svg class="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>
+              {% else %}<span class="step-dot mt-1.5" aria-hidden="true"></span>{% endif %}
               <span>{{ g | t }}</span>
             </li>
             {% endfor %}
@@ -204,7 +206,7 @@
             {{ group_title("skills", _("Skills in this stage"), _n("{n} skill", "{n} skills", stage.skill_targets | length)) }}
             <ul class="mt-3 flex flex-wrap gap-1.5">
               {% for t in stage.skill_targets %}
-              <li class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium {% if t.optional %}bg-slate-50 text-slate-500 ring-1 ring-slate-200{% else %}bg-indigo-50 text-indigo-700{% endif %}" title="{{ _("{n} h", n=t.hours) }}">
+              <li class="inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium {% if t.optional %}bg-slate-50 text-slate-500 ring-1 ring-slate-200{% else %}bg-indigo-50 text-indigo-700{% endif %}" title="{{ _("{n} h", n=t.hours) }}">
                 {{ t.name | t }}<span class="text-xs opacity-75">{{ t["from"] | t }} {{ _("→") }} {{ t.to | t }}{% if t.optional %} {{ _("· optional") }}{% endif %}</span>
               </li>
               {% endfor %}
@@ -219,10 +221,10 @@
           <p class="mt-3 font-semibold text-slate-900">{{ p.title | t }}</p>
           <p class="mt-1 text-sm text-slate-700">{{ p.description | t }}</p>
           {% if p.deliverables %}
-          <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ _("You'll hand in") }}</p>
+          <p class="mt-3 text-sm font-semibold text-slate-500">{{ _("You'll hand in") }}</p>
           <ul class="mt-1.5 space-y-1.5">
             {% for d in p.deliverables %}
-            <li class="flex gap-2 text-sm text-slate-700"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-sm bg-amber-500" aria-hidden="true"></span><span>{{ d | t }}</span></li>
+            <li class="flex gap-2 text-sm text-slate-700"><span class="step-dot step-dot-learn mt-1.5" aria-hidden="true"></span><span>{{ d | t }}</span></li>
             {% endfor %}
           </ul>
           {% endif %}
@@ -241,10 +243,9 @@
           {% for m in stage.milestones %}
           <li class="min-w-0">
             <div class="flex items-center gap-2" aria-hidden="true">
-              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-indigo-600 bg-white text-xs font-bold text-indigo-700">{{ loop.index }}</span>
-              {% if not loop.last %}<span class="hidden h-0.5 flex-1 rounded-full bg-indigo-400 sm:block"></span>{% endif %}
+              <span class="step mx-1 {{ 'step-goal' if loop.last }}"></span>
             </div>
-            <p class="mt-2 text-sm text-slate-700"><span class="sr-only">{{ _("Step") }} {{ loop.index }}: </span>{{ m.title | t }}</p>
+            <p class="mt-2 text-sm text-slate-700"><span class="sr-only">{{ _("Step") }}</span> <span class="font-semibold">{{ loop.index }}.</span> {{ m.title | t }}</p>
           </li>
           {% endfor %}
         </ol>
@@ -267,12 +268,12 @@
     </div>
 
     {% if st == "active" %}
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3">
-      <p class="text-sm text-indigo-900">
+    <div class="{{ 'next-step' if check_due else 'flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 text-[15px]' }} mt-3">
+      <p class="!mt-0 flex-1 basis-72">
         <span class="font-semibold">{{ _("Stage check.") }}</span>
-        {% if check %}{{ _("Last attempt:") }} {{ check.score | round | int }}%{% if not check.passed %}{{ _(", not passed yet") }}{% endif %}.{% else %}{{ _("Pass it to unlock the next stage: quiz questions, short answers and a coding task.") }}{% endif %}
+        {% if check %}{{ _("Last attempt:") }} {{ check.score | round | int }}%{% if not check.passed %}{{ _(", not passed yet") }}{% endif %}.{% else %}{% if stage.order < 3 %}{{ _("Pass it to unlock the next stage: quiz questions, short answers and a coding task.") }}{% else %}{{ _("Pass it to finish your roadmap: quiz questions, short answers and a coding task.") }}{% endif %}{% endif %}
       </p>
-      <a href="/roadmap/stages/{{ stage.id }}/check" class="btn-primary px-3 py-1.5 text-sm">{% if check %}{{ _("Try again") }}{% else %}{{ _("Take the stage check") }}{% endif %}</a>
+      <a href="/roadmap/stages/{{ stage.id }}/check" class="{{ 'btn-ink' if check_due else 'btn-secondary' }}">{% if check %}{{ _("Try again") }}{% else %}{{ _("Take the stage check") }}{% endif %}</a>
     </div>
     {% endif %}
     {% endif %}

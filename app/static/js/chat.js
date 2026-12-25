@@ -35,7 +35,7 @@
   function userBubble(text) {
     const row = document.createElement("div");
     row.className = "flex justify-end";
-    row.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-se-sm bg-indigo-600 px-4 py-3 text-sm leading-relaxed text-white">${mdLite(text)}</div>`;
+    row.innerHTML = `<div dir="auto" class="max-w-[85%] rounded-2xl rounded-se-sm bg-indigo-600 px-4 py-3 text-[15px] leading-relaxed text-white">${mdLite(text)}</div>`;
     log.appendChild(row);
   }
 
@@ -43,9 +43,9 @@
     const row = document.createElement("div");
     row.className = "flex gap-3";
     row.innerHTML =
-      '<span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">AI</span>' +
+      '<span class="coach-avatar" aria-hidden="true"></span>' +
       '<div class="max-w-[85%] space-y-2"><div data-chips class="flex flex-wrap gap-1.5"></div>' +
-      '<div data-text class="rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800"><span class="animate-pulse text-slate-400">' + escapeHtml(T("Thinking…")) + '</span></div></div>';
+      '<div data-text dir="auto" class="rounded-2xl rounded-ss-sm bg-slate-100 px-4 py-3 text-[15px] leading-relaxed text-slate-800"><span class="animate-pulse text-slate-500">' + escapeHtml(T("Thinking…")) + '</span></div></div>';
     log.appendChild(row);
     return { text: row.querySelector("[data-text]"), chips: row.querySelector("[data-chips]") };
   }

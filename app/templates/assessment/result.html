@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Level check result ·") }} {{ settings.app_name }}{% endblock %}
-{% set level_cls = {"none": "bg-slate-100 text-slate-700", "beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
+{% from "partials/brand.html" import steps with context %}
+{% set rank = {"none": 0, "beginner": 1, "intermediate": 2, "advanced": 3} %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
   <a href="/assessment" class="text-sm text-indigo-700 hover:underline">{{ _("← Level check") }}</a>
@@ -9,7 +10,7 @@
       <h1 class="page-title">{{ attempt.quiz.title }}</h1>
       <p class="page-lead">{{ attempt.completed_at | short_date(true, true) }} · {{ attempt.per_question | length }} {{ _("questions") }}</p>
     </div>
-    <p class="text-3xl font-bold tabular-nums">{{ attempt.score | round | int }}%</p>
+    <p class="text-3xl font-display font-semibold tabular-nums">{{ attempt.score | round | int }}%</p>
   </div>
 
   <div class="alert-ok mt-4">{{ _("Your levels were saved to your profile as assessment evidence. The coach uses them for your gap analysis and roadmap.") }}</div>
@@ -24,7 +25,7 @@
           <p class="text-sm text-slate-600">{{ f.advice }}</p>
         </div>
         <div class="text-end">
-          <span class="badge {{ level_cls.get(f.level) }}">{{ f.level | capitalize }}</span>
+          <span class="flex items-center justify-end gap-3 text-sm font-semibold">{{ f.level | t | capitalize }}<span class="w-20">{{ steps(rank.get(f.level, 0), 3, small=true, enter=true) }}</span></span>
           <p class="mt-1 text-xs text-slate-500 tabular-nums">{{ f.correct }}/{{ f.answered }} {{ _("correct") }}</p>
         </div>
       </li>

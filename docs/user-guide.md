@@ -35,6 +35,10 @@ the language they were written in. The choice is remembered on your device.
 **Staying logged in:** you stay signed in on your device for 30 days after your last visit; every
 visit renews it. **Log out** from the account menu ends it at once.
 
+**Your next step:** the yellow card at the top of the dashboard names the one thing to do now, for
+example *Take the level check* or this week's skill, with a button that takes you there. On every
+page yellow means your next step, blue with a tick means finished, and orange marks a job match.
+
 **Your dashboard:** press **Customize** to arrange it. Drag widgets (or use the arrows) to change the
 order, make a widget wide or narrow, hide what you don't need and add widgets back from the list
 below; **Reset layout** restores the original. Changes save as you go. The widgets are the coach,

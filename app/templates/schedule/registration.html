@@ -8,7 +8,7 @@
   <h1 class="mt-2 text-2xl font-bold">{% if st == "preview" %}{{ _("Check before registering") }}{% elif st == "submitted" %}{{ _("Registration sent") }}{% elif st == "failed" %}{{ _("Registration didn't go through") }}{% else %}{{ _("Registration") }} {{ st }}{% endif %}</h1>
 
   {% if st == "submitted" %}
-  <div class="{% if reg.result and reg.result.get('confirmed') %}alert-ok{% else %}rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800{% endif %} mt-4" role="status">
+  <div class="{% if reg.result and reg.result.get('confirmed') %}alert-ok{% else %}alert-next{% endif %} mt-4" role="status">
     {{ reg.result.get("message") if reg.result else _("Submitted.") }}
   </div>
   {% elif st == "failed" %}

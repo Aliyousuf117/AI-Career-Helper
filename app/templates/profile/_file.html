@@ -3,7 +3,7 @@
 {% set paperclip = "M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" %}
 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
   {% if doc %}
-  <a href="/documents/{{ doc.id }}/file" target="_blank" rel="noopener" class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-200">
+  <a href="/documents/{{ doc.id }}/file" target="_blank" rel="noopener" class="inline-flex max-w-full items-center gap-1.5 rounded bg-slate-100 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-200">
     <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ paperclip }}"/></svg>
     <span class="truncate">{{ doc.original_filename }}</span><span class="sr-only"> {{ _("(opens the file)") }}</span>
   </a>
@@ -11,7 +11,7 @@
   {% else %}
   <form method="post" action="/profile/{{ kind }}/{{ item_id }}/file" enctype="multipart/form-data"
         hx-post="/profile/{{ kind }}/{{ item_id }}/file" hx-encoding="multipart/form-data" hx-trigger="change" hx-target="#{{ block }}" hx-swap="outerHTML">
-    <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-slate-300 px-2.5 py-1 font-medium text-indigo-700 hover:bg-indigo-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500">
+    <label class="inline-flex cursor-pointer items-center gap-1.5 rounded border border-dashed border-slate-300 px-2.5 py-1 font-medium text-indigo-700 hover:bg-indigo-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500">
       <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ paperclip }}"/></svg>
       {{ _("Attach a file") }}
       <input type="file" name="file" class="sr-only" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt">

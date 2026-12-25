@@ -24,14 +24,14 @@
       <p class="mt-1 text-sm text-slate-600">{{ _("A saved version stays as it is, so you can edit its wording and keep one per application.") }}</p>
       <form method="post" action="/cv/versions" class="mt-3 space-y-3">
         <div>
-          <label class="label" for="job_match_id">{{ _("Tailor to a job") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label>
+          <label class="label" for="job_match_id">{{ _("Tailor to a job") }} <span class="font-normal text-slate-500">{{ _("(optional)") }}</span></label>
           <select class="input" id="job_match_id" name="job_match_id">
             <option value="">{{ _("No, general CV") }}</option>
             {% for m in matches %}<option value="{{ m.id }}">{{ m.job.title }}{% if m.job.company %} – {{ m.job.company }}{% endif %} ({{ m.score | round | int }}%)</option>{% endfor %}
           </select>
           {% if not matches %}<p class="mt-1 text-xs text-slate-500">{{ _("Find jobs on the") }} <a href="/jobs" class="text-indigo-700 underline">{{ _("Jobs") }}</a> {{ _("page to tailor a CV.") }}</p>{% endif %}
         </div>
-        <div><label class="label" for="title">{{ _("Name") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label><input class="input" id="title" name="title" maxlength="120"></div>
+        <div><label class="label" for="title">{{ _("Name") }} <span class="font-normal text-slate-500">{{ _("(optional)") }}</span></label><input class="input" id="title" name="title" maxlength="120"></div>
         <button type="submit" class="btn-primary w-full">{{ _("Save version") }}</button>
       </form>
     </section>

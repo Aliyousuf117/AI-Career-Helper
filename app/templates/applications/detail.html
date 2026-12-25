@@ -27,7 +27,7 @@
         </select>
       </div>
       <div>
-        <label class="label" for="follow_up_at">{{ _("Follow up on") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label>
+        <label class="label" for="follow_up_at">{{ _("Follow up on") }} <span class="font-normal text-slate-500">{{ _("(optional)") }}</span></label>
         <input class="input" type="date" id="follow_up_at" name="follow_up_at" value="{{ m.follow_up_at.isoformat() if m.follow_up_at else '' }}">
       </div>
     </div>

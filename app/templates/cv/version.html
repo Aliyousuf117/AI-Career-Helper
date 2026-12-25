@@ -13,7 +13,7 @@
   </div>
 </div>
 {% if saved %}<div class="alert-ok mt-4" role="status">{{ _("Your changes are saved.") }}</div>{% endif %}
-{% if outdated %}<div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ _("Your profile changed after this version was saved (for example a new skill or certificate). Save a new version on the") }} <a href="/cv" class="underline">{{ _("CV page") }}</a> {{ _("to include it; this one stays as it is.") }}</div>{% endif %}
+{% if outdated %}<div class="mt-4 alert-next">{{ _("Your profile changed after this version was saved (for example a new skill or certificate). Save a new version on the") }} <a href="/cv" class="underline">{{ _("CV page") }}</a> {{ _("to include it; this one stays as it is.") }}</div>{% endif %}
 
 <div class="mt-6 grid gap-6 lg:grid-cols-2">
   <div>{% include "cv/_preview.html" %}</div>
@@ -24,7 +24,7 @@
     <div><label class="label" for="summary">{{ _("Summary") }}</label><textarea class="input" id="summary" name="summary" rows="5" maxlength="3000">{{ cv.summary }}</textarea></div>
     <div><label class="label" for="skills">{{ _("Skills (comma separated, in order)") }}</label><textarea class="input" id="skills" name="skills" rows="3">{{ cv.skills | join(", ") }}</textarea></div>
     {% for x in cv.experience %}
-    <div><label class="label" for="exp-{{ x.id }}">{{ x.title }}{% if x.organization %} – {{ x.organization }}{% endif %} <span class="font-normal text-slate-400">{{ _("(one bullet per line)") }}</span></label>
+    <div><label class="label" for="exp-{{ x.id }}">{{ x.title }}{% if x.organization %} – {{ x.organization }}{% endif %} <span class="font-normal text-slate-500">{{ _("(one bullet per line)") }}</span></label>
       <textarea class="input" id="exp-{{ x.id }}" name="exp-{{ x.id }}" rows="3">{{ x.bullets | join("\n") }}</textarea></div>
     {% endfor %}
     {% for p in cv.projects %}

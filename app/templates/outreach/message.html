@@ -14,7 +14,7 @@
   </div>
   <span class="badge {{ msg_cls.get(st, '') }}">{{ status_label.get(st, st) }}{% if msg.channel == "manual" and st in ("sent", "replied") %} {{ _("by you") }}{% endif %}</span>
 </div>
-{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else ('alert-error' if flash_kind == 'error' else 'mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800') }} mt-4" role="status">{{ error | t }}</div>{% endif %}
+{% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else ('alert-error' if flash_kind == 'error' else 'mt-4 alert-next') }} mt-4" role="status">{{ error | t }}</div>{% endif %}
 
 {% if st == "failed" %}
 <div class="alert-error mt-4">
@@ -42,7 +42,7 @@
       <p class="text-sm"><span class="text-slate-500">{{ _("To:") }}</span> {{ msg.to_email or _("you'll choose the recipient on LinkedIn or elsewhere") }}</p>
       {% if msg.to_email %}
       <div>
-        <label class="label" for="to_name">{{ _("Recipient name") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label>
+        <label class="label" for="to_name">{{ _("Recipient name") }} <span class="font-normal text-slate-500">{{ _("(optional)") }}</span></label>
         <input class="input" id="to_name" name="to_name" value="{{ msg.to_name or '' }}" maxlength="255">
       </div>
       {% endif %}

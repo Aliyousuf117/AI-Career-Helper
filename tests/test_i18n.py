@@ -137,7 +137,7 @@ async def test_arabic_font_is_preloaded_only_in_arabic(client):
     assert "ibm-plex-sans-arabic" not in (await client.get("/")).text
     await client.get("/lang/ar")
     page = (await client.get("/")).text
-    for weight in (400, 700):
+    for weight in (400, 600):
         font = f"/static/fonts/ibm-plex-sans-arabic-{weight}.woff2"
         assert f'<link rel="preload" href="{font}"' in page
     for weight in FONT_WEIGHTS:
@@ -168,3 +168,22 @@ def test_every_template_string_has_an_arabic_entry():
             if key not in CATALOGUE:
                 missing.add(f"{path.name}: {key}")
     assert not missing, sorted(missing)
+
+
+@pytest.mark.parametrize(
+    ("english", "arabic", "retired"),
+    [
+        (r"level check", "تحديد المستوى", "اختبار المستوى"),
+        (r"\bmilestones?\b", "المعالم الرئيسية", "المحطات"),
+        (r"\bportfolio\b", "ملف", "معرض"),
+        (r"\b(your|python|the) code\b", "كود", "شيفر"),
+        (r"\bstop list\b", "قائمة الحظر", "قائمة الإيقاف"),
+        (r"\blearning resources?\b", "الموارد|مورد|موارد", "مصادر"),
+        (r"\bverified\b", "التحقق", "موثّق"),
+    ],
+)
+def test_main_terms_use_one_arabic_word(english, arabic, retired):
+    """docs/arabic-glossary.md: one Arabic word per term, everywhere."""
+    found = [ar for en, ar in CATALOGUE.items() if re.search(english, en, re.I)]
+    assert found
+    assert not [ar for ar in found if not re.search(arabic, ar) or retired in ar]

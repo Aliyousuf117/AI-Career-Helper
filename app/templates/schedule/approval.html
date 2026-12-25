@@ -17,7 +17,7 @@
   {% if a.error and st == "failed" %}<div class="alert-error mt-4" role="alert">{{ a.error | t }}</div>{% endif %}
   {% if expired %}<div class="alert-error mt-4">{{ _("This request is more than 3 days old. Please plan it again so the times are still right.") }}</div>{% endif %}
   {% for note in a.payload.get("notes", []) %}
-  <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ note }}</div>
+  <div class="mt-4 alert-next">{{ note }}</div>
   {% endfor %}
 
   <section class="card mt-6">

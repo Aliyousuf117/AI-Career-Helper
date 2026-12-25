@@ -1,4 +1,4 @@
-{% set kind_cls = {"learn": "bg-indigo-500", "project": "bg-amber-500", "checkpoint": "bg-emerald-500"} %}
+{% set kind_cls = {"learn": "step-dot-learn", "project": "step-dot-project", "checkpoint": "step-dot-goal"} %}
 <section class="card flex-1" aria-labelledby="w-week">
   <div class="flex items-center justify-between gap-3">
     <h2 id="w-week" class="font-semibold">{{ _("This week") }}</h2>
@@ -10,7 +10,7 @@
   <ul class="mt-3 divide-y divide-slate-100">
     {% for it in wk["items"] %}
     <li class="flex items-center justify-between gap-3 py-2 text-sm">
-      <span class="flex min-w-0 items-center gap-2"><span class="h-2 w-2 shrink-0 rounded-full {{ kind_cls.get(it.kind, 'bg-slate-400') }}" aria-hidden="true"></span><span class="truncate">{{ it.label | t }}</span></span>
+      <span class="flex min-w-0 items-center gap-2"><span class="step-dot {{ kind_cls.get(it.kind, '') }}" aria-hidden="true"></span><span class="truncate">{{ it.label | t }}</span></span>
       <span class="shrink-0 text-xs text-slate-500 tabular-nums">{{ _("{n} h", n=it.hours) }}</span>
     </li>
     {% endfor %}

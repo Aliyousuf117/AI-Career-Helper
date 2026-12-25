@@ -28,6 +28,8 @@ do next, and where can I apply?"*
 |---|---|
 | [User guide](docs/user-guide.md) | People using the app |
 | [Architecture](docs/architecture.md) | Components, data model (ERD), approval flow, AI guards, dependencies |
+| [Arabic glossary](docs/arabic-glossary.md) | The Arabic word for each main term, checked against Reverso Context |
+| [Brand guide](docs/brand.md) | The identity in the code, and how to use each component |
 | [API reference](docs/api.md) | The `/api/v1` JSON API (interactive docs at `/api/docs`) |
 | [Setup and deployment](docs/deployment.md) | Local, Docker, configuration, production checklist, CI, troubleshooting |
 | [Requirements](docs/requirements.md) | Every requirement traced to code, tests and its status |

@@ -1,0 +1,133 @@
+/* AI Career Helper brand: colours by role, fonts, and the parts Tailwind has no class for.
+   Hand-written; no build step. Loaded after tailwind.css. The guide is docs/brand.md.
+
+   Three rules decide most questions:
+   1. Yellow (--step) means "your next step". One meaning per screen, never decoration.
+   2. Finished is blue with a tick, never green. Orange (--goal-*) is the job. Red is an error.
+   3. Every edge is level or leans 1 across for 3 up (--slope). It flips in right-to-left pages. */
+
+:root {
+  --path-blue: #0c3696; --step-yellow: #ffd300; --goal-orange: #ff7400; --deep-ink: #101c38;
+  --mark-leg: #0c3696;
+  --surface: #ffffff; --surface-sunken: #e9eefa;
+  --ink: #101c38; --ink-muted: #4b5777; --line: #d3dbec; --line-strong: #6b83bb;
+  --action: #0c3696; --action-hover: #0a2c7b; --on-action: #ffffff; --action-tint: #e6edfc;
+  --step: #ffd300; --step-hover: #ffe04d; --on-step: #101c38; --step-tint: #fff6cc; --on-step-tint: #544911;
+  --goal-strong: #e06500; --goal-tint: #ffeadb; --on-goal-tint: #542f11;
+  --danger: #b3152a; --on-danger: #ffffff; --danger-tint: #fdecee;
+  --focus: #1757ea;
+  --slope: -18.435deg;
+}
+.dark {
+  --mark-leg: #ffffff;
+  --surface: #101c38; --surface-sunken: #1a2850;
+  --ink: #f3f6ff; --ink-muted: #b4c1e2; --line: #2c3b67; --line-strong: #7f95cb;
+  --action: #9dbaff; --action-hover: #c0d3ff; --on-action: #101c38; --action-tint: #1b2f66;
+  --step-tint: #3d3610; --on-step-tint: #ffea85;
+  --goal-strong: #ff7400; --goal-tint: #45290f; --on-goal-tint: #ffbc85;
+  --danger: #ff9aa5; --on-danger: #101c38; --danger-tint: #4a1620;
+  --focus: #ffd300;
+}
+[dir="rtl"] { --slope: 18.435deg; }
+
+/* ------------------------------------------------------------------ fonts (all SIL OFL, see fonts/) */
+@font-face { font-family: "Readex Pro"; src: url("/static/fonts/readex-pro-latin.woff2") format("woff2"); font-weight: 200 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2010-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Readex Pro"; src: url("/static/fonts/readex-pro-arabic.woff2") format("woff2"); font-weight: 200 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/fonts/ibm-plex-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/fonts/ibm-plex-sans-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+h1, h2, h3 { font-family: "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif; }
+/* Arabic pages use IBM Plex Sans Arabic for headings too (the project's choice). Only the logo's
+   name keeps Readex Pro, because it is part of the logo. */
+html[lang="ar"] :is(h1, h2, h3, .font-display) { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", Tahoma, sans-serif; }
+
+/* ------------------------------------------------------------------ focus: one ring everywhere */
+:is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px; box-shadow: none !important; }
+.on-blue :is(a, button):focus-visible { outline-color: #ffffff !important; }
+@media (pointer: coarse) { :is(.btn, .btn-primary, .btn-secondary, .btn-danger, .btn-step, .input, .choice-chip) { min-height: 44px; } }
+
+input:is([type="checkbox"], [type="radio"]) { accent-color: var(--action); }
+
+/* ------------------------------------------------------------------ logo */
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font: 600 18px/28px "Readex Pro", "Segoe UI", Tahoma, sans-serif; white-space: nowrap; }
+.brand-mark { display: block; height: 28px; width: auto; flex: none; }
+.brand-mark .k-now { fill: var(--mark-leg); }
+.brand-mark .k-step { fill: var(--step-yellow); }
+.brand-mark .k-goal { fill: var(--goal-orange); }
+/* The coach speaks as the brand, so its avatar is the app icon and not a face. */
+.coach-avatar { display: block; width: 32px; height: 32px; flex: none; border-radius: 7px; background: url("/static/img/brand/app-icon.svg") center / cover; }
+
+/* ------------------------------------------------------------------ the step: every progress display is made of it */
+.steps { display: flex; align-items: center; gap: 4px; }
+.step { display: block; flex: 1; min-width: 14px; height: 14px; background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--line-strong); transform: skewX(var(--slope)); }
+.step-done { background: var(--action); box-shadow: none; }
+.step-next { background: var(--step); box-shadow: inset 0 0 0 1px var(--on-step-tint); }
+.step-goal { flex: none; min-width: 0; width: 6px; height: 24px; background: var(--goal-strong); box-shadow: none; }
+.steps-sm { gap: 3px; }
+.steps-sm .step { height: 10px; min-width: 8px; }
+.steps-sm .step-goal { width: 5px; height: 18px; min-width: 0; }
+.steps-fixed .step:not(.step-goal) { flex: none; width: 28px; }
+.step-dot { display: inline-block; flex: none; width: 14px; height: 8px; transform: skewX(var(--slope)); background: var(--line-strong); }
+.step-dot-learn { background: var(--action); }
+.step-dot-project { background: var(--ink); }
+.step-dot-goal { background: var(--goal-strong); }
+
+/* Readiness: the logo's own step fills as the gap closes. Always show the number beside it. */
+.gap-mark { display: block; height: 72px; width: auto; flex: none; }
+.gap-mark .slot { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 2.4; }
+
+/* ------------------------------------------------------------------ badges */
+.badge { gap: 5px; white-space: nowrap; }
+.badge svg { width: 12px; height: 12px; flex: none; }
+.badge-done { background: var(--action-tint); color: var(--action); }
+.badge-next { background: var(--step); color: var(--on-step); }
+.badge-part { background: var(--step-tint); color: var(--on-step-tint); }
+.badge-goal { background: var(--goal-tint); color: var(--on-goal-tint); }
+.badge-locked { box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-muted); }
+.badge-info { background: var(--surface-sunken); color: var(--ink); }
+
+/* ------------------------------------------------------------------ next step: the only yellow surface on a page */
+.btn-step { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; padding: 10px 20px; background: var(--step); color: var(--on-step); font-size: 15px; font-weight: 600; line-height: 20px; transition: background-color 150ms var(--ease-out); }
+.btn-step:hover { background: var(--step-hover); }
+.next-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 24px; border-radius: 12px; background: var(--step); color: var(--on-step); }
+.next-step > div { flex: 1 1 22rem; min-width: 0; }
+.next-step .kicker { font-size: 14px; line-height: 20px; font-weight: 600; }
+.next-step h2 { margin-top: 2px; font-size: 22px; line-height: 30px; font-weight: 600; text-wrap: balance; }
+.next-step p:not(.kicker) { margin-top: 4px; font-size: 15px; line-height: 22px; }
+.next-step .btn-ink { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border-radius: 6px; background: var(--deep-ink); color: #ffffff; font-size: 15px; font-weight: 600; line-height: 20px; transition: background-color 150ms var(--ease-out); }
+.next-step .btn-ink:hover { background: #22335f; }
+.next-step a:focus-visible, .next-step button:focus-visible { outline-color: var(--deep-ink) !important; }
+.is-next { border-color: var(--on-step-tint) !important; box-shadow: inset 0 4px 0 var(--step); }
+
+/* ------------------------------------------------------------------ icons: 2px outline, one yellow step inside */
+.brand-icon { width: 24px; height: 24px; flex: none; }
+.brand-icon .line { fill: none; stroke: currentColor; stroke-width: 2; }
+.brand-icon .bar { fill: var(--step-yellow); }
+
+/* ------------------------------------------------------------------ landing */
+/* --m is the height of the logo, and everything else follows from it. In the logo, the step is m/6 high and stands m/4 above
+   the ground, so the tagline gets the same height and the same place: the two yellow steps share one line. */
+.brand-hero { --m: clamp(210px, 29.5vw, 380px); --mark-leg: #ffffff; overflow: hidden; background: var(--path-blue); color: #ffffff; }
+.brand-hero h1 { font-size: clamp(2rem, 4.35vw, 3.5rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
+.hero-grid { display: grid; gap: 40px 24px; padding-top: 56px; }
+.hero-tagline { display: block; width: 100%; max-width: 400px; height: auto; margin-top: 32px; }
+.hero-mark { height: var(--m); justify-self: end; }
+@media (min-width: 768px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-top: clamp(56px, 6.5vw, 88px); }
+  .hero-words { padding-bottom: calc(var(--m) / 4); }
+  .hero-tagline { width: auto; max-width: none; height: calc(var(--m) / 6); margin-top: calc(var(--m) / 11); }
+}
+
+/* ------------------------------------------------------------------ motion: the step slides in and closes the gap */
+@keyframes close-gap { from { transform: skewX(var(--slope)) scaleX(0); } to { transform: skewX(var(--slope)) scaleX(1); } }
+.step-enter { transform-origin: left; animation: close-gap 320ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+[dir="rtl"] .step-enter { transform-origin: right; }
+@media (prefers-reduced-motion: reduce) { .step-enter { animation: none; } .btn-step, .next-step .btn-ink { transition: none; } }
+
+/* ------------------------------------------------------------------ Arabic: taller lines so dots and marks do not touch */
+html[lang="ar"] .next-step h2 { line-height: 36px; }
+html[lang="ar"] .next-step :is(.kicker, p:not(.kicker)) { line-height: 27px; }
+html[lang="ar"] .brand-hero h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.45; letter-spacing: 0; }
+
+@media (forced-colors: active) { .step, .step-dot { forced-color-adjust: none; } }
+@media print { .next-step { background: none; border: 2px solid #000; color: #000; } }

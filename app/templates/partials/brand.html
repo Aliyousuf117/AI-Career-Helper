@@ -1,0 +1,64 @@
+{#- Shared brand parts. Import what a page needs:
+      {% from "partials/brand.html" import steps, badge with context %}
+    Each macro is explained, with examples, in docs/brand.md. -#}
+
+{#- mark(): the logo's symbol, the same in every language. Never mirror it. -#}
+{% macro mark(cls="brand-mark") -%}
+<svg class="{{ cls }}" viewBox="0 0 120 96" aria-hidden="true"><path class="k-step" d="M29.33 56 90.67 56 96 72 24 72Z"/><path class="k-now" d="M0 96 24 96 48 24 24 24Z"/><path class="k-goal" d="M120 96 96 96 64 0 88 0Z"/></svg>
+{%- endmacro %}
+
+{#- gap_mark(pct): the mark with its step filled to pct. Inside the product only; print the number beside it. -#}
+{% macro gap_mark(pct) -%}
+{% set p = [[pct | int, 0] | max, 100] | min %}
+{% set x = 34.7 + 0.507 * p %}
+<svg class="gap-mark brand-mark" viewBox="0 0 120 96" aria-hidden="true"><path class="slot" d="M36 56.6H84M32 71.4H88"/>{% if p %}<path class="k-step" d="M30 56H{{ x + 2.7 }}L{{ x - 2.7 }} 72H26Z"/>{% endif %}<path class="k-now" d="M0 96 24 96 48 24 24 24Z"/><path class="k-goal" d="M120 96 96 96 64 0 88 0Z"/></svg>
+{%- endmacro %}
+
+{#- steps(done, total, next, goal, small, fixed): one bar per level, stage or task.
+    next=true lights the first unfinished bar. fixed=true keeps every bar the same length, for rows that are compared. Decorative: always put the same fact in text. -#}
+{% macro steps(done, total, next=false, goal=false, small=false, enter=false, fixed=false) -%}
+<span class="steps {{ 'steps-sm' if small }} {{ 'steps-fixed' if fixed }}" aria-hidden="true">
+{%- for i in range(total) -%}
+<span class="step {{ 'step-done' if i < done else ('step-next' if next and i == done) }} {{ 'step-enter' if enter and i < done }}"></span>
+{%- endfor -%}
+{%- if goal %}<span class="step step-goal"></span>{% endif -%}
+</span>
+{%- endmacro %}
+
+{#- meter(pct, labelledby): a percentage as ten steps, for anything that isn't counted in levels. -#}
+{% macro meter(pct, labelledby="", label="", small=true) -%}
+<div role="progressbar" aria-valuenow="{{ pct | int }}" aria-valuemin="0" aria-valuemax="100" {% if labelledby %}aria-labelledby="{{ labelledby }}"{% else %}aria-label="{{ label }}"{% endif %}>{{ steps((pct / 10) | round | int, 10, small=small) }}</div>
+{%- endmacro %}
+
+{#- badge(kind, text): done, next, part, goal, locked, info. Never colour alone: each kind brings its icon. -#}
+{% macro badge(kind, text, cls="") -%}
+<span class="badge badge-{{ kind }} {{ cls }}">
+{%- if kind == "done" %}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1.5 6.5 4.5 9.5 10.5 2.5"/></svg>
+{%- elif kind == "next" %}<svg class="rtl:-scale-x-100" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 4H12L10.3 9H.3Z"/></svg>
+{%- elif kind == "locked" %}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5.5H10V11H2ZM4 5.5V1.8H8V5.5"/></svg>
+{%- elif kind == "goal" %}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12V1M2 1.8H10.5L8.5 4.5 10.5 7.2H2"/></svg>
+{%- elif kind == "part" %}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6H11"/></svg>
+{%- endif %}{{ text }}</span>
+{%- endmacro %}
+
+{#- brand_icon(name): one icon per section of the site. Below 20px use one colour. Always beside a word. -#}
+{% set BRAND_ICONS = {
+  "coach": ("M3 4H21V17H12L7 21.5V17H3Z", "M8.5 9H16.5L15.5 12H7.5Z"),
+  "level-check": ("M3 3V21H21M8 21V15M13 21V12M18 21V12", "M7 6H21.5L20.5 9H6Z"),
+  "roadmap": ("M3 21L8 3M21 21L16 3", "M9.5 12H15.5L14.5 15H8.5Z"),
+  "resources": ("M12 7L3 5V18L12 20L21 18V5ZM12 7V20", "M15 10.5H19.5L18.5 13.5H14Z"),
+  "library": ("M2 21H22M5 21V6H10V21M10 21V3H14V21", "M16 15H22L21 18H15Z"),
+  "schedule": ("M3 5H21V21H3ZM3 10H21M8 2V7M16 2V7", "M8.16667 13.5H14L12.8333 17H7Z"),
+  "approvals": ("M4 3H20V21H4ZM8 8.5L11 11.5L16 6.5", "M8.5 14.5H16.5L15.5 17.5H7.5Z"),
+  "jobs": ("M3 8H21V20H3ZM8 8V4H16V8", "M9 12.5H16L15 15.5H8Z"),
+  "applications": ("M3 4H21V20H3ZM9 4V20M15 4V20", "M11.2 8H13.8L12.8 11H10.2Z"),
+  "outreach": ("M3 5H21V19H3ZM3 6L12 13L21 6", "M6.86667 14.2H12.5L11.6333 16.8H6Z"),
+  "cv": ("M5 2H14L19 7V22H5ZM14 2V7H19M8 18H16", "M9 11H16L15 14H8Z"),
+  "profile": ("M12 3L16 7L12 11L8 7ZM4 21V18L8 14H16L20 18V21", "M9 17.5H16L15 20.5H8Z"),
+  "agent": ("M4 17L5 12L15 2L19 6L9 16Z", "M9 19H21L20 22H8Z"),
+  "stage-check": ("M4 22V3M4 4H20L17 8L20 12H4", "M9 16H20L19 19H8Z"),
+  "gap": ("M4 3V21M20 3V21", "M7.66667 10.5H17.5L16.3333 14H6.5Z")
+} %}
+{% macro brand_icon(name, cls="") -%}
+<svg class="brand-icon {{ cls }}" viewBox="0 0 24 24" aria-hidden="true"><path class="bar" d="{{ BRAND_ICONS[name][1] }}"/><path class="line" d="{{ BRAND_ICONS[name][0] }}"/></svg>
+{%- endmacro %}

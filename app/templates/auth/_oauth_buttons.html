@@ -5,7 +5,7 @@
 ] %}
 {% set shown = providers | selectattr("2") | list if settings.is_production else providers %}
 {% if shown %}
-<div class="my-5 flex items-center gap-3 text-xs text-slate-400">
+<div class="my-5 flex items-center gap-3 text-xs text-slate-500">
   <span class="h-px flex-1 bg-slate-200"></span>{{ _("or continue with") }}<span class="h-px flex-1 bg-slate-200"></span>
 </div>
 <div class="grid gap-2">

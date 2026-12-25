@@ -1,3 +1,4 @@
+{% from "partials/brand.html" import badge with context %}
 <section class="card flex-1" aria-labelledby="w-roadmap">
   {% if roadmap %}
   {% set current = roadmap.stages | selectattr("status.value", "equalto", "active") | first %}
@@ -5,7 +6,7 @@
     <div class="min-w-0">
       <h2 id="w-roadmap" class="font-semibold">{{ _("Roadmap:") }} {{ roadmap.target_role | t }}</h2>
       <p class="text-sm text-slate-600">
-        {{ roadmap.total_weeks }} {{ _("weeks at") }} {{ roadmap.weekly_hours }} {{ _("h/week · readiness") }} {{ roadmap.gap_report.readiness }}%
+        {{ _("{weeks} at {hours} h/week · readiness {pct}%", weeks=_n("{n} week", "{n} weeks", roadmap.total_weeks), hours=roadmap.weekly_hours, pct=roadmap.gap_report.readiness) }}
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -13,13 +14,13 @@
       <a href="/roadmap" class="btn-primary px-3 py-1.5">{{ _("Open roadmap") }}</a>
     </div>
   </div>
-  <ol class="mt-4 grid grid-cols-3 gap-2">
+  <ol class="mt-5 grid grid-cols-3 gap-2 max-sm:[&_.badge_svg]:hidden">
     {% for s in roadmap.stages %}
     {% set st = s.status.value %}
     <li class="min-w-0">
-      <span class="block h-2 rounded-full {% if st == 'completed' %}bg-emerald-500{% elif st == 'active' %}bg-indigo-600{% else %}bg-slate-200{% endif %}"></span>
-      <p class="mt-2 truncate text-sm font-medium {% if st == 'active' %}text-indigo-700{% else %}text-slate-700{% endif %}">{{ s.order }}. {{ s.name | t }}</p>
-      <p class="text-xs text-slate-500">{% if st == "completed" %}{{ _("Done") if s.skill_targets else _("Not needed") }}{% elif st == "active" %}{{ _("Current stage") }}{% else %}{{ _("Locked") }}{% endif %}</p>
+      <span class="step mx-0.5 {{ {'completed': 'step-done', 'active': 'step-next'}.get(st) }}" aria-hidden="true"></span>
+      <p class="mt-3 text-sm font-semibold text-slate-900 sm:text-[15px]">{{ s.order }}. {{ s.name | t }}</p>
+      <p class="mt-1">{% if st == "completed" %}{{ badge("done", _("Done") if s.skill_targets else _("Not needed")) }}{% elif st == "active" %}{{ badge("next", _("Current stage")) }}{% else %}{{ badge("locked", _("Locked")) }}{% endif %}</p>
     </li>
     {% endfor %}
   </ol>

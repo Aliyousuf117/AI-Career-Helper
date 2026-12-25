@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 
 from fastapi import Request
@@ -58,7 +59,10 @@ def gettext(ctx: Context, text: str, **values: Any) -> Markup:
 def ngettext(ctx: Context, singular: str, plural: str, n: int, **values: Any) -> Markup:
     """``_n("{n} event", "{n} events", count)``: English picks the form by count; each form has
     its own Arabic entry, written so it reads correctly with any number."""
-    return _markup(singular if n == 1 else plural, context_lang(ctx), n=n, **values)
+    lang = context_lang(ctx)
+    if lang == "ar" and plural in _COUNTED:  # 2, 3-10 and 11+ take different forms
+        return Markup(_count(str(n), _COUNTED[plural]))
+    return _markup(singular if n == 1 else plural, lang, n=n, **values)
 
 
 @pass_context
@@ -78,6 +82,7 @@ def _known(text: str) -> str:
 _LEVEL = {"beginner": "المبتدئ", "intermediate": "المتوسط", "advanced": "المتقدّم"}
 _WEEKS = ("أسبوع واحد", "أسبوعين", "أسابيع", "أسبوعًا", "أسبوع")
 _HOURS = ("ساعة واحدة", "ساعتين", "ساعات", "ساعة", "ساعة")
+_COUNTED = {"{n} weeks": _WEEKS}
 
 
 def _count(number: str, forms: tuple[str, str, str, str, str]) -> str:
@@ -156,7 +161,7 @@ _GENERATED: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] =
         ),
         lambda m: (
             f"مستويات مهاراتك المقيّمة ذاتيًا أو المأخوذة من سيرتك الذاتية: {m['n']}. "
-            "خُض اختبار المستوى لتوثيقها."
+            "خُض اختبار تحديد المستوى للتحقق منها."
         ),
     ),
 )
@@ -184,6 +189,8 @@ def format_date(
     Arabic pages."""
     if value is None:
         return ""
+    if isinstance(value, str):  # dates stored inside a roadmap's JSON
+        value = date.fromisoformat(value[:10])
     if lang == "ar":
         out = f"{value.day} {AR_MONTHS[value.month - 1]}" + (f" {value.year}" if year else "")
         out = f"{AR_DAYS[value.weekday()]} {out}" if day else out
@@ -226,11 +233,11 @@ AR: dict[str, str] = {
     "Career": "المسار المهني",
     "Coach": "المدرّب",
     "Ask questions and plan your path": "اطرح أسئلتك وخطّط لمسارك",
-    "Level check": "اختبار المستوى",
+    "Level check": "اختبار تحديد المستوى",
     "Find out where you stand": "اعرف مستواك الحالي",
     "Roadmap": "خارطة الطريق",
     "Your three stages and stage checks": "مراحلك الثلاث واختباراتها",
-    "Resources": "المصادر",
+    "Resources": "الموارد",
     "Courses and workshops picked for you": "دورات وورش عمل مختارة لك",
     "Open library": "المكتبة المفتوحة",
     "Openly licensed courses and books by skill": "دورات وكتب بتراخيص مفتوحة حسب المهارة",
@@ -241,7 +248,7 @@ AR: dict[str, str] = {
     "Applications": "الطلبات",
     "Track status, contacts and follow-ups": "تابِع الحالة وجهات الاتصال والمتابعات",
     "Outreach": "التواصل",
-    "Messages to recruiters, limits and stop list": "رسائل مسؤولي التوظيف والحدود وقائمة الإيقاف",
+    "Messages to recruiters, limits and stop list": "رسائل مسؤولي التوظيف والحدود وقائمة الحظر",
     "CV": "السيرة الذاتية",
     "Download, tailor and edit your CV": "نزّل سيرتك الذاتية وخصّصها وعدّلها",
     "LinkedIn profile": "ملف LinkedIn",
@@ -276,11 +283,12 @@ AR: dict[str, str] = {
     "لك أسبوعيًا.",
     "See your gaps": "اكتشف فجواتك",
     "A short level check and a gap analysis show which skills the role needs and where you "
-    "stand.": "يوضّح اختبار مستوى قصير وتحليلٌ للفجوات المهاراتِ التي تتطلبها الوظيفة وموقعك منها.",
+    "stand.": "يوضّح اختبار قصير لتحديد المستوى وتحليلٌ للفجوات "
+    "المهاراتِ التي تتطلبها الوظيفة وموقعك منها.",
     "Follow your three stages": "اتبع مراحلك الثلاث",
     "Foundations, Building skills, Professional: each with checked course and workshop links, "
     "scheduled around your time.": "الأساسيات، ثم بناء المهارات، ثم الاحتراف: لكل مرحلة روابط "
-    "دورات وورش عمل موثّقة، مجدولة حسب وقتك.",
+    "دورات وورش عمل تم التحقق منها، مجدولة حسب وقتك.",
     "Prove it, then apply": "أثبت جدارتك، ثم تقدّم",
     "Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready "
     "profile.": "اجتز اختبار كل مرحلة لتفتح التي تليها، ثم احصل على وظائف مطابقة وسيرة ذاتية "
@@ -330,7 +338,7 @@ AR: dict[str, str] = {
     "Do I need experience to start?": "هل أحتاج إلى خبرة سابقة للبدء؟",
     "No. Students and career changers start with the coach and a short level check, and the "
     "roadmap begins from where you are.": "لا. يبدأ الطلاب ومن يغيّرون مسارهم بالتحدث مع المدرّب "
-    "واختبار مستوى قصير، وتبدأ خارطة الطريق من حيث أنت.",
+    "واختبار قصير لتحديد المستوى، وتبدأ خارطة الطريق من حيث أنت.",
     "Will it apply to jobs or contact people for me?": "هل سيتقدّم للوظائف أو يتواصل مع الأشخاص "
     "نيابةً عني؟",
     "Never on its own. It can draft a short email to a hiring contact from the job post; it goes "
@@ -350,7 +358,7 @@ AR: dict[str, str] = {
     "Are the course links real?": "هل روابط الدورات حقيقية؟",
     "Yes. Links come from web search or a checked starter list and are tested before you see "
     "them. The AI never writes links.": "نعم. تأتي الروابط من البحث على الويب أو من قائمة أولية "
-    "موثّقة، ويُختبر كل منها قبل أن تراه. ولا يكتب الذكاء الاصطناعي الروابط أبدًا.",
+    "تم التحقق منها، ويُختبر كل رابط قبل أن تراه. ولا يكتب الذكاء الاصطناعي الروابط أبدًا.",
     "Can I delete my data?": "هل يمكنني حذف بياناتي؟",
     "Yes. Settings → Delete account removes your profile, documents, plans, results, job matches "
     "and linked accounts.": "نعم. من الإعدادات ← حذف الحساب يمكنك إزالة ملفك الشخصي ومستنداتك "

@@ -15,7 +15,7 @@ from app.core.rate_limit import rate_limit
 from app.core.templating import is_htmx, templates
 from app.models import User
 from app.schemas.roadmap import RoadmapOut, RoadmapRequest
-from app.services import gap_analysis, profile_service, stage_check, taxonomy_service
+from app.services import gap_analysis, next_step, profile_service, stage_check, taxonomy_service
 from app.services import resources as resources_service
 from app.services import roadmap as roadmap_service
 from app.services.roadmap import RoadmapError
@@ -82,6 +82,10 @@ async def _page(request: Request, user: User, db, error: str | None = None, stat
             "llm_ready": llm.llm_configured(),
             "today": date.today(),
             "error": error,
+            # Yellow only when the check really is the next step, as on the dashboard.
+            "check_due": next_step.stage_check_due(
+                roadmap_service.current_week(roadmap, date.today()) if roadmap else None
+            ),
             "resource_counts": await resources_service.counts_by_stage(
                 db, [s.id for s in roadmap.stages] if roadmap else []
             ),

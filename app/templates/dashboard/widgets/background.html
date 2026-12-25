@@ -3,7 +3,7 @@
     {% for label, n, anchor in [(_("Certificates"), counts.certificates, "certificates"), (_("Projects"), counts.projects, "projects")] %}
     <a href="/profile#{{ anchor }}" class="card hover:border-indigo-300">
       <p class="text-sm text-slate-500">{{ label }}</p>
-      <p class="mt-1 text-3xl font-bold tabular-nums">{{ n }}</p>
+      <p class="mt-1 text-3xl font-display font-semibold tabular-nums">{{ n }}</p>
     </a>
     {% endfor %}
   </div>

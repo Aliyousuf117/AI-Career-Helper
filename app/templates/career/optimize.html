@@ -17,7 +17,7 @@
     <form method="post" action="/profile/optimize" class="mt-4 flex flex-wrap items-end gap-3"
           onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Writing your draft…';">
       <div class="min-w-0 flex-1">
-        <label class="label" for="focus">{{ _("Focus") }} <span class="font-normal text-slate-400">{{ _("(optional)") }}</span></label>
+        <label class="label" for="focus">{{ _("Focus") }} <span class="font-normal text-slate-500">{{ _("(optional)") }}</span></label>
         <input class="input" id="focus" name="focus" maxlength="200" placeholder="{{ _("e.g. backend APIs, data work, internships") }}">
       </div>
       <button type="submit" class="btn-primary h-10">{{ _("Write a draft") }}</button>

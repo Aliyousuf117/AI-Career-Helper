@@ -3,7 +3,7 @@
 The pages are written with light-mode utilities (``text-slate-600``, ``bg-amber-50``). Instead of
 adding a ``dark:`` twin to every class in every template, this script scans the templates and emits
 one ``.dark .<class>`` rule per colour class, so a page gets dark mode without being touched.
-Solid accents (``bg-indigo-600`` buttons, ``text-white``) are kept as they are.
+Yellow accents and ``text-white`` are kept as they are; solid blues get a lit version.
 
     python -m scripts.build_dark_css            # rewrite dark.css
     python -m scripts.build_dark_css --check    # exit 1 if dark.css is out of date (CI / tests)
@@ -28,63 +28,36 @@ TOKEN = re.compile(
     rf"(?<![\w\-\[:/])((?:[a-z\-]+:)*(?:{'|'.join(KINDS)})-(?:{'|'.join(HUES)})(?:-\d{{2,3}})?(?:/\d{{1,3}})?)(?![\w\-])"
 )
 
-# Tailwind v3 RGB values for the shades the dark theme uses.
+# The brand's hues on a dark ground (see tailwind.config.js for what each name means).
+# 200 and 300 are text, 400 borders, 500 the base of tints.
 RGB = {
-    "indigo": {
-        100: "224 231 255",
-        200: "199 210 254",
-        300: "165 180 252",
-        400: "129 140 248",
-        500: "99 102 241",
-    },
-    "emerald": {
-        100: "209 250 229",
-        200: "167 243 208",
-        300: "110 231 183",
-        400: "52 211 153",
-        500: "16 185 129",
-    },
-    "rose": {
-        100: "255 228 230",
-        200: "254 205 211",
-        300: "253 164 175",
-        400: "251 113 133",
-        500: "244 63 94",
-    },
-    "amber": {
-        100: "254 243 199",
-        200: "253 230 138",
-        300: "252 211 77",
-        400: "251 191 36",
-        500: "245 158 11",
-    },
-    "sky": {
-        100: "224 242 254",
-        200: "186 230 253",
-        300: "125 211 252",
-        400: "56 189 248",
-        500: "14 165 233",
-    },
+    "indigo": {200: "192 211 255", 300: "157 186 255", 400: "127 149 203", 500: "60 110 255"},
+    "emerald": {200: "192 211 255", 300: "157 186 255", 400: "127 149 203", 500: "60 110 255"},
+    "sky": {200: "223 230 250", 300: "205 215 240", 400: "127 149 203", 500: "127 149 203"},
+    "amber": {200: "255 240 170", 300: "255 234 133", 400: "255 234 133", 500: "255 211 0"},
+    "rose": {200: "255 198 205", 300: "255 154 165", 400: "255 154 165", 500: "255 70 95"},
 }
+# Solid accents that are too dark to see on a dark card. White text still passes on them.
+SOLID = {"indigo": "#1757ea", "emerald": "#1757ea"}
 
-# Neutral surfaces and text (slate). Cards are slate-900; insets (bg-slate-50) sit a step darker.
+# Neutral surfaces and text (slate). Cards are Deep Ink; insets (bg-slate-50) sit a step darker.
 SLATE = {
-    "bg": {50: "#0b1120", 100: "#1e293b", 200: "#334155", 300: "#475569", 400: "#64748b"},
-    "bg:hover": {50: "#1e293b", 100: "#273449", 200: "#334155"},
+    "bg": {50: "#0b1326", 100: "#1a2850", 200: "#2c3b67", 300: "#475a8f", 400: "#7f95cb"},
+    "bg:hover": {50: "#1a2850", 100: "#223263", 200: "#2c3b67"},
     "text": {
-        900: "#f1f5f9",
-        800: "#e2e8f0",
-        700: "#cbd5e1",
-        600: "#b4bfcd",
-        500: "#94a3b8",
-        400: "#7d8ba1",
+        900: "#f3f6ff",
+        800: "#dfe6fa",
+        700: "#cdd7f0",
+        600: "#b4c1e2",
+        500: "#b4c1e2",
+        400: "#8fa3d6",
     },
-    "border": {100: "#1a2436", 200: "#1e293b", 300: "#334155"},
-    "divide": {100: "#1e293b", 200: "#1e293b"},
-    "ring": {100: "#1e293b", 200: "#334155"},
-    "decoration": {300: "#475569"},
+    "border": {100: "#22305a", 200: "#2c3b67", 300: "#475a8f", 400: "#7f95cb"},
+    "divide": {100: "#22305a", 200: "#2c3b67"},
+    "ring": {100: "#1a2850", 200: "#2c3b67"},
+    "decoration": {300: "#475a8f"},
 }
-CARD = "#0f172a"
+CARD = "#101c38"
 
 PSEUDO = {
     "hover": ":hover",
@@ -164,13 +137,17 @@ def dark_value(token: str):
                 )
             if shade == 100:
                 return _tint(hue, 500, round(0.28 * scale if hover else 0.2 * scale, 3))
+            if shade >= 500 and hue in SOLID:
+                return SOLID[hue]
             if shade >= 400:
-                return KEEP  # solid accents (buttons, dots, progress bars)
+                return KEEP  # solid accents (dots, bars)
             raise UnmappedClass(token)
         if kind in ("border", "divide"):
             alpha = {100: 0.22, 200: 0.3, 300: 0.5}.get(shade)
             if alpha is not None:
                 return _tint(hue, 400, alpha + (0.15 if hover else 0))
+            if shade >= 500 and hue in SOLID:
+                return f"rgb({RGB[hue][300]})"
             if shade >= 400:
                 return KEEP
             raise UnmappedClass(token)

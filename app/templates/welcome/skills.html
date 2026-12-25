@@ -8,12 +8,12 @@
       <p class="text-sm font-medium text-slate-700" aria-live="polite"><span class="tabular-nums" data-count>{{ chosen | length }}</span> {{ _("chosen") }} <span class="font-normal text-slate-500">({{ min_skills }}–{{ max_skills }})</span></p>
     </div>
     <label class="sr-only" for="skill-search">{{ _("Search skills") }}</label>
-    <input id="skill-search" type="search" class="input mt-4" placeholder="{{ _("Search, e.g. accounting, Python, nursing") }}" autocomplete="off" data-skill-search>
+    <input id="skill-search" type="search" class="input mt-4" placeholder="{{ _("Search, e.g. SQL, Python, statistics") }}" autocomplete="off" data-skill-search>
 
     <div class="mt-5 space-y-5">
       {% for category, skills in groups %}
       <fieldset data-skill-group>
-        <legend class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ category | t }}</legend>
+        <legend class="text-sm font-semibold text-slate-500">{{ category | t }}</legend>
         <div class="mt-2 flex flex-wrap gap-2">
           {% for s in skills %}
           <label class="choice-chip group" data-skill-text="{{ (s.name ~ ' ' ~ (s.name | t) ~ ' ' ~ (s.aliases or '')) | lower }}">

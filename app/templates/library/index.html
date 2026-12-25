@@ -91,7 +91,7 @@
         {% for label, counts in stats.grid %}
         <tr>
           <th scope="row" class="py-1.5 text-start font-normal text-slate-700">{{ label | t }}</th>
-          {% for n in counts %}<td class="py-1.5 text-end tabular-nums {{ 'text-slate-400' if not n else 'text-slate-900' }}">{{ n }}</td>{% endfor %}
+          {% for n in counts %}<td class="py-1.5 text-end tabular-nums {{ 'text-slate-500' if not n else 'text-slate-900' }}">{{ n }}</td>{% endfor %}
           <td class="py-1.5 text-end font-semibold tabular-nums">{{ counts|sum }}</td>
         </tr>
         {% endfor %}

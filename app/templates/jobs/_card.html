@@ -1,9 +1,10 @@
+{% from "partials/brand.html" import badge with context %}
 {% set j = m.job %}
 {% set src = attributions.get(j.provider) %}
-<article id="job-{{ m.id }}" class="rounded-lg border {% if m.status.value != 'suggested' %}border-indigo-300 ring-2 ring-indigo-50{% else %}border-slate-200{% endif %} bg-white p-4">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div class="min-w-0">
-      <h3 class="font-semibold leading-snug"><a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ j.title }}</a></h3>
+<article id="job-{{ m.id }}" class="min-w-0 rounded-2xl border {% if m.status.value != 'suggested' %}border-indigo-300 ring-2 ring-indigo-50{% else %}border-slate-200{% endif %} bg-white p-5">
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <h3 class="text-lg font-semibold leading-snug [overflow-wrap:anywhere]"><a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ j.title }}</a></h3>
       <p class="text-sm text-slate-600">{{ j.company or _("Company not stated") }} · {% if j.is_remote %}{{ _("Remote") }}{% if j.location and j.location != "Remote" %} ({{ j.location }}){% endif %}{% else %}{{ j.location or _("Location not stated") }}{% endif %}</p>
       <p class="mt-0.5 text-xs text-slate-500">
         {% if j.posted_at %}{{ _("Posted") }} {{ j.posted_at | short_date(true) }} · {% endif %}{% if j.salary %}{{ _("Salary:") }} {{ j.salary }} · {% endif %}
@@ -12,18 +13,18 @@
         {% elif src %}{{ _("via") }} <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline">{{ src.name }}</a>{% else %}{{ _("via") }} {{ j.provider }}{% endif %}
       </p>
     </div>
-    <div class="text-end">
-      <span class="badge {% if m.score >= 70 %}bg-emerald-50 text-emerald-700{% elif m.score >= 50 %}bg-sky-50 text-sky-700{% else %}bg-slate-100 text-slate-700{% endif %} text-sm">{{ m.score | round | int }}{{ _("% match") }}</span>
+    <div class="shrink-0 text-end">
+      {{ badge("goal", (m.score | round | int) ~ _("% match"), "text-sm") }}
       {% if m.status.value != "suggested" %}<span class="badge mt-1 block bg-indigo-50 text-indigo-700">{{ {"contacted": _("Contacted")}.get(m.status.value, m.status.value | capitalize | t) }}</span>{% endif %}
     </div>
   </div>
 
   <p class="mt-3 text-sm text-slate-700">{{ m.explanation }}</p>
   {% if m.matched_skills %}
-  <p class="mt-2 flex flex-wrap gap-1">{% for s in m.matched_skills %}<span class="badge bg-emerald-50 text-emerald-700">✓ {{ s }}</span>{% endfor %}</p>
+  <p class="mt-2 flex flex-wrap gap-1">{% for s in m.matched_skills %}{{ badge("done", s) }}{% endfor %}</p>
   {% endif %}
   {% if m.missing_skills %}
-  <p class="mt-1 flex flex-wrap gap-1">{% for s in m.missing_skills %}<span class="badge bg-amber-50 text-amber-700">{% if s.endswith("(level up)") %}{{ _("{skill} (level up)", skill=s[:-10].strip() | t) }}{% else %}{{ _("To learn:") }} {{ s }}{% endif %}</span>{% endfor %}</p>
+  <p class="mt-1 flex flex-wrap gap-1">{% for s in m.missing_skills %}<span class="badge badge-part">{% if s.endswith("(level up)") %}{{ _("{skill} (level up)", skill=s[:-10].strip() | t) }}{% else %}{{ _("To learn:") }} {{ s }}{% endif %}</span>{% endfor %}</p>
   {% endif %}
 
   <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-sm font-medium">

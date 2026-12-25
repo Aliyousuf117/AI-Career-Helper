@@ -1,7 +1,7 @@
 {#- The week calendar: free windows, planned/added sessions and Google busy times. Needs `week`. -#}
 {% set item_cls = {
   "study": "bg-indigo-600 text-white",
-  "workshop": "bg-amber-100 text-amber-800",
+  "workshop": "border border-indigo-600 bg-white text-indigo-700",
   "busy": "bg-slate-100 text-slate-700",
 } %}
 <section id="week" class="card scroll-mt-24" aria-labelledby="week-title">
@@ -25,7 +25,7 @@
     <ul class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600" aria-label="{{ _("Legend") }}">
       <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-dashed border-emerald-300 bg-emerald-50" aria-hidden="true"></span>{{ _("Free time") }}</li>
       <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-indigo-600" aria-hidden="true"></span>{{ _("Study session") }}</li>
-      <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500" aria-hidden="true"></span>{{ _("Workshop") }}</li>
+      <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-indigo-600 bg-white" aria-hidden="true"></span>{{ _("Workshop") }}</li>
       <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-slate-300" aria-hidden="true"></span>{{ _("Busy in Google Calendar") }}</li>
     </ul>
     <p class="text-slate-600">
@@ -45,14 +45,14 @@
       {% if d.free %}<p class="mt-1.5 rounded-md border border-dashed border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-800 tabular-nums">{{ _("Free {time}", time=d.free) }}</p>{% endif %}
       <ul class="mt-1.5 space-y-1">
         {% for it in d["items"] %}
-        <li class="rounded-md px-1.5 py-1 text-xs leading-snug {{ item_cls[it.kind] }} {% if it.status == 'planned' %}opacity-70{% endif %}">
+        <li class="rounded-md px-1.5 py-1 text-xs leading-snug {% if it.status == 'planned' %}border border-dashed border-indigo-600 bg-indigo-50 text-indigo-700{% else %}{{ item_cls[it.kind] }}{% endif %}">
           <span class="font-semibold tabular-nums">{{ it.start }}–{{ it.end }}</span>
           {% if it.link %}<a href="{{ it.link }}" class="block truncate hover:underline" {% if it.link.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ it.title }}</a>{% else %}<span class="block truncate">{{ it.title }}</span>{% endif %}
           {% if it.status == "planned" %}<span class="block">{{ _("waiting for approval") }}</span>{% endif %}
         </li>
         {% endfor %}
       </ul>
-      {% if not d["items"] and not d.free %}<p class="mt-1.5 text-xs text-slate-400">{{ _("Nothing planned") }}</p>{% endif %}
+      {% if not d["items"] and not d.free %}<p class="mt-1.5 text-xs text-slate-500">{{ _("Nothing planned") }}</p>{% endif %}
     </li>
     {% endfor %}
   </ol>

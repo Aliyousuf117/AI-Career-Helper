@@ -1,4 +1,5 @@
-{% set level_cls = {"none": "bg-slate-100 text-slate-700", "beginner": "bg-amber-50 text-amber-700", "intermediate": "bg-sky-50 text-sky-700", "advanced": "bg-emerald-50 text-emerald-700"} %}
+{% from "partials/brand.html" import steps with context %}
+{% set rank = {"none": 0, "beginner": 1, "intermediate": 2, "advanced": 3} %}
 <section class="card flex-1" aria-labelledby="w-levels">
   <div class="flex items-center justify-between gap-3">
     <h2 id="w-levels" class="font-semibold">{{ _("Skill levels") }}</h2>
@@ -7,7 +8,7 @@
   {% if profile.level_summary %}
   <ul class="mt-3 space-y-2 text-sm">
     {% for key, s in profile.level_summary.skills.items() %}
-    <li class="flex items-center justify-between gap-3"><span>{{ s.name | t }}</span><span class="badge {{ level_cls.get(s.level) }}">{{ s.level | capitalize }}</span></li>
+    <li class="flex items-center justify-between gap-3"><span>{{ s.name | t }}</span><span class="flex shrink-0 items-center gap-3"><span>{{ s.level | t | capitalize }}</span><span class="w-20">{{ steps(rank.get(s.level, 0), 3, small=true) }}</span></span></li>
     {% endfor %}
   </ul>
   <a href="/assessment/{{ profile.level_summary.attempt_id }}/result" class="btn-secondary mt-4">{{ _("View details") }}</a>
