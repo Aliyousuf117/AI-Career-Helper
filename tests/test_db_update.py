@@ -6,7 +6,12 @@ Runs on SQLite by default and on PostgreSQL with TEST_DATABASE_URL (see conftest
 from __future__ import annotations
 
 import asyncio
+import json
+import os
 import ssl
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from sqlalchemy import delete, func, select, text
@@ -55,6 +60,25 @@ def test_vercel_refuses_a_database_that_would_disappear(monkeypatch):
         Settings(_env_file=None, database_url="sqlite+aiosqlite:////tmp/a.db", secret_key="z" * 20)
     assert "z" * 20 not in str(error.value)  # start-up errors go to the logs
     assert Settings(_env_file=None, database_url=HOSTED).database_url
+
+
+def test_the_live_settings_come_with_the_code():
+    """Vercel's "Redeploy" drops vercel.json's `env`, so every start must bring its own."""
+    root = Path(__file__).resolve().parents[1]
+    assert "env" not in json.loads((root / "vercel.json").read_text(encoding="utf-8"))
+    code = (
+        "import runpy; runpy.run_path('api/index.py');"
+        "from app.core.config import get_settings; s = get_settings();"
+        "print(s.app_env, s.auto_migrate, s.db_pool, s.upload_storage, s.max_upload_mb,"
+        " s.auto_create_tables, s.scheduler_enabled)"
+    )
+    names = ("SYSTEMROOT", "PATH", "TEMP", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA")
+    env = {k: v for k, v in os.environ.items() if k.upper() in names}
+    env |= {"VERCEL": "1", "DATABASE_URL": HOSTED, "SECRET_KEY": "z" * 20}
+    run = subprocess.run(
+        [sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True, timeout=60
+    )
+    assert run.stdout.split() == "production True False database 4 False False".split(), run.stderr
 
 
 # ---------------------------------------------------------------- updating it

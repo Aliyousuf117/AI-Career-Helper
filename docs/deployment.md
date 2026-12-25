@@ -106,9 +106,10 @@ production --sensitive`, the same for the secret) and redeploy; `BASE_URL` must 
 
 ### Vercel with a permanent database
 
-`vercel.json` holds the settings that aren't secret: `AUTO_MIGRATE=true`, `DB_POOL=false`,
-`UPLOAD_STORAGE=database` and `MAX_UPLOAD_MB=4` (Vercel refuses requests over 4.5 MB). The database
-itself comes from the environment:
+`api/index.py` holds the settings that aren't secret: `AUTO_MIGRATE=true`, `DB_POOL=false`,
+`UPLOAD_STORAGE=database`, `MAX_UPLOAD_MB=4` (Vercel refuses requests over 4.5 MB) and a few more.
+They aren't in `vercel.json`, because its `env` block is lost when a deployment is repeated with
+Vercel's **Redeploy**. The database itself comes from the environment:
 
 1. Create a PostgreSQL database and connect it to the project for **Production**, for example Neon
    from the Vercel Marketplace (`vercel integration add neon`), in the region the functions run in
