@@ -28,6 +28,7 @@ os.environ.update(
     SECRET_KEY="evaluation-only-secret-0123456789",
     ANTHROPIC_API_KEY="",
     SCHEDULER_ENABLED="false",
+    CAREER_ENABLED="true",  # job matching and messages are measured even while the site closes them
 )
 
 import asyncio  # noqa: E402
