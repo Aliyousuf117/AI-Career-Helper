@@ -344,7 +344,7 @@ def links(monkeypatch):
 def without_oer(monkeypatch):
     """Switch the open library off for tests about web search and the starter list."""
 
-    async def none(db, skill_keys):
+    async def none(db, skill_keys, languages=None):
         return {k: [] for k in skill_keys}
 
     monkeypatch.setattr(rs.oer_service, "by_skill", none)

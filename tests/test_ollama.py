@@ -13,6 +13,8 @@ from app.agents import llm, ollama
 from app.core.config import get_settings
 from app.models import ChatMessage, Profile
 
+pytestmark = pytest.mark.usefixtures("coach_on")  # off by default for now
+
 
 class Answer(BaseModel):
     level: str

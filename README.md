@@ -22,6 +22,10 @@ do next, and where can I apply?"*
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ✅ done |
 | 10 | Testing, Docker, CI, documentation, evaluation, demo script | ✅ done |
 
+**Switched off for now:** the Career section (phases 7 to 9) is flagged as *in future development*, so
+its menu item shows only that message and its pages and API are closed; the coach (phase 2) is hidden.
+Set `CAREER_ENABLED=true` or `COACH_ENABLED=true` to bring them back. The tests cover both states.
+
 ## Documentation
 
 | Document | For |
@@ -320,8 +324,9 @@ account was not run (no Google OAuth keys in the dev `.env`); the live run used 
 
 ## Navigation and dark mode
 
-The top bar groups the pages: **Dashboard**, **Learn** (Coach, Level check, Roadmap, Resources,
-Schedule), **Career** (Jobs, Applications, Outreach, CV, LinkedIn profile, Career agent),
+The top bar groups the pages: **Dashboard**, **Learn** (Level check, Roadmap, Open library, Resources,
+Schedule), **Career** (Jobs, Applications, Outreach, CV, LinkedIn profile, Career agent; for now only
+the message that it is in future development),
 **Approvals** (with a count of
 pending requests) and the account menu (Profile, My documents, Settings, theme, Log out). It stays at
 the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,

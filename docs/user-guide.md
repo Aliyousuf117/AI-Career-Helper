@@ -4,6 +4,11 @@ AI Career Helper takes you from "where am I now?" to "what should I learn next, 
 apply?". It suggests; you decide. Nothing is sent, booked or changed outside the app until you
 approve it.
 
+> **Switched off for now.** The **Career** section is in future development: choosing *Career* in the
+> top bar shows only that message. The **coach** is hidden from the site. Both are finished and tested
+> in the code; `CAREER_ENABLED=true` and `COACH_ENABLED=true` bring them back. The parts of this guide
+> marked *(future development)* or *(hidden for now)* describe them.
+
 ## Getting around
 
 The top bar has **Dashboard**, **Learn**, **Career**, **Approvals** (with a count of requests
@@ -11,13 +16,13 @@ waiting for you) and your account menu. On a phone the same groups open from the
 
 | Menu | Page | What it's for |
 |---|---|---|
-| Dashboard | Coach and widgets | Chat with the coach (it saves what you tell it to your profile) and see your plan at a glance |
+| Dashboard | Widgets | See your plan at a glance |
 | Learn | Level check | 5-10 questions to find your level in each skill |
 | | Roadmap | Your plan in three stages (Overview), and your plan week by week (Week by week) |
-| | Open library | Free, openly licensed courses and books by skill, format and level |
+| | Open library | Free, openly licensed courses and books by career field, skill, format, level and language |
 | | Resources | Courses, guides and workshops for the current stage |
 | | Schedule | Study sessions in your free time, calendar, workshop sign-up |
-| Career | Jobs | Openings that match your target role, with the reasons |
+| Career *(future development)* | Jobs | Openings that match your target role, with the reasons |
 | | Applications | Saved jobs with status, contact, notes and follow-up date |
 | | Outreach | Messages to recruiters, today's limit and your stop list |
 | | CV | Your CV, ready to download or tailor to a job |
@@ -41,7 +46,7 @@ page yellow means your next step, blue with a tick means finished, and orange ma
 
 **Your dashboard:** press **Customize** to arrange it. Drag widgets (or use the arrows) to change the
 order, make a widget wide or narrow, hide what you don't need and add widgets back from the list
-below; **Reset layout** restores the original. Changes save as you go. The widgets are the coach,
+below; **Reset layout** restores the original. Changes save as you go. The widgets are the
 roadmap, this week's plan, the skills you're learning, open-library picks, your study schedule,
 approvals waiting for you, skill levels, profile completeness and your background.
 
@@ -59,13 +64,13 @@ approvals waiting for you, skill levels, profile completeness and your backgroun
    4. **About you** (getting to know you): whether you're a student or a job seeker, your target
       role (pick one of 10 ready-made roles, grouped by field, or type any other), a goal date and your budget for courses. You can also upload your CV here (the app then
       shows what it found for you to review) and tick *Take the 5-minute level check when I finish*.
-3. Change any of this later on **Profile** > **Edit profile**, or tell the **Coach** on the
-   dashboard: "I'm a graduate aiming for a data analyst job, 8 hours a week, free courses only."
+3. Change any of this later on **Profile** > **Edit profile**, or tell the **Coach**
+   *(hidden for now)* on the dashboard: "I'm a graduate aiming for a data analyst job, 8 hours a week, free courses only."
    Green chips show what it saved.
 
 ## 2. Add what you already have
 
-- **Upload your CV** (My documents, or the link beside the coach): PDF, Word, text or a photo. The app
+- **Upload your CV** (My documents): PDF, Word, text or a photo. The app
   proposes the skills, certificates, experience and projects it found. Tick only what is right; nothing
   is saved until you do.
 - Add certificates, experience and projects by hand on **Profile**. Each certificate and project
@@ -102,6 +107,12 @@ When your skills change, the page offers to rebuild the plan.
 
 - **Resources** finds courses, tutorials and workshops for each skill in your current stage, checks
   that the links work and shows why each one fits. *Add to my plan*, mark it *Finished*, or *Not for me*.
+- **Open library** holds 272 free, openly licensed courses, books and tutorials in 20 career fields,
+  from software and data to nursing, accounting, engineering and tourism; 27 of them are in Arabic.
+  Choose a career field first, then a skill, format, level or language. Each card shows its licence and
+  the date it was last checked. Your roadmap and target roles use the 30 software, data and workplace
+  skills; the other fields are for browsing. If you use the site in Arabic, Arabic resources are also
+  suggested first on your dashboard and roadmap.
 - **Schedule** places study sessions into your free time. Download them as an `.ics` file, or connect
   Google Calendar and approve adding them. **Your week** at the top shows the week day by day: your
   free time, the study sessions and workshops in your calendar (or waiting for approval) and, once
@@ -116,21 +127,21 @@ small coding tasks. **Run example tests** tries your code safely. You pass with 
 least 50% in every skill; the next stage then unlocks and your levels are saved as verified. You can
 try 3 times a day.
 
-## 7. Find jobs
+## 7. Find jobs *(future development)*
 
 **Jobs > Find jobs** searches legal job sources and shows the best matches, each with a score and
 the reasons: skills you have, skills to level up, missing skills, seniority and location. Open the
 original listing, **Save** it, or hide it with **Not for me**. LinkedIn appears only as search links
 you open yourself; the app never reads LinkedIn.
 
-## 8. Prepare your CV and LinkedIn profile
+## 8. Prepare your CV and LinkedIn profile *(future development)*
 
 - **CV**: download PDF or Word. **Save a version** tailored to a saved job: matching skills and projects
   move up. You can reword a saved version, but not add skills you haven't recorded.
 - **LinkedIn profile**: drafts a headline, About section and descriptions from your records. Edit,
   then approve to update your profile here (with **Undo**), and use **Copy** to paste into LinkedIn.
 
-## 9. Contact a recruiter
+## 9. Contact a recruiter *(future development)*
 
 1. On a saved job choose **Track & contact** (or open **Applications**).
 2. If the job post contains an email, it's filled in. Otherwise add the contact you found in the post
@@ -144,13 +155,13 @@ whole domains on the Outreach page. If Gmail doesn't confirm, the message is mar
 have been sent". Check your Sent folder instead of sending again. A week without a reply creates a
 follow-up *draft*; it is never sent on its own.
 
-## 10. Track your applications
+## 10. Track your applications *(future development)*
 
 **Applications** lists every saved job: status (saved, recruiter contacted, applied, interview, offer,
 rejected, withdrawn), contact, notes, the CV to send and a follow-up date (you get a reminder that
 day). Mark a message *replied* to stop follow-ups.
 
-## 11. The career agent
+## 11. The career agent *(future development)*
 
 **Career agent** takes a task in your words, for example "Make a CV tailored to my best saved job."
 It plans the task and uses tools, and you see every step. It can read your data and prepare drafts,
@@ -158,8 +169,8 @@ but anything that sends, applies or registers always comes back to you in **Appr
 
 ## Approvals
 
-**Approvals** lists everything waiting for your decision: calendar events, registrations, profile
-updates, emails. Each shows exactly what will happen. Approve, or choose *Not now*. Requests expire
+**Approvals** lists everything waiting for your decision: calendar events and workshop registrations
+(and, with the Career section, profile updates and emails). Each shows exactly what will happen. Approve, or choose *Not now*. Requests expire
 (registrations after a day, others after three days).
 
 ## Your data

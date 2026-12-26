@@ -13,15 +13,18 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import case, select, update
+from sqlalchemy import ColumnElement, and_, case, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.models import ApprovalRequest, ApprovalStatus, User
 from app.models.base import utcnow
 from app.services.audit import log_action
 
 CALENDAR = "calendar.create_events"
 REGISTRATION = "registration.submit"
+# Prepared in the Career section, so they can't be seen or approved while it is closed.
+CAREER_ACTIONS = ("profile.apply", "gmail.send")
 EXPIRY = {CALENDAR: timedelta(days=3), REGISTRATION: timedelta(hours=24)}
 
 
@@ -38,6 +41,13 @@ def is_expired(approval: ApprovalRequest) -> bool:
     if created.tzinfo is None:  # SQLite returns naive datetimes
         created = created.replace(tzinfo=utcnow().tzinfo)
     return utcnow() - created > limit
+
+
+def _visible(user: User) -> ColumnElement[bool]:
+    mine = ApprovalRequest.user_id == user.id
+    if get_settings().career_enabled:
+        return mine
+    return and_(mine, ApprovalRequest.action_type.not_in(CAREER_ACTIONS))
 
 
 async def create(
@@ -70,9 +80,7 @@ async def create(
 
 async def get(db: AsyncSession, user: User, approval_id: str) -> ApprovalRequest | None:
     result = await db.execute(
-        select(ApprovalRequest).where(
-            ApprovalRequest.id == approval_id, ApprovalRequest.user_id == user.id
-        )
+        select(ApprovalRequest).where(ApprovalRequest.id == approval_id, _visible(user))
     )
     return result.scalar_one_or_none()
 
@@ -81,7 +89,7 @@ async def list_for_user(db: AsyncSession, user: User, limit: int = 30) -> list[A
     pending_first = case((ApprovalRequest.status == ApprovalStatus.PENDING, 0), else_=1)
     result = await db.execute(
         select(ApprovalRequest)
-        .where(ApprovalRequest.user_id == user.id)
+        .where(_visible(user))
         .order_by(pending_first, ApprovalRequest.created_at.desc())
         .limit(limit)
     )
@@ -91,7 +99,7 @@ async def list_for_user(db: AsyncSession, user: User, limit: int = 30) -> list[A
 async def pending_count(db: AsyncSession, user: User) -> int:
     result = await db.execute(
         select(ApprovalRequest.id).where(
-            ApprovalRequest.user_id == user.id, ApprovalRequest.status == ApprovalStatus.PENDING
+            _visible(user), ApprovalRequest.status == ApprovalStatus.PENDING
         )
     )
     return len(result.all())

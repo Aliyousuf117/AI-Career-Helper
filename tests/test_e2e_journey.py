@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
 from sqlalchemy import select
 
 from app.integrations import jobs as jobs_int
@@ -28,6 +29,8 @@ from tests.conftest import register
 from tests.test_assessment import _answer_all
 from tests.test_jobs import FakeProvider, hit
 from tests.test_outreach import approve, gmail, new_draft  # noqa: F401  (gmail is a fixture)
+
+pytestmark = pytest.mark.usefixtures("career_on", "coach_on")  # off by default for now
 
 SYNTHETIC_JOBS = [  # fictional listings, never shown as real vacancies
     hit(

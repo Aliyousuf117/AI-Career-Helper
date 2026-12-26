@@ -15,7 +15,7 @@ service yet).
 |---|---|---|---|---|
 | F1 | Register and log in with email; sign in with Google (official OIDC) | `api/auth.py`, `services/auth_service.py`, `integrations/oauth.py` | `test_auth.py`, `test_oauth.py` | Email: Works. Google: Needs key, Not live-verified |
 | F2 | Profile: status, target role, hours, goal date, budget; certificates, experience, projects | `api/me.py`, `api/pages.py`, `services/profile_service.py` | `test_profile.py` | Works |
-| F3 | Learning chatbot that collects goals and constraints | `agents/chatbot.py` (tool use, SSE) | `test_chatbot.py` (scripted model) | Needs key (`ANTHROPIC_API_KEY`), Not live-verified |
+| F3 | Learning chatbot that collects goals and constraints | `agents/chatbot.py` (tool use, SSE) | `test_chatbot.py` (scripted model) | Needs key (`ANTHROPIC_API_KEY`), Not live-verified. Hidden for now (`COACH_ENABLED`) |
 | F4 | CV/certificate upload and extraction, reviewed before saving | `services/documents.py` | `test_documents.py`; evaluation (CV extraction) | Keyword path: Works. AI extraction: Needs key |
 | F5 | Adaptive level assessment | `services/assessment.py`, `data/assessment_bank.json` | `test_assessment.py`; evaluation (consistency) | Works (bank); AI questions: Needs key |
 | F6 | Gap analysis against a target role | `services/gap_analysis.py`, `data/taxonomy.json` | `test_gap_analysis.py`; evaluation (roadmap) | Works |
@@ -24,18 +24,19 @@ service yet).
 | F9 | Study schedule; calendar events after approval; `.ics` export | `services/scheduling.py`, `integrations/google_calendar.py`, `integrations/ics.py` | `test_scheduling.py` | `.ics`: Works. Google Calendar: Needs key, Not live-verified |
 | F10 | Workshop registration only after the user confirms the exact form | `services/registration.py`, `integrations/registration.py` | `test_registration.py` (+ opt-in real-browser test) | Works with a browser installed |
 | F11 | Stage checks (MCQ, short answer, code) and progression | `services/stage_check.py`, `services/sandbox.py`, `sandbox_service.py` | `test_stage_check.py` | Works; AI questions/marking: Needs key |
-| F12 | Job matching from legal sources with explanations | `services/job_matching.py`, `integrations/jobs.py` | `test_jobs.py`; evaluation (job matching) | Arbeitnow: Works (live-verified, needs internet). Adzuna/JSearch: Needs key, Not live-verified |
-| F13 | LinkedIn profile drafts grounded in records, applied after approval, with undo | `services/career_profile.py` | `test_career.py` | Template: Works; AI wording: Needs key |
-| F14 | CV generator (PDF, Word) and job-tailored versions | `services/cv.py` | `test_career.py` | Works |
-| F15 | Career agent with a tool registry and permission levels | `agents/career_agent.py`, `agents/tools.py` | `test_career.py`, `test_outreach.py` (scripted model) | Needs key, Not live-verified |
-| F16 | Recruiter email: verified-only content, approval of the exact message, sent once | `services/outreach.py`, `integrations/gmail.py` | `test_outreach.py`; evaluation (messages, duplicates) | Draft and copy-and-send: Works. Gmail: Needs key, Not live-verified |
-| F17 | Application tracker with statuses, contacts, follow-ups | `services/applications.py` | `test_outreach.py` | Works |
+| F12 | Job matching from legal sources with explanations | `services/job_matching.py`, `integrations/jobs.py` | `test_jobs.py`; evaluation (job matching) | Arbeitnow: Works (live-verified, needs internet). Adzuna/JSearch: Needs key, Not live-verified. Switched off for now (`CAREER_ENABLED`) |
+| F13 | LinkedIn profile drafts grounded in records, applied after approval, with undo | `services/career_profile.py` | `test_career.py` | Template: Works; AI wording: Needs key. Switched off for now (`CAREER_ENABLED`) |
+| F14 | CV generator (PDF, Word) and job-tailored versions | `services/cv.py` | `test_career.py` | Works. Switched off for now (`CAREER_ENABLED`) |
+| F15 | Career agent with a tool registry and permission levels | `agents/career_agent.py`, `agents/tools.py` | `test_career.py`, `test_outreach.py` (scripted model) | Needs key, Not live-verified. Switched off for now (`CAREER_ENABLED`) |
+| F16 | Recruiter email: verified-only content, approval of the exact message, sent once | `services/outreach.py`, `integrations/gmail.py` | `test_outreach.py`; evaluation (messages, duplicates) | Draft and copy-and-send: Works. Gmail: Needs key, Not live-verified. Switched off for now (`CAREER_ENABLED`) |
+| F17 | Application tracker with statuses, contacts, follow-ups | `services/applications.py` | `test_outreach.py` | Works. Switched off for now (`CAREER_ENABLED`) |
 | F18 | Approval queue for every external action | `services/approvals.py` | `test_scheduling.py`, `test_career.py`, `test_outreach.py`, `test_ui.py`; evaluation (duplicates) | Works |
 | F19 | Reminders and follow-up drafts in the background | `core/scheduler.py`, `services/notifications.py` | `test_scheduling.py`, `test_outreach.py` | Works |
 | F20 | Complete journey from registration to tracked outcome | all of the above | `test_e2e_journey.py` | Works (outside services mocked) |
 | F21 | Four-step setup after sign-up (skills, formats, schedule, about you), each step skippable | `services/setup.py`, `api/welcome.py` | `test_setup.py` | Works |
-| F22 | Customizable dashboard with the coach on it: reorder, resize, hide, add back, reset | `services/dashboard.py`, `static/js/dashboard.js` | `test_dashboard.py` | Works |
+| F22 | Customizable dashboard: reorder, resize, hide, add back, reset | `services/dashboard.py`, `static/js/dashboard.js` | `test_dashboard.py` | Works |
 | F23 | Arabic interface on every page, signed in or not, with a language switch (right to left) | `core/i18n.py`, `core/ar_app.json` | `test_i18n.py` | Works |
+| F24 | Open educational resources library: 272 free, openly licensed resources in 20 career fields, English and Arabic, each with a checked link and licence | `services/oer.py`, `api/oer.py`, `data/oer_catalog.json`, `scripts/verify_oer.py` | `test_oer.py`, `test_oer_scripts.py` | Works |
 
 ## Non-functional requirements
 

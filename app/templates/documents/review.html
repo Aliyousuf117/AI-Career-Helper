@@ -18,7 +18,7 @@
 {% if saved is not none %}
 <div class="alert-ok mt-4" role="status">
   {{ _n("Saved {n} item to your profile.", "Saved {n} items to your profile.", saved | int) }}
-  <a href="/dashboard?show=coach#coach" class="font-semibold underline">{{ _("Continue with the coach") }}</a> {{ _("or") }} <a href="/profile" class="underline">{{ _("view your profile") }}</a>.
+  <a href="/profile" class="font-semibold underline">{{ _("View your profile") }}</a>
 </div>
 {% endif %}
 

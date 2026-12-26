@@ -3,7 +3,10 @@
 {% block footer_gap %}mt-0{% endblock %}
 {% from "partials/brand.html" import brand_icon, mark with context %}
 {% set page_lang = request_lang(request) %}
-{% set I = {"chat": "coach", "chart": "level-check", "map": "roadmap", "book": "resources", "calendar": "schedule", "clipboard": "approvals", "code": "stage-check", "briefcase": "jobs", "document": "cv", "user": "profile", "mail": "outreach", "agent": "agent"} %}
+{% set I = {"chat": "coach", "chart": "level-check", "map": "roadmap", "book": "resources", "library": "library", "calendar": "schedule", "clipboard": "approvals", "code": "stage-check", "briefcase": "jobs", "document": "cv", "user": "profile", "mail": "outreach", "agent": "agent"} %}
+
+{# The Career section is flagged, not promised, until CAREER_ENABLED is true. #}
+{% set career = settings.career_enabled %}
 
 {% block main %}
 <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
@@ -35,10 +38,11 @@
       <ol class="relative mt-12 grid gap-10 md:grid-cols-4 md:gap-6">
         <span class="absolute start-5 top-6 hidden h-px w-[calc(100%-2.5rem)] bg-slate-200 md:block" aria-hidden="true"></span>
         {% for title, text, ic in [
-          (_("Tell us where you are"), _("Chat with the coach or upload your CV. Add your target role and the hours you have each week."), I.user),
+          (_("Tell us where you are"), _("Upload your CV or fill in a short profile. Add your target role and the hours you have each week."), I.user),
           (_("See your gaps"), _("A short level check and a gap analysis show which skills the role needs and where you stand."), I.chart),
           (_("Follow your three stages"), _("Foundations, Building skills, Professional: each with checked course and workshop links, scheduled around your time."), I.map),
-          (_("Prove it, then apply"), _("Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready profile."), I.briefcase),
+          (_("Prove it, then apply"), _("Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready profile."), I.briefcase) if career else
+          (_("Prove what you learned"), _("Pass each stage check to unlock the next, until your roadmap is complete."), I.code),
         ] %}
         <li class="relative" data-reveal data-reveal-delay="{{ loop.index0 * 80 }}">
           <span class="relative inline-flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-600 text-white ring-8 ring-white">{{ brand_icon(ic) }}</span>
@@ -56,22 +60,24 @@
     <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <div class="max-w-2xl" data-reveal>
         <p class="text-sm font-semibold text-indigo-600">{{ _("What you get") }}</p>
-        <h2 id="features-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ _("Everything from first lesson to first application") }}</h2>
+        <h2 id="features-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{% if career %}{{ _("Everything from first lesson to first application") }}{% else %}{{ _("Everything from first lesson to last stage check") }}{% endif %}</h2>
       </div>
       <div class="mt-12 grid gap-6 lg:grid-cols-3">
         {% for group, blurb, items in [
-          (_("Learn"), _("Know where you stand and what to study."), [
+          (_("Learn"), _("Know where you stand and what to study."), ([
             (I.chat, _("Career coach"), _("Ask anything about your path; it remembers your goals and limits.")),
+          ] if settings.coach_enabled else []) + [
             (I.chart, _("Level check"), _("A five-minute adaptive check of the skills your role needs.")),
             (I.map, _("Roadmap"), _("Three stages with projects and timelines sized to your hours.")),
             (I.book, _("Resources"), _("Courses and workshops ranked for each gap. Every link is checked.")),
+            (I.library, _("Open library"), _("Free courses and books under open licences, in English and Arabic.")),
           ]),
           (_("Practise"), _("Make time for it and prove your progress."), [
             (I.calendar, _("Schedule"), _("Study sessions placed in your free time, added to Google Calendar or exported as a file.")),
             (I.clipboard, _("Workshop sign-up"), _("Registration forms are filled in only after you check and confirm them.")),
             (I.code, _("Stage checks"), _("Quizzes, short answers and small coding tasks that unlock the next stage.")),
           ]),
-          (_("Get hired"), _("Turn your progress into applications."), [
+          (_("Get hired"), _("Turn your progress into applications.") if career else "", [
             (I.briefcase, _("Job matches"), _("Openings from public job boards, scored and explained against your skills.")),
             (I.document, _("CV"), _("Always up to date, tailored per job, as PDF or Word. It never adds skills you don't have.")),
             (I.user, _("LinkedIn profile"), _("A stronger headline and About section, ready to copy into LinkedIn.")),
@@ -79,14 +85,15 @@
             (I.agent, _("Career agent"), _("Describe a task; it prepares drafts for you to review.")),
           ]),
         ] %}
+        {% set future = loop.last and not career %}
         <div class="card flex flex-col p-6" data-reveal data-reveal-delay="{{ loop.index0 * 80 }}">
           <h3 class="text-lg font-semibold text-slate-900">{{ group }}</h3>
-          <p class="mt-1 text-sm text-slate-500">{{ blurb }}</p>
+          <p class="mt-1 text-sm text-slate-500">{% if future %}<span class="badge-future">{{ _("In future development") }}</span>{% else %}{{ blurb }}{% endif %}</p>
           <ul class="mt-5 space-y-4">
             {% for ic, title, text in items %}
             <li class="flex gap-3">
               <span class="mt-0.5 text-slate-900">{{ brand_icon(ic) }}</span>
-              <div><p class="text-sm font-semibold text-slate-900">{{ title }}</p><p class="mt-0.5 text-sm text-slate-600">{{ text }}</p></div>
+              <div><p class="text-sm font-semibold text-slate-900">{{ title }}</p>{% if not future %}<p class="mt-0.5 text-sm text-slate-600">{{ text }}</p>{% endif %}</div>
             </li>
             {% endfor %}
           </ul>
@@ -102,14 +109,19 @@
       <div data-reveal>
         <p class="text-sm font-semibold text-indigo-600">{{ _("Questions") }}</p>
         <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ _("Good to know") }}</h2>
-        <p class="mt-3 text-slate-600">{{ _("Still unsure? Create an account and ask the coach.") }}</p>
+        <p class="mt-3 text-slate-600">{{ _("Still unsure? Create an account and try it. It's free.") }}</p>
       </div>
       <div class="divide-y divide-slate-200 border-y border-slate-200">
-        {% for q, a in [
-          (_("Do I need experience to start?"), _("No. Students and career changers start with the coach and a short level check, and the roadmap begins from where you are.")),
+        {% set career_answers = [
           (_("Will it apply to jobs or contact people for me?"), _("Never on its own. It can draft a short email to a hiring contact from the job post; it goes out from your own Gmail only after you approve that exact message, at most {cap} a day and once per contact. Applications you submit yourself.", cap=settings.outreach_daily_cap)),
           (_("Does it use my LinkedIn account?"), _("No. The app never signs in to, reads or changes anything on LinkedIn. It only gives you search links and text to copy.")),
           (_("Where do the jobs come from?"), _("From job boards with public interfaces, such as Arbeitnow and Adzuna. Every match links to the original post and names its source.")),
+        ] if career else [
+          (_("Can I look for jobs here?"), _("Not yet. The Career section is in future development. Today the site covers your level check, roadmap, resources and schedule.")),
+        ] %}
+        {% for q, a in [
+          (_("Do I need experience to start?"), _("No. Students and career changers start with a short level check, and the roadmap begins from where you are.")),
+        ] + career_answers + [
           (_("Are the course links real?"), _("Yes. Links come from web search or a checked starter list and are tested before you see them. The AI never writes links.")),
           (_("Can I delete my data?"), _("Yes. Settings → Delete account removes your profile, documents, plans, results, job matches and linked accounts.")),
         ] %}

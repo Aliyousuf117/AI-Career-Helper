@@ -671,7 +671,9 @@ async def _build_targets(db: AsyncSession, stage: Stage) -> list[dict[str, Any]]
     return targets
 
 
-async def find_for_stage(db: AsyncSession, user: User, stage: Stage) -> dict[str, Any]:
+async def find_for_stage(
+    db: AsyncSession, user: User, stage: Stage, page_lang: str = "en"
+) -> dict[str, Any]:
     """Search, rank, verify and save resources for one stage."""
     if stage.status == StageStatus.COMPLETED or not stage.skill_targets:
         raise ResourceError("This stage has nothing left to learn.", 409)
@@ -690,7 +692,8 @@ async def find_for_stage(db: AsyncSession, user: User, stage: Stage) -> dict[str
     keep_urls = {clean_url_key(r.url) for r in existing if r.status != ResourceStatus.SUGGESTED}
 
     provider = get_search_provider()
-    oer = await oer_service.by_skill(db, list(by_key))
+    languages = oer_service.offered_languages(profile.preferred_language, page_lang)
+    oer = await oer_service.by_skill(db, list(by_key), languages)
     per_skill, workshops, used_starter, failed = await collect_candidates(
         provider, targets, profile, weekly_hours, today, oer
     )

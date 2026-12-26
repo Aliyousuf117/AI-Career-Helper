@@ -4,17 +4,24 @@
 {% block content %}
 <h1 class="page-title">{{ _("Open educational resources") }}</h1>
 <p class="mt-1 max-w-3xl text-sm text-slate-600">
-  {{ _("Free courses, textbooks and tutorials released under open licences, so you can use, adapt and share them. Every link and licence was checked on") }} {{ verified_on }}{{ _(". These also appear next to web results when you find resources for your roadmap.") }}
+  {{ _("Free courses, textbooks and tutorials in many career fields, released under open licences, so you can use, adapt and share them. Each link and licence was checked before it was added; every card shows the date of its last check.") }}
 </p>
 
-<form method="get" action="/library" class="card mt-5 grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+<form method="get" action="/library" class="card mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1.5fr_1fr_1fr_1fr_auto] lg:items-end">
+  <div>
+    <label class="label" for="field">{{ _("Career field") }}</label>
+    <select class="input" id="field" name="field" onchange="this.form.submit()">
+      <option value="">{{ _("All fields") }}</option>
+      {% for value, name in fields.items() %}<option value="{{ value }}" {% if selected.field == value %}selected{% endif %}>{{ name | t }}</option>{% endfor %}
+    </select>
+  </div>
   <div>
     <label class="label" for="skill">{{ _("Skill") }}</label>
     <select class="input" id="skill" name="skill" onchange="this.form.submit()">
       <option value="">{{ _("All skills") }}</option>
-      {% for category, skills in categories.items() %}
-      <optgroup label="{{ category | t }}">
-        {% for s in skills %}<option value="{{ s.key }}" {% if selected.skill == s.key %}selected{% endif %}>{{ s.name | t }}</option>{% endfor %}
+      {% for name, group in skills.items() %}
+      <optgroup label="{{ name | t }}">
+        {% for s in group %}<option value="{{ s.key }}" {% if selected.skill == s.key %}selected{% endif %}>{{ s.name | t }}</option>{% endfor %}
       </optgroup>
       {% endfor %}
     </select>
@@ -33,17 +40,25 @@
       {% for lv in levels %}<option value="{{ lv.value }}" {% if selected.level == lv.value %}selected{% endif %}>{{ lv.value|title|t }}</option>{% endfor %}
     </select>
   </div>
-  <div class="flex gap-2">
+  <div>
+    <label class="label" for="language">{{ _("Language") }}</label>
+    <select class="input" id="language" name="language" onchange="this.form.submit()">
+      <option value="">{{ _("All languages") }}</option>
+      {% for value, label in languages.items() %}<option value="{{ value }}" {% if selected.language == value %}selected{% endif %}>{{ label | t }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="flex gap-2 self-end">
     <noscript><button type="submit" class="btn-primary">{{ _("Filter") }}</button></noscript>
-    {% if selected.skill or selected.format or selected.level %}<a href="/library" class="btn-secondary">{{ _("Clear") }}</a>{% endif %}
+    {% if query %}<a href="/library" class="btn-secondary">{{ _("Clear") }}</a>{% endif %}
   </div>
 </form>
 
 <section class="mt-5 grid gap-4 lg:grid-cols-[1fr_20rem]" aria-label="{{ _("Results") }}">
   <div>
     <p class="text-sm text-slate-600" role="status">
-      <span class="font-semibold text-slate-900 tabular-nums">{{ rows|length }}</span> {{ _n("resource", "resources", rows|length) }}
-      {% if selected.skill %} {{ _("for") }} <span class="font-medium text-slate-900">{{ skill_names[selected.skill] | t }}</span>{% endif %}
+      <span class="font-semibold text-slate-900 tabular-nums">{{ total }}</span> {{ _n("resource", "resources", total) }}
+      {% if selected.skill %} {{ _("for") }} <span class="font-medium text-slate-900">{{ skill_names[selected.skill] | t }}</span>
+      {% elif selected.field %} {{ _("in the field of") }} <span class="font-medium text-slate-900">{{ fields[selected.field] | t }}</span>{% endif %}
     </p>
 
     {% if not rows %}
@@ -56,23 +71,32 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="badge bg-indigo-50 text-indigo-700">{{ formats[r.format] | t }}</span>
           <span class="badge bg-slate-100 text-slate-700">{{ r.level.value|title|t }}</span>
+          {% if r.language != "en" %}<span class="badge bg-slate-100 text-slate-700">{{ languages[r.language] | t }}</span>{% endif %}
           <a href="{{ r.license_url }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-emerald-50 text-emerald-700 hover:underline" title="{{ _("Where the licence is stated") }}">{{ license_label(r.license) }}</a>
         </div>
         <h2 class="mt-2 font-semibold leading-snug">
-          <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline">{{ r.title }}</a>
+          <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-700 hover:underline" lang="{{ r.language }}" dir="auto">{{ r.title }}</a>
         </h2>
         <p class="mt-0.5 text-sm text-slate-500">{{ r.provider }} · {{ r.resource_type | t }}</p>
-        <p class="mt-2 text-sm text-slate-700">{{ r.description }}</p>
+        <p class="mt-2 text-sm text-slate-700"><bdi>{{ r.description | t }}</bdi></p>
         <p class="mt-2 flex flex-wrap gap-1.5">
           {% for key in r.skill_keys %}<a href="/library?skill={{ key }}" class="rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:border-indigo-300 hover:text-indigo-700">{{ skill_names.get(key, key) | t }}</a>{% endfor %}
         </p>
         <p class="mt-2 text-xs text-slate-500">
-          {{ _("Includes") }} {{ r.media | map("t") | join(_(", ")) }}. {{ r.cost | t }}{{ _(". Link checked") }} {{ r.verified_at | short_date(true) }}.
-          {% if r.license_note %}{{ r.license_note }}{% endif %}
+          {{ _("Includes") }} {{ r.media | map("t") | join(_(", ")) }}. {{ r.cost | t }}{% if r.link_method == "archive" %}{{ _(". Checked in an archived copy from") }}{% else %}{{ _(". Link checked") }}{% endif %} {{ r.verified_at | short_date(true) }}.
+          {% if r.license_note %}{{ r.license_note | t }}{% endif %}
         </p>
       </article>
       {% endfor %}
     </div>
+
+    {% if pages > 1 %}
+    <nav class="mt-5 flex items-center justify-between gap-3" aria-label="{{ _("Pages") }}">
+      {% if page > 1 %}<a rel="prev" href="/library?{{ query }}{{ "&" if query }}page={{ page - 1 }}" class="btn-secondary">{{ _("Previous") }}</a>{% else %}<span></span>{% endif %}
+      <span class="text-sm text-slate-600 tabular-nums">{{ _("Page {n} of {total}", n=page, total=pages) }}</span>
+      {% if page < pages %}<a rel="next" href="/library?{{ query }}{{ "&" if query }}page={{ page + 1 }}" class="btn-secondary">{{ _("Next") }}</a>{% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
   </div>
 
   <aside class="card h-fit" aria-labelledby="mix-title">
@@ -83,7 +107,7 @@
       <thead>
         <tr class="text-xs text-slate-500">
           <th scope="col" class="pb-1 text-start font-medium">{{ _("Format") }}</th>
-          {% for lv in levels %}<th scope="col" class="pb-1 text-end font-medium">{{ lv.value[:3]|title }}<span class="sr-only">{{ lv.value[3:] }}</span></th>{% endfor %}
+          {% for lv in levels %}<th scope="col" class="pb-1 text-end font-medium">{% if request_lang(request) == "ar" %}{{ lv.value|title|t }}{% else %}{{ lv.value[:3]|title }}<span class="sr-only">{{ lv.value[3:] }}</span>{% endif %}</th>{% endfor %}
           <th scope="col" class="pb-1 text-end font-medium">{{ _("All") }}</th>
         </tr>
       </thead>

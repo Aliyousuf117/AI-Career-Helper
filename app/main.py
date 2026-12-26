@@ -11,9 +11,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
@@ -39,9 +39,9 @@ from app.api import (
 from app.core import scheduler, security
 from app.core.config import get_settings
 from app.core.database import SessionLocal, create_all_tables, engine
-from app.core.deps import RENEW_STATE, LoginRedirect
+from app.core.deps import RENEW_STATE, CareerClosed, LoginRedirect, career_open
 from app.core.logging import setup_logging
-from app.core.templating import templates
+from app.core.templating import is_htmx, templates
 from app.services import db_update, taxonomy_service
 
 logger = logging.getLogger(__name__)
@@ -75,7 +75,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
-        description="AI-powered career coach: learning chatbot + career agent.",
+        description="AI-powered learning roadmaps with checked open resources.",
         lifespan=lifespan,
         docs_url="/api/docs",
         redoc_url=None,
@@ -106,14 +106,19 @@ def create_app() -> FastAPI:
     app.include_router(oer.router)
     app.include_router(schedule.router)
     app.include_router(stage_checks.router)
-    app.include_router(jobs.router)
-    app.include_router(career.router)
-    app.include_router(outreach.router)
+    for section in (jobs.router, career.router, outreach.router):
+        app.include_router(section, dependencies=[Depends(career_open)])
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)
     async def _login_redirect(_: Request, exc: LoginRedirect):
         return exc.response()
+
+    @app.exception_handler(CareerClosed)
+    async def _career_closed(request: Request, _: CareerClosed):
+        if is_htmx(request):  # a page left open from before: move it to the message
+            return Response(status_code=204, headers={"HX-Redirect": "/career"})
+        return RedirectResponse("/career", status_code=303)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException):

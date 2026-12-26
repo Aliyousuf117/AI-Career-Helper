@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents import chatbot, llm
+from app.core.config import get_settings
 from app.models import ApprovalStatus, Profile, StageStatus, User
 from app.services import (
     approvals,
@@ -70,6 +71,15 @@ DEFAULT_LAYOUT: list[dict[str, str]] = [
         "background",
     )
 ]
+
+
+def available() -> dict[str, Widget]:
+    """The widgets on offer: all of them, without the coach while it is switched off."""
+    if get_settings().coach_enabled:
+        return WIDGETS
+    return {k: w for k, w in WIDGETS.items() if k != "coach"}
+
+
 ACTIONS = ("up", "down", "top", "hide", "show", "resize", "reset")
 
 
@@ -82,14 +92,15 @@ class LayoutError(Exception):
 
 # ---------------------------------------------------------------- layout
 def normalise(items: list[dict[str, Any]] | None) -> list[dict[str, str]]:
-    """Known widgets only, each once, with a valid size. None means the default layout."""
+    """Available widgets only, each once, with a valid size. None means the default layout."""
+    known = available()
     if items is None:
-        return [dict(i) for i in DEFAULT_LAYOUT]
+        return [dict(i) for i in DEFAULT_LAYOUT if i["key"] in known]
     out: list[dict[str, str]] = []
     seen: set[str] = set()
     for item in items:
         key = str(item.get("key", "")) if isinstance(item, dict) else ""
-        if key in WIDGETS and key not in seen:
+        if key in known and key not in seen:
             seen.add(key)
             size = str(item.get("size", ""))
             out.append({"key": key, "size": size if size in SIZES else WIDGETS[key].size})
@@ -102,14 +113,14 @@ def layout_of(profile: Profile) -> list[dict[str, str]]:
 
 def hidden(items: list[dict[str, str]]) -> list[Widget]:
     shown = {i["key"] for i in items}
-    return [w for k, w in WIDGETS.items() if k not in shown]
+    return [w for k, w in available().items() if k not in shown]
 
 
 def apply(items: list[dict[str, str]], action: str, key: str = "") -> list[dict[str, str]]:
     """Return the layout after one edit (pure: the caller saves it)."""
     if action == "reset":
         return normalise(None)
-    if action not in ACTIONS or key not in WIDGETS:
+    if action not in ACTIONS or key not in available():
         raise LayoutError("That change isn't possible.")
     items = [dict(i) for i in items]
     keys = [i["key"] for i in items]
@@ -156,7 +167,9 @@ async def save(db: AsyncSession, user: User, items: list[dict[str, str]]) -> lis
 
 
 # ---------------------------------------------------------------- data for the widgets
-async def context(db: AsyncSession, user: User, profile: Profile, keys: set[str]) -> dict[str, Any]:
+async def context(
+    db: AsyncSession, user: User, profile: Profile, keys: set[str], page_lang: str = "en"
+) -> dict[str, Any]:
     """Everything the shown widgets need (and nothing for hidden ones)."""
     ctx: dict[str, Any] = {
         "progress": await onboarding.compute_progress(db, user, profile),
@@ -187,7 +200,12 @@ async def context(db: AsyncSession, user: User, profile: Profile, keys: set[str]
         ctx["chosen_skills"] = chosen
         if "library" in keys:
             wanted = chosen or stage_skills
-            rows = await oer_service.list_resources(db, skills=wanted) if wanted else []
+            languages = oer_service.offered_languages(profile.preferred_language, page_lang)
+            rows = (
+                await oer_service.list_resources(db, skills=wanted, languages=languages)
+                if wanted
+                else []
+            )
             prefs = profile.preferred_formats
             picks = [
                 r

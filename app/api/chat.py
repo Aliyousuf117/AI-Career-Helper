@@ -10,7 +10,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.agents import chatbot, llm
-from app.core.deps import DB, CurrentUser
+from app.core.config import get_settings
+from app.core.deps import DB, CurrentUser, coach_open
 from app.core.rate_limit import rate_limit
 from app.core.templating import templates
 from app.services import onboarding, profile_service
@@ -37,18 +38,19 @@ async def _progress(db, user) -> dict:
 
 @router.get("/chat")
 async def chat_page(user: CurrentUser) -> RedirectResponse:
-    """The coach moved onto the dashboard (shown there even if its widget is hidden)."""
-    return RedirectResponse("/dashboard?show=coach#coach", status_code=303)
+    """The coach lives on the dashboard (shown there even if its widget is hidden)."""
+    to = "/dashboard?show=coach#coach" if get_settings().coach_enabled else "/dashboard"
+    return RedirectResponse(to, status_code=303)
 
 
-@router.get("/chat/progress", response_class=HTMLResponse)
+@router.get("/chat/progress", response_class=HTMLResponse, dependencies=[Depends(coach_open)])
 async def chat_progress(request: Request, user: CurrentUser, db: DB):
     return templates.TemplateResponse(
         request, "chat/_progress.html", {"user": user, "progress": await _progress(db, user)}
     )
 
 
-@router.post("/chat/reset")
+@router.post("/chat/reset", dependencies=[Depends(coach_open)])
 async def chat_reset(user: CurrentUser, db: DB):
     await chatbot.clear_history(db, user.id)
     return Response(status_code=204, headers={"HX-Redirect": "/dashboard?show=coach#coach"})
@@ -56,7 +58,7 @@ async def chat_reset(user: CurrentUser, db: DB):
 
 @router.post(
     "/api/v1/chat/messages",
-    dependencies=[Depends(rate_limit(20, 60))],
+    dependencies=[Depends(coach_open), Depends(rate_limit(20, 60))],
     responses={200: {"content": {"text/event-stream": {}}}},
 )
 async def post_message(data: ChatIn, user: CurrentUser) -> StreamingResponse:

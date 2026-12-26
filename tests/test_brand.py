@@ -34,7 +34,7 @@ def _week(kind="learn", overdue=False):
         ({}, {"roadmap": object(), "this_week": _week()}, "this_week"),
         ({}, {"roadmap": object(), "this_week": _week("checkpoint")}, "stage_check"),
         ({}, {"roadmap": object(), "this_week": _week(overdue=True)}, "stage_check"),
-        ({}, {"roadmap": object()}, "jobs"),
+        ({}, {"roadmap": object()}, "finished"),  # jobs, once the Career section opens
     ],
 )
 def test_next_step_follows_the_order_of_the_product(changes, given, expected):

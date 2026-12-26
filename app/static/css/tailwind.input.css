@@ -17,6 +17,7 @@
   .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700 dark:bg-[#ff9aa5] dark:text-slate-900 dark:hover:bg-[#ffbcc4]; }
   .card { @apply rounded-2xl border border-slate-200 bg-white p-5 dark:border-[#2c3b67] dark:bg-slate-900 sm:p-6; }
   .badge { @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold; }
+  .badge-future { @apply inline-flex items-center rounded border border-dashed border-slate-400 px-1.5 py-0.5 text-xs font-medium leading-4 text-slate-600 dark:border-[#7f95cb] dark:text-[#b4c1e2]; }
   .alert-error { @apply rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[15px] text-rose-700 dark:border-[#ff9aa5]/40 dark:bg-[#4a1620] dark:text-[#ffc6cd]; }
   .alert-ok { @apply rounded-lg border border-indigo-200 bg-indigo-100 px-4 py-3 text-[15px] text-slate-900 dark:border-[#9dbaff]/40 dark:bg-[#1b2f66] dark:text-[#f3f6ff]; }
 

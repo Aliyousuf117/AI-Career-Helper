@@ -10,6 +10,8 @@ from sqlalchemy import select
 from app.models import Profile
 from app.services import dashboard as dash
 
+pytestmark = pytest.mark.usefixtures("coach_on")  # hidden for now; see test_sections.py
+
 
 def _order(page: str) -> list[str]:
     return re.findall(r'data-widget="([a-z_]+)"', page)

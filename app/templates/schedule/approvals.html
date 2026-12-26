@@ -4,7 +4,7 @@
 {% set status_label = {"pending": _("Waiting for you"), "approved": _("Running"), "executed": _("Done"), "failed": _("Failed"), "rejected": _("Declined")} %}
 {% block content %}
 <h1 class="page-title">{{ _("Approval queue") }}</h1>
-<p class="page-lead">{{ _("Everything that would change something outside this app (your calendar, a registration form, an email to a recruiter) waits here until you approve the exact details.") }}</p>
+<p class="page-lead">{{ _("Everything that would change something outside this app (your calendar or a registration form, for example) waits here until you approve the exact details.") }}</p>
 
 {% if items %}
 <ul class="mt-6 space-y-3">

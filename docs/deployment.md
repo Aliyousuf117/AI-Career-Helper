@@ -72,6 +72,8 @@ one with a comment. A test fails if a setting is missing from that file.
 | `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Recruiter email limits | Defaults 10 and 7 |
 | `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
+| `CAREER_ENABLED` | Career section (jobs, applications, outreach, CV, LinkedIn profile, career agent) | Off by default: the section only says it is in future development |
+| `COACH_ENABLED` | Coach chat on the dashboard | Off by default: the coach is hidden |
 | `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process |
 
 ### Local AI with Ollama (Llama 3.1)

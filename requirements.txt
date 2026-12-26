@@ -28,6 +28,7 @@ anthropic>=0.40
 # --- Documents: CV parsing (Phase 2) and CV export (Phase 8) ---
 fpdf2>=2.8.9,<3         # PDF export (pure Python)
 uharfbuzz>=0.50         # text shaping in PDFs (Arabic and other joined scripts)
+brotli>=1.1             # reads the site's woff2 fonts for scripts/oer_report.py
 pdfplumber>=0.11
 python-docx>=1.1
 pytesseract>=0.3.13   # image OCR; needs the Tesseract binary (optional locally, installed in Docker)

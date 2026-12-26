@@ -12,6 +12,7 @@ from app.services import approvals
 from scripts import build_dark_css
 
 
+@pytest.mark.usefixtures("career_on")
 async def test_grouped_nav_marks_the_current_section(auth_client):
     page = (await auth_client.get("/cv")).text
     for label in (
@@ -96,6 +97,7 @@ def test_unknown_colour_classes_are_reported():
     )
 
 
+@pytest.mark.usefixtures("career_on")
 async def test_landing_page_is_split_into_sections(client):
     page = (await client.get("/")).text
     for anchor in ("how", "features", "faq"):

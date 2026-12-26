@@ -16,6 +16,8 @@ os.environ["DB_POOL"] = "false"  # each test has its own event loop, so no share
 os.environ["AUTO_MIGRATE"] = "false"
 os.environ["UPLOAD_STORAGE"] = "disk"
 os.environ["AUTO_CREATE_TABLES"] = "false"
+os.environ["CAREER_ENABLED"] = "false"
+os.environ["COACH_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-0123456789abcdef"
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["LINKEDIN_CLIENT_ID"] = ""
@@ -58,6 +60,22 @@ def _tmp_uploads(tmp_path, monkeypatch):
 
     monkeypatch.setattr(get_settings(), "upload_dir", tmp_path / "uploads")
     return tmp_path / "uploads"
+
+
+@pytest.fixture
+def career_on(monkeypatch):
+    """The Career section as it works once it is switched on (CAREER_ENABLED=true)."""
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "career_enabled", True)
+
+
+@pytest.fixture
+def coach_on(monkeypatch):
+    """The learning coach switched on (COACH_ENABLED=true)."""
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "coach_enabled", True)
 
 
 @pytest.fixture

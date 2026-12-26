@@ -42,6 +42,8 @@ from app.services.job_matching import (
     years_of_experience,
 )
 
+pytestmark = pytest.mark.usefixtures("career_on")  # off by default for now
+
 FIX = Path(__file__).parent / "fixtures"
 
 

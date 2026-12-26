@@ -13,7 +13,7 @@ STEPS: list[tuple[str, str, str]] = [
     (
         "goal",
         "Status & target role",
-        "Tell the coach whether you're a student or job seeker and what role you want.",
+        "Say whether you're a student or job seeker and what role you want.",
     ),
     (
         "background",
@@ -21,7 +21,7 @@ STEPS: list[tuple[str, str, str]] = [
         "Upload your CV or describe your skills, courses and projects.",
     ),
     ("constraints", "Time & budget", "Share your weekly study hours, goal date and budget."),
-    ("level", "Level check", "Take the short adaptive quiz so the coach knows your real level."),
+    ("level", "Level check", "Take the short adaptive quiz to find your real level."),
 ]
 
 

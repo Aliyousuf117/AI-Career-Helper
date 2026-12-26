@@ -31,6 +31,10 @@ uvicorn app.main:app
 
 Log in as `demo@example.com` / `demo12345`, or register live in step 1.
 
+> The Career section and the coach are switched off on the site for now. Steps 8 to 12 and the coach in
+> step 2 need `CAREER_ENABLED=true` and `COACH_ENABLED=true` in `.env`; without them, end after step 7
+> and show **Learn > Open library** (filter by career field, then by Arabic).
+
 ## The demo
 
 | # | Time | Do | Say |

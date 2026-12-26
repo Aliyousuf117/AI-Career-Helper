@@ -3,11 +3,16 @@
 data/oer_catalog.json is the source of truth: every entry passed a link check and has its open
 licence confirmed (see scripts/verify_oer.py). The catalog is copied into the database on first
 use, so an empty database (tests, a fresh deploy) fills itself.
+
+The library covers more than the site teaches: the taxonomy's skills (setup, level check, roadmap,
+job matching) plus the catalog's own `skills`, which only the library knows. `fields` groups both
+into career fields.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from datetime import datetime
 from functools import lru_cache
@@ -29,6 +34,7 @@ FORMAT_LABELS = {
     OERFormat.INTERACTIVE: "Interactive",
     OERFormat.MIXED: "Mixed media",
 }
+LANGUAGE_LABELS = {"en": "English", "ar": "Arabic"}
 LICENSE_LABELS = {
     "CC-BY-4.0": "CC BY 4.0",
     "CC-BY-3.0": "CC BY 3.0",
@@ -46,6 +52,7 @@ LICENSE_LABELS = {
     "Apache-2.0": "Apache License 2.0",
     "PostgreSQL": "PostgreSQL License",
     "Matplotlib": "Matplotlib License",
+    "CC0-1.0": "CC0 1.0",
     "public-domain": "Public domain",
 }
 
@@ -57,7 +64,7 @@ def license_label(code: str) -> str:
 def license_family(code: str) -> str:
     if code.startswith("CC-"):
         return "Creative Commons"
-    return "Public domain" if code == "public-domain" else "Open-source licence"
+    return "Public domain" if code in ("public-domain", "CC0-1.0") else "Open-source licence"
 
 
 def allows_commercial_use(code: str) -> bool:
@@ -71,9 +78,43 @@ def load_catalog() -> dict[str, Any]:
 
 @lru_cache
 def skill_catalog() -> list[dict[str, str]]:
-    """Taxonomy skills in their defined order: key, name and category."""
-    data = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
-    return [{"key": s["key"], "name": s["name"], "category": s["category"]} for s in data["skills"]]
+    """Every skill in the library, career field by career field: key, name and field."""
+    taxonomy = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
+    names = {s["key"]: s["name"] for s in taxonomy["skills"] + load_catalog()["skills"]}
+    return [
+        {"key": key, "name": names[key], "field": field["name"]}
+        for field in load_catalog()["fields"]
+        for key in field["skills"]
+    ]
+
+
+@lru_cache
+def career_fields() -> dict[str, str]:
+    """Career fields in their defined order: the value used in links -> name."""
+    names = [f["name"] for f in load_catalog()["fields"]]
+    return {re.sub(r"[^a-z]+", "-", name.lower()): name for name in names}
+
+
+def entry_fields(entry: dict[str, Any]) -> set[str]:
+    """The career fields a catalog entry serves: its own field and those of its skills."""
+    of_skill = {s["key"]: s["field"] for s in skill_catalog()}
+    fields = {of_skill[k] for k in entry["skills"]}
+    return fields | {entry["field"]} if entry.get("field") else fields
+
+
+@lru_cache
+def _keys_by_field() -> dict[str, list[str]]:
+    keys: dict[str, list[str]] = {name: [] for name in career_fields().values()}
+    for entry in load_catalog()["resources"]:
+        for name in entry_fields(entry):
+            keys[name].append(entry["key"])
+    return keys
+
+
+def offered_languages(preferred: str | None, page_lang: str) -> tuple[str, ...]:
+    """Languages to suggest resources in, best first. The library page lists every language."""
+    arabic = page_lang == "ar" or (preferred or "").strip().lower() in ("ar", "arabic", "العربية")
+    return ("ar", "en") if arabic else ("en",)
 
 
 def skill_names() -> dict[str, str]:
@@ -133,9 +174,12 @@ async def list_resources(
     *,
     skill: str | None = None,
     skills: list[str] | None = None,
+    field: str | None = None,
     fmt: OERFormat | None = None,
     level: SkillLevel | None = None,
+    languages: tuple[str, ...] | None = None,
 ) -> list[OERResource]:
+    """Matching entries, easiest first. `languages` limits them and puts its first one on top."""
     await ensure_catalog(db)
     query = select(OERResource).where(OERResource.is_active.is_(True))
     wanted = [skill] if skill else skills
@@ -145,17 +189,26 @@ async def list_resources(
                 select(OERResourceSkill.resource_id).where(OERResourceSkill.skill_key.in_(wanted))
             )
         )
+    if field:
+        query = query.where(OERResource.key.in_(_keys_by_field()[field]))
+    if languages:
+        query = query.where(OERResource.language.in_(languages))
     if fmt:
         query = query.where(OERResource.format == fmt)
     if level:
         query = query.where(OERResource.level == level)
     rows = list((await db.execute(query)).scalars())
     rank = {lv: i for i, lv in enumerate(LEVELS)}
-    return sorted(rows, key=lambda r: (rank.get(r.level, 9), r.title.lower()))
+    rows.sort(key=lambda r: (rank.get(r.level, 9), r.title.lower()))
+    if languages:
+        rows.sort(key=lambda r: languages.index(r.language))
+    return rows
 
 
-async def by_skill(db: AsyncSession, skill_keys: list[str]) -> dict[str, list[OERResource]]:
-    rows = await list_resources(db, skills=skill_keys)
+async def by_skill(
+    db: AsyncSession, skill_keys: list[str], languages: tuple[str, ...] | None = None
+) -> dict[str, list[OERResource]]:
+    rows = await list_resources(db, skills=skill_keys, languages=languages)
     out: dict[str, list[OERResource]] = {k: [] for k in skill_keys}
     for row in rows:
         for key in row.skill_keys:

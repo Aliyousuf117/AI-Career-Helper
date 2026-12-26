@@ -31,6 +31,8 @@ from app.models.base import OutreachStatus, utcnow
 from app.services import notifications, outreach
 from tests.test_career import setup_records
 
+pytestmark = pytest.mark.usefixtures("career_on")  # off by default for now
+
 POST = "Junior Python developer wanted. Send your CV to Hiring@Acme-Jobs.com or noreply@acme.com."
 
 

@@ -63,6 +63,7 @@ SIGNED_IN_PAGES = (
 )  # fmt: skip
 
 
+@pytest.mark.usefixtures("career_on")
 @pytest.mark.parametrize("path", SIGNED_IN_PAGES)
 async def test_signed_in_pages_render_in_arabic(auth_client, path):
     await auth_client.get("/lang/ar")
@@ -74,6 +75,7 @@ async def test_signed_in_pages_render_in_arabic(auth_client, path):
     assert "<!doctype html>" in page
 
 
+@pytest.mark.usefixtures("coach_on")
 async def test_dashboard_in_arabic_translates_widgets_and_setup(auth_client, seeded):
     await auth_client.get("/lang/ar")
     page = (await auth_client.get("/dashboard")).text
@@ -123,6 +125,7 @@ def test_arabic_dates():
     assert format_date(when, "ar", year=True, time=True, day=True) == "الإثنين 4 يناير 2027، 18:30"
 
 
+@pytest.mark.usefixtures("career_on")
 async def test_logged_in_nav_is_translated_on_landing(auth_client):
     await auth_client.get("/lang/ar")
     page = (await auth_client.get("/")).text

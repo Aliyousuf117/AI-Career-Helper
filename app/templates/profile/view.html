@@ -13,8 +13,10 @@
   </div>
   <div class="flex flex-wrap gap-2">
     <a href="/profile/edit" class="btn-primary">{{ _("Edit profile") }}</a>
+    {% if settings.career_enabled %}
     <a href="/profile/optimize" class="btn-secondary">{{ _("Improve for LinkedIn") }}</a>
     <a href="/cv" class="btn-secondary">{{ _("CV") }}</a>
+    {% endif %}
   </div>
 </div>
 
@@ -22,7 +24,7 @@
   <div class="space-y-6 lg:col-span-1">
     <div class="card">
       <h2 class="font-semibold">{{ _("About") }}</h2>
-      <p class="mt-2 whitespace-pre-line text-sm text-slate-700">{{ profile.bio or _("Tell the coach a little about yourself.") }}</p>
+      <p class="mt-2 whitespace-pre-line text-sm text-slate-700">{{ profile.bio or _("Write a few words about yourself.") }}</p>
       <dl class="mt-4 space-y-2 text-sm">
         {% if profile.education %}<div><dt class="text-slate-500">{{ _("Education") }}</dt><dd>{{ profile.education }}</dd></div>{% endif %}
         <div><dt class="text-slate-500">{{ _("Email") }}</dt><dd>{{ user.email }}</dd></div>

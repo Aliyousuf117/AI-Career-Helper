@@ -82,4 +82,5 @@ class OEROut(BaseModel):
     license: str
     license_url: str
     license_note: str | None
+    link_method: str
     verified_at: datetime

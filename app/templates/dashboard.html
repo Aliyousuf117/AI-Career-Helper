@@ -46,6 +46,6 @@
 {% include "dashboard/_widgets.html" %}
 {% endblock %}
 {% block scripts %}
-<script src="/static/js/chat.js"></script>
+{% if coach_on %}<script src="/static/js/chat.js"></script>{% endif %}
 {% if edit %}<script src="/static/js/dashboard.js"></script>{% endif %}
 {% endblock %}

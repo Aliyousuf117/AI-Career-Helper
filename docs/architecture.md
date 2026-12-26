@@ -147,7 +147,15 @@ How the important things are represented:
   replaces higher-trust evidence (`taxonomy_service.upsert_user_skill`). Only level-check, quiz and
   certificate evidence counts as *verified* in matching and recruiter emails.
 - **Taxonomy.** `skills`, `roles` and `role_skill_requirements` (minimum level and weight per role
-  skill) are seeded from `data/taxonomy.json` (30 skills, 4 roles).
+  skill) are seeded from `data/taxonomy.json` (30 skills, 10 roles).
+- **Open library.** `oer_resources` and `oer_resource_skills` are loaded from `data/oer_catalog.json`
+  (272 resources). The library knows the 30 taxonomy skills and 38 of its own, which the same file
+  lists and groups into 20 career fields; the 38 stay out of setup, the level check, roadmaps and job
+  matching. Each entry records how it was checked (`link_method`: direct, archive or remote).
+- **Sections switched off.** `CAREER_ENABLED` and `COACH_ENABLED` are off. The Career routers share one
+  guard (`core/deps.py: career_open`): pages go to `/career`, which shows only the "in future
+  development" message, and the API answers 404. The coach's widget and endpoints are closed the same
+  way. Data already saved stays untouched.
 - **Learning progress.** A `roadmap` has three `stages` (foundations, building skills, professional)
   with `skill_targets`, a week-by-week plan and status *locked / active / completed*. Passing the
   stage check (`quizzes`, `quiz_attempts`) completes the stage and unlocks the next.

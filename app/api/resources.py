@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.core.deps import DB, CurrentUser
+from app.core.i18n import request_lang
 from app.core.rate_limit import rate_limit
 from app.core.templating import is_htmx, templates
 from app.integrations.search import get_search_provider
@@ -74,11 +75,11 @@ async def resources_page(
 
 
 @router.post("/resources/stages/{stage_id}/find", dependencies=[Depends(rate_limit(3, 60))])
-async def resources_find(stage_id: str, user: CurrentUser, db: DB):
+async def resources_find(stage_id: str, request: Request, user: CurrentUser, db: DB):
     stage = await _owned_stage(db, user, stage_id)
     order = stage.order
     try:
-        result = await resources_service.find_for_stage(db, user, stage)
+        result = await resources_service.find_for_stage(db, user, stage, request_lang(request))
     except ResourceError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
     query = (
@@ -117,11 +118,11 @@ async def get_resources(stage_id: str, user: CurrentUser, db: DB, free: bool = F
     status_code=201,
     dependencies=[Depends(rate_limit(3, 60))],
 )
-async def find_resources(stage_id: str, user: CurrentUser, db: DB):
+async def find_resources(stage_id: str, request: Request, user: CurrentUser, db: DB):
     """Search, rank and verify resources for a stage, replacing its unchosen suggestions."""
     stage = await _owned_stage(db, user, stage_id)
     try:
-        return await resources_service.find_for_stage(db, user, stage)
+        return await resources_service.find_for_stage(db, user, stage, request_lang(request))
     except ResourceError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

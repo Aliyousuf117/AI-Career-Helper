@@ -1,5 +1,6 @@
 """Open educational resources: a shared, curated library (not per user), loaded from
-data/oer_catalog.json. Each resource maps to one or more taxonomy skills."""
+data/oer_catalog.json. Each resource maps to one or more skills: the taxonomy's or the
+library's own."""
 
 from __future__ import annotations
 
@@ -74,12 +75,13 @@ class OERResource(Base, UUIDMixin, TimestampMixin):
             "license": self.license,
             "license_url": self.license_url,
             "license_note": self.license_note,
+            "link_method": self.link_method,
             "verified_at": self.verified_at.isoformat(),
         }
 
 
 class OERResourceSkill(Base, UUIDMixin):
-    """Which taxonomy skill a resource teaches (by skill key, so the library loads on its own)."""
+    """Which library skill a resource teaches (by skill key, so the library loads on its own)."""
 
     __tablename__ = "oer_resource_skills"
     __table_args__ = (UniqueConstraint("resource_id", "skill_key", name="uq_oer_skill"),)

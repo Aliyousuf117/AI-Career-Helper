@@ -5,7 +5,7 @@ Each reminder has a dedupe key, so running the checks often never repeats a noti
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.config import get_settings
 from app.models import (
     CalendarEvent,
     JobMatch,
@@ -113,6 +114,16 @@ async def run_checks(db: AsyncSession) -> int:
                 f"/schedule/workshops/{r.id}",
             )
 
+    if get_settings().career_enabled:
+        created += await _career_checks(db, now)
+    await db.commit()
+    return created
+
+
+async def _career_checks(db: AsyncSession, now: datetime) -> int:
+    """Follow-ups on messages and applications; none while the Career section is closed."""
+    created = 0
+
     # 3. Outreach: follow-up *drafts* for messages without a reply (never sent automatically).
     from app.services import outreach  # local import: outreach imports this package's peers
 
@@ -155,17 +166,16 @@ async def run_checks(db: AsyncSession) -> int:
             "You planned to follow up on this application today.",
             f"/applications/{m.id}",
         )
-    await db.commit()
     return created
 
 
 async def unread(db: AsyncSession, user: User, limit: int = 10) -> list[Notification]:
-    result = await db.execute(
-        select(Notification)
-        .where(Notification.user_id == user.id, Notification.read_at.is_(None))
-        .order_by(Notification.created_at.desc())
-        .limit(limit)
+    query = select(Notification).where(
+        Notification.user_id == user.id, Notification.read_at.is_(None)
     )
+    if not get_settings().career_enabled:
+        query = query.where(Notification.kind != "follow_up")  # they open Career pages
+    result = await db.execute(query.order_by(Notification.created_at.desc()).limit(limit))
     return list(result.scalars())
 
 

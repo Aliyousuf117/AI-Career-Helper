@@ -13,7 +13,7 @@
     <p class="text-3xl font-display font-semibold tabular-nums">{{ attempt.score | round | int }}%</p>
   </div>
 
-  <div class="alert-ok mt-4">{{ _("Your levels were saved to your profile as assessment evidence. The coach uses them for your gap analysis and roadmap.") }}</div>
+  <div class="alert-ok mt-4">{{ _("Your levels were saved to your profile as assessment evidence. Your gap analysis and roadmap use them.") }}</div>
 
   <section class="card mt-6">
     <h2 class="font-semibold">{{ _("Your level per skill") }}</h2>
@@ -54,7 +54,7 @@
   </section>
 
   <div class="mt-6 flex flex-wrap gap-3">
-    <a href="/dashboard?show=coach#coach" class="btn-primary">{{ _("Back to the coach") }}</a>
+    <a href="/roadmap" class="btn-primary">{{ _("See my roadmap") }}</a>
     <a href="/dashboard" class="btn-secondary">{{ _("Dashboard") }}</a>
   </div>
   <p class="mt-4 text-xs text-slate-500">{{ _("A short quiz is an estimate, not a certification. Stage quizzes later in your roadmap measure progress in more depth.") }}</p>

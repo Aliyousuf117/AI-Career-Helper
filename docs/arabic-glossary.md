@@ -1,7 +1,7 @@
 # Arabic glossary
 
 The Arabic words the site uses for its main terms, checked against
-[Reverso Context](https://context.reverso.net/translation/english-arabic/) on 25 December 2026. Use
+[Reverso Context](https://context.reverso.net/translation/english-arabic/) on 25 and 26 December 2026. Use
 the same word every time; `tests/test_i18n.py` checks the ones that used to vary.
 
 The app does not call Reverso. It has no public API for this, its pages refuse automated requests,
@@ -34,6 +34,29 @@ are collected automatically and some are wrong, so a term was taken only when it
 | full-stack developer | مطوّر برمجيات متكامل | [full-stack developer](https://context.reverso.net/translation/english-arabic/full-stack) | was متكاملة |
 | data visualization | التمثيل البصري للبيانات | [data visualization](https://context.reverso.net/translation/english-arabic/data+visualization) | was التمثيل المرئي للبيانات |
 | stop list | قائمة الحظر | [stop list](https://context.reverso.net/translation/english-arabic/blacklist) | was قائمة الإيقاف; القائمة السوداء sounds like an accusation |
+| in future development | ضمن التطوير المستقبلي | [in future development](https://context.reverso.net/translation/english-arabic/future+development) | new, 26 December |
+| bookkeeping | مسك الدفاتر | [bookkeeping](https://context.reverso.net/translation/english-arabic/bookkeeping) | new, 26 December |
+| accounting | المحاسبة | [accounting](https://context.reverso.net/translation/english-arabic/accounting) | new, 26 December |
+| supply chain | سلسلة التوريد | [supply chain](https://context.reverso.net/translation/english-arabic/supply+chain) | new, 26 December |
+| logistics | الخدمات اللوجستية | [logistics](https://context.reverso.net/translation/english-arabic/logistics) | new, 26 December |
+| entrepreneurship | ريادة الأعمال | [entrepreneurship](https://context.reverso.net/translation/english-arabic/entrepreneurship) | new, 26 December |
+| freelancing | العمل الحر | [freelancing](https://context.reverso.net/translation/english-arabic/freelancing) | new, 26 December |
+| nursing care | الرعاية التمريضية | [nursing care](https://context.reverso.net/translation/english-arabic/nursing+care) | new, 26 December |
+| public health | الصحة العامة | [public health](https://context.reverso.net/translation/english-arabic/public+health) | new, 26 December |
+| health informatics | المعلوماتية الصحية | [health informatics](https://context.reverso.net/translation/english-arabic/health+informatics) | new, 26 December |
+| cybersecurity | الأمن السيبراني | [cybersecurity](https://context.reverso.net/translation/english-arabic/cybersecurity) | new, 26 December |
+| generative AI | الذكاء الاصطناعي التوليدي | [generative AI](https://context.reverso.net/translation/english-arabic/generative+AI) | new, 26 December |
+| food safety | سلامة الأغذية | [food safety](https://context.reverso.net/translation/english-arabic/food+safety) | new, 26 December |
+| tourism and hospitality | السياحة والضيافة | [tourism and hospitality](https://context.reverso.net/translation/english-arabic/tourism+and+hospitality) | new, 26 December |
+| instructional (learning) design | التصميم التعليمي | [instructional](https://context.reverso.net/translation/english-arabic/instructional+design) | new, 26 December |
+| personal finance | المالية الشخصية | [personal finance](https://context.reverso.net/translation/english-arabic/personal+finance) | new, 26 December |
+| voluntary sector | القطاع التطوعي | [voluntary sector](https://context.reverso.net/translation/english-arabic/voluntary+sector) | new, 26 December |
+| career planning | التخطيط المهني | [career planning](https://context.reverso.net/translation/english-arabic/planning) | new, 26 December |
+| compliance (with the law) | الامتثال | [compliance](https://context.reverso.net/translation/english-arabic/compliance) | new, 26 December |
+| computer-aided design (CAD) | التصميم بمساعدة الحاسوب | [computer-aided design](https://context.reverso.net/translation/english-arabic/computer-aided+design) | new, 26 December |
+| health, safety and environment | الصحة والسلامة والبيئة | [health, safety and environment](https://context.reverso.net/translation/english-arabic/health,+safety+and+environment) | new, 26 December |
+| process engineering | هندسة العمليات | [process engineering](https://context.reverso.net/translation/english-arabic/process+engineering) | new, 26 December |
+| user interface | واجهة المستخدم | [user interface](https://context.reverso.net/translation/english-arabic/user+interface) | new, 26 December |
 
 The name **AI Career Helper** is not translated. English and Arabic pages show the same logo and
 name (see [brand.md](brand.md)); only the tagline has an Arabic version, اعرف خطوتك التالية.

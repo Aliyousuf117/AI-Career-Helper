@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     token_encryption_key: str = ""  # Fernet key; derived from SECRET_KEY in dev if empty
     auto_create_tables: bool = True
 
+    # --- Sections switched off for now (set to true to bring one back) ---
+    career_enabled: bool = False  # jobs, applications, outreach, CV, LinkedIn profile, agent
+    coach_enabled: bool = False  # the chat with the learning coach
+
     # --- Database ---
     # SQLite for one computer, PostgreSQL for a hosted site. A provider's own
     # `postgres://...?sslmode=require` address works as it is.

@@ -12,7 +12,7 @@ from starlette.datastructures import UploadFile  # what request.form() returns
 from app.api.auth import clear_auth_cookies
 from app.core.config import get_settings
 from app.core.deps import DB, CurrentUser, OptionalUser
-from app.core.i18n import LANG_COOKIE, LANGUAGES
+from app.core.i18n import LANG_COOKIE, LANGUAGES, request_lang
 from app.core.templating import is_htmx, templates
 from app.integrations import oauth as oauth_mod
 from app.models import Budget, ExperienceKind, UserStatus
@@ -45,6 +45,14 @@ async def landing(request: Request, user: OptionalUser):
     return templates.TemplateResponse(request, "index.html", {"user": user})
 
 
+@router.get("/career", response_class=HTMLResponse)
+async def career_page(request: Request, user: CurrentUser):
+    """While the Career section is in development, its message is all there is to see."""
+    if get_settings().career_enabled:
+        return RedirectResponse("/jobs", status_code=303)
+    return templates.TemplateResponse(request, "career/closed.html", {"user": user})
+
+
 @router.get("/lang/{code}")
 async def set_language(code: str, next_path: Annotated[str, Query(alias="next")] = "/"):
     # Only same-site paths: "//host" and "/\host" are treated as external by browsers.
@@ -68,11 +76,13 @@ class LayoutOrder(BaseModel):
     order: list[str] = Field(max_length=len(dashboard_service.WIDGETS))
 
 
-async def _dashboard_context(db, user, *, edit: bool, show: str | None = None) -> dict[str, Any]:
+async def _dashboard_context(
+    request: Request, db, user, *, edit: bool, show: str | None = None
+) -> dict[str, Any]:
     profile = await profile_service.get_or_create_profile(db, user)
     items = dashboard_service.layout_of(profile)
     # /chat (and links like it) ask for a widget the person has hidden: show it, unsaved.
-    if show in dashboard_service.WIDGETS and all(i["key"] != show for i in items):
+    if show in dashboard_service.available() and all(i["key"] != show for i in items):
         items = [{"key": show, "size": dashboard_service.WIDGETS[show].size}, *items]
     return {
         "user": user,
@@ -81,8 +91,11 @@ async def _dashboard_context(db, user, *, edit: bool, show: str | None = None) -
         "widgets": dashboard_service.WIDGETS,
         "hidden_widgets": dashboard_service.hidden(items),
         "edit": edit,
+        "coach_on": any(i["key"] == "coach" for i in items),
         "initials": setup.initials(user),
-        **await dashboard_service.context(db, user, profile, {i["key"] for i in items}),
+        **await dashboard_service.context(
+            db, user, profile, {i["key"] for i in items}, request_lang(request)
+        ),
     }
 
 
@@ -90,7 +103,7 @@ async def _dashboard_context(db, user, *, edit: bool, show: str | None = None) -
 async def dashboard(
     request: Request, user: CurrentUser, db: DB, edit: bool = False, show: str | None = None
 ):
-    ctx = await _dashboard_context(db, user, edit=edit, show=show)
+    ctx = await _dashboard_context(request, db, user, edit=edit, show=show)
     ctx["welcome_done"] = request.query_params.get("welcome") == "done"
     ctx["welcome_skipped"] = request.query_params.get("welcome") == "skipped"
     return templates.TemplateResponse(request, "dashboard.html", ctx)
@@ -113,7 +126,7 @@ async def dashboard_layout(
     await dashboard_service.save(db, user, items)
     if not is_htmx(request):
         return RedirectResponse("/dashboard?edit=1", status_code=303)
-    ctx = await _dashboard_context(db, user, edit=True)
+    ctx = await _dashboard_context(request, db, user, edit=True)
     return templates.TemplateResponse(request, "dashboard/_widgets.html", ctx)
 
 

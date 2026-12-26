@@ -7,7 +7,10 @@ Reads data/oer_catalog.json and data/taxonomy.json only, so it needs no running 
 Writes to docs/oer/:
     oer_database.sqlite        tables, relations and correlation views
     oer_resources.csv          one row per resource
-    OER_Database_Report.pdf    metadata, correlations by skill, format and level, full catalogue
+    OER_Database_Report.pdf    metadata, correlations by field, skill, format and level, catalogue
+
+The PDF uses the website's own fonts (IBM Plex Sans and IBM Plex Sans Arabic). Reading them needs
+brotli, and joining Arabic letters needs uharfbuzz; both are in requirements.txt.
 """
 
 from __future__ import annotations
@@ -15,25 +18,37 @@ from __future__ import annotations
 import csv
 import json
 import sqlite3
-from collections import Counter, defaultdict
+import tempfile
+from collections import Counter
 from datetime import date
 from pathlib import Path
 from typing import Any
 
+from fontTools.ttLib import TTFont
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+from fpdf.fonts import TTFFont
 
 from app.core.config import PROJECT_ROOT
 from app.services.oer import (
     LICENSE_LABELS,
     TAXONOMY_PATH,
     allows_commercial_use,
+    career_fields,
+    entry_fields,
     license_family,
     load_catalog,
     skill_catalog,
 )
 
 OUT_DIR = PROJECT_ROOT / "docs" / "oer"
+FONT_DIR = PROJECT_ROOT / "app" / "static" / "fonts"
+FONTS = {  # family, style -> the website's font file
+    ("Plex", ""): "ibm-plex-sans-400.woff2",
+    ("Plex", "B"): "ibm-plex-sans-600.woff2",
+    ("PlexArabic", ""): "ibm-plex-sans-arabic-400.woff2",
+    ("PlexArabic", "B"): "ibm-plex-sans-arabic-600.woff2",
+}
 FORMATS = ["video", "text", "interactive", "mixed"]
 FORMAT_NAMES = {"video": "Video", "text": "Text", "interactive": "Interactive", "mixed": "Mixed"}
 LEVELS = ["beginner", "intermediate", "advanced"]
@@ -60,10 +75,10 @@ def load() -> dict[str, Any]:
     by_key = {s["key"]: s for s in skills}
     resources = sorted(doc["resources"], key=lambda r: r["title"].lower())
     links = [(r, by_key[k]) for r in resources for k in r["skills"]]
-    roles = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))["roles"]
+    taxonomy = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
     return {
         "doc": doc, "skills": skills, "by_key": by_key, "resources": resources, "links": links,
-        "roles": roles,
+        "roles": taxonomy["roles"], "taught": {s["key"] for s in taxonomy["skills"]},
     }  # fmt: skip
 
 
@@ -71,7 +86,8 @@ def load() -> dict[str, Any]:
 SCHEMA = """
 CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE skills (
-    key TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, sort_order INTEGER NOT NULL
+    key TEXT PRIMARY KEY, name TEXT NOT NULL, career_field TEXT NOT NULL,
+    in_roadmaps INTEGER NOT NULL, sort_order INTEGER NOT NULL
 );
 CREATE TABLE licences (
     code TEXT PRIMARY KEY, name TEXT NOT NULL, family TEXT NOT NULL,
@@ -91,10 +107,18 @@ CREATE TABLE oer_resources (
     licence TEXT NOT NULL REFERENCES licences(code),
     licence_url TEXT NOT NULL,
     licence_note TEXT,
+    ai_ingestion INTEGER NOT NULL,
     http_status INTEGER NOT NULL,
-    link_method TEXT NOT NULL,
+    link_method TEXT NOT NULL CHECK (link_method IN ('direct', 'archive', 'remote')),
+    archive_url TEXT,
+    archive_licence_url TEXT,
     page_title TEXT,
     verified_at TEXT NOT NULL
+);
+CREATE TABLE oer_resource_fields (
+    resource_key TEXT NOT NULL REFERENCES oer_resources(key),
+    career_field TEXT NOT NULL,
+    PRIMARY KEY (resource_key, career_field)
 );
 CREATE TABLE oer_resource_skills (
     resource_key TEXT NOT NULL REFERENCES oer_resources(key),
@@ -107,20 +131,21 @@ CREATE TABLE oer_resource_media (
     PRIMARY KEY (resource_key, medium)
 );
 CREATE VIEW v_skill_format AS
-    SELECT s.category, s.key AS skill_key, s.name AS skill, r.format, COUNT(*) AS resources
+    SELECT s.career_field, s.key AS skill_key, s.name AS skill, r.format, COUNT(*) AS resources
     FROM oer_resource_skills rs JOIN skills s ON s.key = rs.skill_key
     JOIN oer_resources r ON r.key = rs.resource_key
     GROUP BY s.key, r.format ORDER BY s.sort_order, r.format;
 CREATE VIEW v_skill_level AS
-    SELECT s.category, s.key AS skill_key, s.name AS skill, r.level, COUNT(*) AS resources
+    SELECT s.career_field, s.key AS skill_key, s.name AS skill, r.level, COUNT(*) AS resources
     FROM oer_resource_skills rs JOIN skills s ON s.key = rs.skill_key
     JOIN oer_resources r ON r.key = rs.resource_key
     GROUP BY s.key, r.level ORDER BY s.sort_order, r.level;
 CREATE VIEW v_format_level AS
     SELECT format, level, COUNT(*) AS resources FROM oer_resources GROUP BY format, level;
-CREATE VIEW v_category_summary AS
-    SELECT s.category, COUNT(DISTINCT rs.resource_key) AS resources, COUNT(*) AS skill_links
-    FROM oer_resource_skills rs JOIN skills s ON s.key = rs.skill_key GROUP BY s.category;
+CREATE VIEW v_field_summary AS
+    SELECT f.career_field, COUNT(*) AS resources, SUM(r.language = 'ar') AS arabic
+    FROM oer_resource_fields f JOIN oer_resources r ON r.key = f.resource_key
+    GROUP BY f.career_field ORDER BY resources DESC;
 """
 
 
@@ -135,13 +160,17 @@ def write_sqlite(data: dict[str, Any], path: Path) -> None:
             [
                 ("catalog_version", str(doc["version"])),
                 ("verified_on", doc["verified_on"]),
+                ("flagged_for_review", " ".join(doc["last_recheck"]["notes"])),
                 ("inclusion_criteria", doc["inclusion_criteria"]),
                 ("generated_on", date.today().isoformat()),
             ],
         )
         con.executemany(
-            "INSERT INTO skills VALUES (?, ?, ?, ?)",
-            [(s["key"], s["name"], s["category"], i) for i, s in enumerate(data["skills"])],
+            "INSERT INTO skills VALUES (?, ?, ?, ?, ?)",
+            [
+                (s["key"], s["name"], s["field"], int(s["key"] in data["taught"]), i)
+                for i, s in enumerate(data["skills"])
+            ],
         )
         used = sorted({r["license"] for r in data["resources"]})
         con.executemany(
@@ -154,17 +183,22 @@ def write_sqlite(data: dict[str, Any], path: Path) -> None:
         for r in data["resources"]:
             v = r["verification"]
             con.execute(
-                "INSERT INTO oer_resources VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                f"INSERT INTO oer_resources VALUES ({','.join('?' * 20)})",
                 (
                     r["key"], r["title"], r["url"], r["provider"], r["description"], r["level"],
                     r["format"], r["resource_type"], r["language"], r["cost"], r["license"],
-                    r["license_url"], r.get("license_note"), v["http_status"], v["link_method"],
-                    v.get("page_title"), v["checked_at"],
+                    r["license_url"], r.get("license_note"), int(r.get("ai_ingestion", True)),
+                    v["http_status"], v["link_method"], v.get("archive_url"),
+                    v.get("archive_license_url"), v.get("page_title"), v["checked_at"],
                 ),
             )  # fmt: skip
             con.executemany(
                 "INSERT INTO oer_resource_skills VALUES (?, ?)",
                 [(r["key"], k) for k in r["skills"]],
+            )
+            con.executemany(
+                "INSERT INTO oer_resource_fields VALUES (?, ?)",
+                [(r["key"], f) for f in sorted(entry_fields(r))],
             )
             con.executemany(
                 "INSERT INTO oer_resource_media VALUES (?, ?)", [(r["key"], m) for m in r["media"]]
@@ -176,33 +210,41 @@ def write_sqlite(data: dict[str, Any], path: Path) -> None:
 
 def write_csv(data: dict[str, Any], path: Path) -> None:
     by_key = data["by_key"]
-    with path.open("w", newline="", encoding="utf-8") as f:
+    # The byte-order mark lets Excel show the Arabic titles.
+    with path.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(
-            ["key", "title", "provider", "url", "skills", "skill_keys", "categories", "level",
+            ["key", "title", "provider", "url", "skills", "skill_keys", "career_fields", "level",
              "format", "media", "resource_type", "language", "cost", "licence", "licence_name",
-             "licence_url", "licence_note", "link_method", "verified_at"]
+             "licence_url", "licence_note", "ai_ingestion", "link_method", "archive_url",
+             "verified_at"]
         )  # fmt: skip
         for r in data["resources"]:
             w.writerow(
                 [
                     r["key"], r["title"], r["provider"], r["url"],
                     "; ".join(by_key[k]["name"] for k in r["skills"]), "; ".join(r["skills"]),
-                    "; ".join(sorted({by_key[k]["category"] for k in r["skills"]})),
+                    "; ".join(sorted(entry_fields(r))),
                     r["level"], r["format"], "; ".join(r["media"]), r["resource_type"],
                     r["language"], r["cost"], r["license"], LICENSE_LABELS[r["license"]],
                     r["license_url"], r.get("license_note") or "",
-                    r["verification"]["link_method"], r["verification"]["checked_at"],
+                    "yes" if r.get("ai_ingestion", True) else "no",
+                    r["verification"]["link_method"], r["verification"].get("archive_url", ""),
+                    r["verification"]["checked_at"],
                 ]
             )  # fmt: skip
 
 
 # ================================================================ PDF
 class Report(FPDF):
-    def __init__(self, verified_on: str, rechecked_on: str = "") -> None:
+    def __init__(self, checked_on: str, font_dir: Path) -> None:
         super().__init__(format="A4")
-        self.verified_on = verified_on
-        self.rechecked_on = rechecked_on
+        self.checked_on = checked_on
+        self.sections: dict[str, int] = {}  # heading -> page, for the contents list
+        for (family, style), name in FONTS.items():
+            self.add_font(family, style, font_dir / f"{Path(name).stem}.ttf")
+        self.set_fallback_fonts(["PlexArabic"])  # Arabic titles inside Latin text
+        self.set_text_shaping(True)
         self.set_margins(16, 16, 16)
         self.set_auto_page_break(True, 16)
         self.set_title("Open Educational Resources Database - AI Career Helper")
@@ -212,7 +254,7 @@ class Report(FPDF):
     def header(self) -> None:
         if self.page_no() == 1:
             return
-        self.set_font("Helvetica", "", 8)
+        self.set_font("Plex", "", 8)
         self.set_text_color(*rgb(FAINT))
         self.cell(0, 5, "AI Career Helper - Open Educational Resources Database",
                   new_x=XPos.LMARGIN, new_y=YPos.NEXT)  # fmt: skip
@@ -222,11 +264,9 @@ class Report(FPDF):
 
     def footer(self) -> None:
         self.set_y(-12)
-        self.set_font("Helvetica", "", 8)
+        self.set_font("Plex", "", 8)
         self.set_text_color(*rgb(FAINT))
-        checked = f"  |  Re-checked {self.rechecked_on}" if self.rechecked_on else ""
-        page = f"Verified {self.verified_on}{checked}  |  Page {self.page_no()}"
-        self.cell(0, 5, page, align="C")
+        self.cell(0, 5, f"Checked {self.checked_on}  |  Page {self.page_no()}", align="C")
 
     # ---- text
     @property
@@ -237,7 +277,9 @@ class Report(FPDF):
         if self.get_y() > self.h - 60:
             self.add_page()
         self.ln(2)
-        self.set_font("Helvetica", "B", 15)
+        self.sections[text] = self.page_no()
+        self.start_section(text)
+        self.set_font("Plex", "B", 15)
         self.set_text_color(*rgb(INK))
         self.cell(0, 9, text, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_draw_color(*rgb(ACCENT))
@@ -250,23 +292,23 @@ class Report(FPDF):
         if self.get_y() > self.h - space:
             self.add_page()
         self.ln(1)
-        self.set_font("Helvetica", "B", 11)
+        self.set_font("Plex", "B", 11)
         self.set_text_color(*rgb(INK))
         self.cell(0, 7, text, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     def para(self, text: str, size: float = 9.5, color: str = MUTED, gap: float = 2) -> None:
-        self.set_font("Helvetica", "", size)
+        self.set_font("Plex", "", size)
         self.set_text_color(*rgb(color))
-        self.multi_cell(0, size * 0.5, text, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        self.multi_cell(0, size * 0.5, text, align="L", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.ln(gap)
 
     def bullets(self, items: list[str], size: float = 9.5) -> None:
-        self.set_font("Helvetica", "", size)
+        self.set_font("Plex", "", size)
         self.set_text_color(*rgb(MUTED))
         for item in items:
             self.set_x(self.l_margin + 2)
-            self.cell(4, size * 0.5, "-")
-            self.multi_cell(self.body_w - 6, size * 0.5, item, new_x=XPos.LMARGIN,
+            self.cell(4, size * 0.5, "•")
+            self.multi_cell(self.body_w - 6, size * 0.5, item, align="L", new_x=XPos.LMARGIN,
                             new_y=YPos.NEXT)  # fmt: skip
             self.ln(0.8)
         self.ln(1.5)
@@ -277,12 +319,14 @@ class Report(FPDF):
         return len(lines) if isinstance(lines, list) else 1
 
     def data_table(self, headers: list[str], rows: list[list[str]], widths: list[float],
-              size: float = 8, align: list[str] | None = None) -> None:  # fmt: skip
+              size: float = 8, align: list[str] | None = None,
+              urls: list[str] | None = None) -> None:  # fmt: skip
+        """A ruled table; `urls` makes the first column of each row a link."""
         align = align or ["L"] * len(headers)
         line_h = size * 0.48
 
         def head() -> None:
-            self.set_font("Helvetica", "B", size)
+            self.set_font("Plex", "B", size)
             self.set_text_color(*rgb(MUTED))
             self.set_fill_color(*rgb("#f1f5f9"))
             for h, w, a in zip(headers, widths, align, strict=True):
@@ -290,8 +334,8 @@ class Report(FPDF):
             self.ln()
 
         head()
-        self.set_font("Helvetica", "", size)
-        for row in rows:
+        self.set_font("Plex", "", size)
+        for i, row in enumerate(rows):
             lines = max(
                 self._line_count(str(v), w - 1.5, line_h) for v, w in zip(row, widths, strict=True)
             )
@@ -299,12 +343,13 @@ class Report(FPDF):
             if self.get_y() + height > self.h - self.b_margin:
                 self.add_page()
                 head()
-                self.set_font("Helvetica", "", size)
+                self.set_font("Plex", "", size)
             y, x = self.get_y(), self.l_margin
-            self.set_text_color(*rgb(INK))
-            for v, w, a in zip(row, widths, align, strict=True):
+            for col, (v, w, a) in enumerate(zip(row, widths, align, strict=True)):
+                link = urls[i] if urls and col == 0 else ""
+                self.set_text_color(*rgb(ACCENT if link else INK))
                 self.set_xy(x + 0.75, y + 1)
-                self.multi_cell(w - 1.5, line_h, str(v), align=a)
+                self.multi_cell(w - 1.5, line_h, str(v), align=a, link=link)
                 x += w
             self.set_draw_color(*rgb(RULE))
             self.line(self.l_margin, y + height, self.l_margin + sum(widths), y + height)
@@ -330,7 +375,7 @@ class Report(FPDF):
         gap = 2.5
 
         def column_headers() -> None:
-            self.set_font("Helvetica", "B", 7.5)
+            self.set_font("Plex", "B", 7.5)
             self.set_text_color(*rgb(MUTED))
             self.set_x(self.l_margin + label_w)
             for title, cols in groups:
@@ -338,13 +383,13 @@ class Report(FPDF):
                 self.cell(gap, 4.5, "")
             self.ln()
             self.set_x(self.l_margin + label_w)
-            self.set_font("Helvetica", "", 7.5)
+            self.set_font("Plex", "", 7.5)
             for _, cols in groups:
                 for c in cols:
                     self.cell(cell_w, 4.5, c, align="C")
                 self.cell(gap, 4.5, "")
             if totals:
-                self.set_font("Helvetica", "B", 7.5)
+                self.set_font("Plex", "B", 7.5)
                 self.cell(cell_w, 4.5, "Total", align="C")
             self.ln(5)
 
@@ -355,23 +400,23 @@ class Report(FPDF):
                 self.add_page()
                 column_headers()
             if row is None:  # a heading row: label only
-                self.set_font("Helvetica", "B", 7.5)
+                self.set_font("Plex", "B", 7.5)
                 self.set_text_color(*rgb(MUTED))
                 self.cell(label_w, row_h, label, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
                 continue
-            self.set_font("Helvetica", "", 8)
+            self.set_font("Plex", "", 8)
             self.set_text_color(*rgb(INK))
             self.cell(label_w, row_h, label)
             i = 0
             for _, cols in groups:
                 for _ in cols:
-                    self.set_font("Helvetica", "", 8)
+                    self.set_font("Plex", "", 8)
                     self.heat_cell(cell_w - 0.6, row_h - 0.6, row[i], vmax)
                     self.cell(0.6, row_h, "")
                     i += 1
                 self.cell(gap, row_h, "")
             if totals:
-                self.set_font("Helvetica", "B", 8)
+                self.set_font("Plex", "B", 8)
                 self.set_text_color(*rgb(INK))
                 self.cell(cell_w, row_h, str(sum(row[: len(groups[0][1])])), align="C")
             self.ln(row_h)
@@ -379,7 +424,7 @@ class Report(FPDF):
         self.legend_ramp(vmax)
 
     def legend_ramp(self, vmax: int) -> None:
-        self.set_font("Helvetica", "", 7)
+        self.set_font("Plex", "", 7)
         self.set_text_color(*rgb(MUTED))
         self.cell(24, 4, "Fewer")
         for colour in RAMP:
@@ -397,7 +442,7 @@ class Report(FPDF):
             if self.get_y() + 6 > self.h - self.b_margin:
                 self.add_page()
             y = self.get_y()
-            self.set_font("Helvetica", "", 8)
+            self.set_font("Plex", "", 8)
             self.set_text_color(*rgb(INK))
             self.cell(label_w, 5.4, label)
             width = max(0.8, track * value / vmax)
@@ -419,11 +464,11 @@ class Report(FPDF):
             self.set_draw_color(*rgb(RULE))
             self.rect(x, y, w, 20, style="DF", round_corners=True, corner_radius=2)
             self.set_xy(x, y + 3)
-            self.set_font("Helvetica", "B", 17)
+            self.set_font("Plex", "B", 17)
             self.set_text_color(*rgb(INK))
             self.cell(w, 8, value, align="C")
             self.set_xy(x, y + 12)
-            self.set_font("Helvetica", "", 7.5)
+            self.set_font("Plex", "", 7.5)
             self.set_text_color(*rgb(MUTED))
             self.cell(w, 4, label, align="C")
         self.set_xy(self.l_margin, y + 25)
@@ -436,15 +481,18 @@ METADATA = [
     ("provider", "text", "Institution or author that publishes it.",
      "dcterms:publisher / schema:provider"),
     ("description", "text", "One-sentence summary of what it teaches.", "dcterms:description"),
-    ("skills", "list of skill keys", "Taxonomy skills it teaches (table oer_resource_skills).",
+    ("skills", "list of skill keys", "Skills it teaches (table oer_resource_skills).",
      "schema:teaches"),
+    ("field", "text, optional", "Career field it was chosen for, when its skills don't say it.",
+     "schema:about"),
     ("level", "enum", "beginner | intermediate | advanced: the learner level it targets.",
      "schema:educationalLevel"),
     ("format", "enum", "Main medium: video | text | interactive | mixed (course combining media).",
      "dcterms:format / LRMI"),
     ("media", "list", "Components included: video, text, code, exercises, slides, visualisations.",
      "schema:hasPart (types)"),
-    ("resource_type", "text", "course | textbook | tutorial | lesson | reference.",
+    ("resource_type", "text", "course | textbook | tutorial | lesson | reference | slides | "
+     "article.",
      "schema:learningResourceType"),
     ("language", "ISO 639-1", "Language of instruction.", "dcterms:language / schema:inLanguage"),
     ("cost", "text", "Always Free in this catalogue.", "schema:isAccessibleForFree"),
@@ -452,167 +500,254 @@ METADATA = [
      "dcterms:license / schema:license"),
     ("license_url", "URL", "Page where the licence is stated (the evidence checked).",
      "dcterms:rights"),
-    ("license_note", "text, optional", "Clarification when the licence is custom.",
+    ("license_note", "text, optional", "What the licence leaves out, or where it is stated.",
      "dcterms:rights"),
+    ("ai_ingestion", "boolean, optional", "false when the publisher asks that the text not be put "
+     "into AI tools; the site only links to it.", "dcterms:accessRights"),
     ("http_status", "integer", "Result of the link check (200 for every entry).", "provenance"),
-    ("link_method", "enum", "direct (checked from the project machine) | remote (second network).",
+    ("link_method", "enum", "direct (this project's checker read the page) | archive (it read "
+     "Internet Archive copies) | remote (read page by page from another network).", "provenance"),
+    ("archive_url, archive_license_url", "URL, optional", "The archived copies that were read.",
      "provenance"),
     ("page_title", "text", "Title of the page at check time, to confirm it is the right page.",
      "provenance"),
-    ("verified_at", "date-time", "When the link and licence were last confirmed.",
+    ("verified_at", "date-time", "When the link and licence were last confirmed; for archived "
+     "copies, the date of the older copy.",
      "dcterms:dateAccepted"),
 ]  # fmt: skip
 
 
+CONTENTS = [
+    "1. Scope and how the website uses it",
+    "2. Inclusion criteria and verification",
+    "3. Database structure",
+    "4. Metadata dictionary",
+    "5. Correlations: field, skill, multimedia format and level",
+    "6. Licences, providers and media",
+    "7. Coverage gaps",
+    "8. Full catalogue by skill",
+    "9. What this update added",
+    "Appendix: reproducing the database",
+]
+
+
+def listing(items: list[str]) -> str:
+    """'a, b and c'."""
+    return " and ".join([", ".join(items[:-1]), items[-1]] if len(items) > 1 else items)
+
+
+def date_range(first: str, last: str) -> str:
+    return first if first == last else f"{first} to {last}"
+
+
+def unpack_fonts(folder: Path) -> None:
+    """The website's compressed fonts, as the plain files fpdf2 can embed."""
+    for name in FONTS.values():
+        font = TTFont(FONT_DIR / name)
+        font.flavor = None
+        font.save(folder / f"{Path(name).stem}.ttf")
+
+
 def build_pdf(data: dict[str, Any], path: Path) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        unpack_fonts(Path(folder))
+        # Twice: the first run finds the page of each section for the contents list.
+        draft = render(data, Path(folder), {})
+        final = render(data, Path(folder), draft.sections)
+        final.output(str(path))
+        for font in [*draft.fonts.values(), *final.fonts.values()]:
+            if isinstance(font, TTFFont):
+                font.ttfont.close()  # Windows can't delete an open file
+
+
+def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Report:
     doc, resources, links, skills = data["doc"], data["resources"], data["links"], data["skills"]
-    roles = data["roles"]
-    recheck = doc.get("last_recheck") or {}
-    pdf = Report(doc["verified_on"], recheck.get("date", ""))
-    categories: dict[str, list[dict[str, str]]] = defaultdict(list)
+    roles, taught = data["roles"], data["taught"]
+    recheck, notes = doc["last_recheck"], doc["review_notes"]
+    pdf = Report(recheck["date"], font_dir)
+    fields: dict[str, list[dict[str, str]]] = {name: [] for name in career_fields().values()}
     for s in skills:
-        categories[s["category"]].append(s)
+        fields[s["field"]].append(s)
+    in_field = {f: [r for r in resources if f in entry_fields(r)] for f in fields}
     per_skill = Counter(s["key"] for _, s in links)
-    n_licences = len({r["license"] for r in resources})
-    n_providers = len({r["provider"] for r in resources})
+    languages = Counter(r["language"] for r in resources)
+    methods = Counter(r["verification"]["link_method"] for r in resources)
+    prov = Counter(r["provider"] for r in resources)
+    link_only = [r for r in resources if not r.get("ai_ingestion", True)]
+    flagged = recheck["total"] - recheck["passed"]
+    n_own = len(skills) - len(taught)
 
     # ---------------------------------------------------------------- cover
     pdf.add_page()
-    pdf.ln(18)
-    pdf.set_font("Helvetica", "B", 9)
+    pdf.ln(14)
+    pdf.set_font("Plex", "B", 9)
     pdf.set_text_color(*rgb(ACCENT))
     pdf.cell(0, 6, "AI CAREER HELPER  |  ILT GRADUATION PROJECT", new_x=XPos.LMARGIN,
              new_y=YPos.NEXT)  # fmt: skip
-    pdf.set_font("Helvetica", "B", 24)
+    pdf.set_font("Plex", "B", 24)
     pdf.set_text_color(*rgb(INK))
     pdf.multi_cell(0, 11, "Open Educational Resources Database", new_x=XPos.LMARGIN,
                    new_y=YPos.NEXT)  # fmt: skip
-    pdf.set_font("Helvetica", "", 12)
+    pdf.set_font("Plex", "", 12)
     pdf.set_text_color(*rgb(MUTED))
-    pdf.multi_cell(0, 6.5, "Contents, metadata, and how the resources correlate with skill, "
-                   "multimedia format and level", new_x=XPos.LMARGIN, new_y=YPos.NEXT)  # fmt: skip
-    pdf.ln(8)
+    pdf.multi_cell(0, 6.5, "Contents, metadata, and how the resources correlate with career "
+                   "field, skill, multimedia format and level", new_x=XPos.LMARGIN,
+                   new_y=YPos.NEXT)  # fmt: skip
+    pdf.ln(7)
     pdf.stat_tiles([
         (str(len(resources)), "open resources"),
-        (str(len(per_skill)), "skills covered"),
-        (str(len(links)), "skill links"),
-        (str(n_providers), "providers"),
-        (str(n_licences), "open licences"),
+        (str(len(fields)), "career fields"),
+        (str(len(skills)), "skills"),
+        (str(len(prov)), "providers"),
+        (str(languages["ar"]), "in Arabic"),
     ])  # fmt: skip
     pdf.para(
-        f"Every resource below is free and openly licensed. On {doc['verified_on']} each link "
-        "answered HTTP 200 and each licence was found stated on the resource's own page or on "
-        "its licence page. The database lives in the website (Learn > Open library, and next to "
-        "web results on each roadmap stage) and is delivered with this report as a standalone "
-        "SQLite file and a CSV export.",
+        "Every resource below is free and openly licensed. Its page answered (HTTP 200) and its "
+        "licence was found stated on the page or on its licence page before it was added. The "
+        "database lives in the website (Learn > Open library, and next to web results on each "
+        "roadmap stage) and comes with this report as a standalone SQLite file and a CSV export.",
         size=10,
     )
-    if recheck:
-        flagged = recheck["total"] - recheck["passed"]
-        pdf.para(
-            f"Latest re-check, {recheck['date']}: {recheck['passed']} of {recheck['total']} "
-            f"entries passed both checks and {flagged} are flagged for review (section 9).",
-            size=10,
-        )
+    expansion = notes["expansion"]
+    pdf.para(
+        f"This edition adds {expansion['added']} resources and {n_own} skills beyond "
+        f"the roadmap's {len(taught)} (section 9). In the latest check, on {recheck['date']}, "
+        f"{recheck['passed']} of {recheck['total']} entries passed and {flagged} are flagged for "
+        "review (section 2).",
+        size=10,
+    )
     pdf.ln(2)
     pdf.h2("Contents")
-    pdf.bullets([
-        "1. Scope and how the website uses the database",
-        "2. Inclusion criteria and verification",
-        "3. Database structure",
-        "4. Metadata dictionary",
-        "5. Correlations: skill, multimedia format and level",
-        "6. Licences, providers and media",
-        "7. Coverage gaps",
-        "8. Full catalogue by skill",
-        "9. Latest re-check and proposed additions",
-        "Appendix: reproducing the database and example queries",
-    ])  # fmt: skip
+    pdf.set_font("Plex", "", 9.5)
+    for title in CONTENTS:
+        pdf.set_text_color(*rgb(MUTED))
+        page = pages.get(title)
+        link = pdf.add_link(page=page) if page else ""
+        pdf.cell(pdf.body_w - 12, 5.8, title, link=link)
+        pdf.cell(12, 5.8, str(page or ""), align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     # ---------------------------------------------------------------- 1 scope
     pdf.add_page()
-    pdf.h1("1. Scope and how the website uses it")
+    pdf.h1(CONTENTS[0])
     pdf.para(
-        "AI Career Helper builds each learner a three-stage roadmap over 30 skills in 7 "
-        "categories (Python, Web, Databases, Data, Tools, DevOps and Soft skills). The open "
-        "educational resources (OER) database gives every one of those skills a curated set of "
-        "openly licensed courses, textbooks and tutorials at stated levels and in several media. "
-        f"Those skills make up {len(roles)} target roles in {len({r['field'] for r in roles})} "
-        "fields (section 5.4)."
+        f"AI Career Helper builds each learner a three-stage roadmap over {len(taught)} skills "
+        "(Python, web, databases, data, tools, DevOps and soft skills), which make up "
+        f"{len(roles)} target roles. The open educational resources (OER) database gives every "
+        "one of those skills a curated set of openly licensed courses, textbooks and tutorials."
+    )
+    pdf.para(
+        f"The library is wider than the roadmap: {n_own} more skills, from accounting and "
+        f"nursing to renewable energy and tourism, bring it to {len(skills)} skills in "
+        f"{len(fields)} career fields. They can be browsed in the library only. The setup "
+        f"steps, the level check, the roadmap and the target roles still use the {len(taught)} "
+        "skills above."
     )
     pdf.bullets([
+        "Open library page (Learn > Open library): browse all resources, filtered by career "
+        "field, skill, format, level and language, with a live format-by-level summary of the "
+        "current selection.",
         "Roadmap resources: when a learner looks for resources for a stage, matching OER join "
         "the ranking next to web-search results, carrying their known level, 'Free' and an "
         "'Open licence' badge that links to where the licence is stated.",
-        "Open library page (Learn > Open library): browse all resources, filtered by skill, "
-        "format and level, with a live format-by-level summary of the current selection.",
         "Dashboard: the 'Open library picks' widget shows free resources for the skills a "
-        "learner chose in setup, in the formats they prefer (setup step 2: video, reading, "
-        "documentation, hands-on or slides).",
-        "Language: the library pages follow the website's English/Arabic switch; resource "
-        "titles and descriptions stay in the language of the resource (all English today).",
-        "API: GET /api/v1/oer?skill=&format=&level= returns the same metadata as JSON.",
-        "Source of truth: data/oer_catalog.json, loaded into the tables oer_resources and "
-        "oer_resource_skills automatically on first use; scripts/verify_oer.py re-checks it.",
+        "learner chose in setup, in the formats they prefer.",
+        "Language: Arabic resources are suggested to learners who use the site in Arabic or "
+        "prefer Arabic, ahead of the English ones. The library page lists both languages for "
+        "everyone, and its Arabic version describes the Arabic resources in Arabic.",
+        "API: GET /api/v1/oer?field=&skill=&format=&level=&language= returns the same metadata "
+        "as JSON.",
+        "Source of truth: data/oer_catalog.json, loaded into the website's database on first "
+        "use and again whenever it changes; scripts/verify_oer.py re-checks it.",
     ])  # fmt: skip
 
     # ---------------------------------------------------------------- 2 criteria
-    pdf.h1("2. Inclusion criteria and verification")
+    pdf.h1(CONTENTS[1])
     pdf.para(doc["inclusion_criteria"])
     pdf.h2("How each entry was verified")
     pdf.bullets([
         "Link: the page was requested and had to answer HTTP 200; the final address and page "
         "title were recorded to confirm it is the intended page.",
-        "Licence: the licence name and version had to appear on the page itself or on the "
-        "licence page in license_url (for example a repository LICENSE file or a book's "
-        "licence metadata). Matching is exact, so CC BY 3.0 cannot pass as CC BY 4.0.",
-        "openstax.org has at times reset automated connections from the project's network; its "
-        "five pages answered when they were checked, and their licences come from OpenStax's own "
-        "book metadata.",
-        f"Result on {doc['verified_on']}: {len(resources)} of {len(resources)} entries passed both "
-        "checks. Later re-checks are in section 9.",
+        "Licence: the licence name and version had to appear on the page itself, in its PDF, or "
+        "on the licence page in license_url (for example a repository LICENSE file). Matching is "
+        "exact, so CC BY 3.0 cannot pass as CC BY 4.0.",
+        "Sites that refuse automated checks are not worked around. Their pages are read in "
+        "Internet Archive copies less than a year old, or by reading the live pages from another "
+        "network. The table shows how many entries rest on each method.",
+        f"Link only: {len(link_only)} books, mostly from OpenStax, are openly licensed, but "
+        "their publishers ask that the text not be put into AI tools. They are marked "
+        "ai_ingestion = false; the website links to them and sends none of the books' text to an "
+        "AI model.",
     ])  # fmt: skip
-    notes = doc.get("review_notes", {})
+    checked: dict[str, list[str]] = {}
+    for r in resources:
+        check = r["verification"]
+        checked.setdefault(check["link_method"], []).append(check["checked_at"][:10])
+    period = {m: date_range(min(d), max(d)) for m, d in checked.items()}
+    meaning = {
+        "direct": "This project's checker read the page and the licence itself",
+        "archive": "It read Internet Archive copies; the date is that of the older copy",
+        "remote": "Live pages read one by one from another network (OpenLearn)",
+    }
+    pdf.data_table(
+        ["Method", "What it means", "Entries", "Checked"],
+        [[m, meaning[m], str(methods[m]),
+          period[m]]
+         for m in meaning],
+        [20, pdf.body_w - 84, 20, 44], align=["L", "L", "C", "L"],
+    )  # fmt: skip
+    pdf.h2(f"Latest check: {recheck['date']}")
+    pdf.para(
+        f"{recheck['passed']} of {recheck['total']} entries passed: {methods['direct'] - flagged} "
+        f"read directly, {methods['archive']} in archived copies and {methods['remote']} on "
+        f"their earlier reading. {flagged} are flagged for review and keep their earlier date."
+    )
+    pdf.bullets(list(recheck["notes"]))
     pdf.h2("Corrections made by verification")
-    pdf.para("Where the first recorded value turned out to be wrong, the verified value is used:")
+    pdf.para(
+        "Where the first recorded value turned out to be wrong, the verified value is used. "
+        "These are the corrections to the first edition; section 9 counts those made to the new "
+        "entries."
+    )
     pdf.data_table(
         ["Resource", "First recorded", "Verified", "Evidence"],
         [[c["resource"], c["first_recorded"], c["verified"], c["evidence"]]
-         for c in notes.get("corrections", [])],
+         for c in notes["corrections"]],
         [46, 30, 42, pdf.body_w - 118],
     )  # fmt: skip
     pdf.h2("Candidates excluded")
     pdf.data_table(
         ["Resource", "Reason"],
-        [[e["title"], e["reason"]] for e in notes.get("excluded", [])],
+        [[e["title"], e["reason"]] for e in notes["excluded"]],
         [70, pdf.body_w - 70],
+        urls=[e["url"] for e in notes["excluded"]],
     )
 
     # ---------------------------------------------------------------- 3 structure
-    pdf.h1("3. Database structure")
+    pdf.h1(CONTENTS[2])
     pdf.para(
         "In the website the data sits in two tables. A resource can teach several skills, so "
         "skills live in a link table rather than a column; this is what makes the skill "
-        "correlations below a simple query."
+        "correlations below a simple query. Career fields group the skills and are read from the "
+        "catalogue file."
     )
     pdf.data_table(
         ["Table", "Holds", "Key columns"],
         [
-            ["oer_resources", "One row per resource with all metadata in section 4.",
+            ["oer_resources", f"One row per resource ({len(resources)} rows).",
              "id (UUID), key (unique), level, format, license (indexed)"],
-            ["oer_resource_skills", "One row per resource-skill pair (144 rows).",
-             "resource_id -> oer_resources.id, skill_key -> skills.key"],
+            ["oer_resource_skills", f"One row per resource-skill pair ({len(links)} rows).",
+             "resource_id -> oer_resources.id, skill_key"],
         ],
         [38, 70, pdf.body_w - 108],
     )  # fmt: skip
     pdf.para(
         "The standalone export (oer_database.sqlite) adds the tables skills, licences, "
-        "oer_resource_media and about, and four ready-made views: v_skill_format, "
-        "v_skill_level, v_format_level and v_category_summary."
+        "oer_resource_fields, oer_resource_media and about, and four ready-made views: "
+        "v_skill_format, v_skill_level, v_format_level and v_field_summary."
     )
 
     # ---------------------------------------------------------------- 4 metadata
-    pdf.h1("4. Metadata dictionary")
+    pdf.h1(CONTENTS[3])
     pdf.para(
         "Each field, its type, meaning and the closest term in Dublin Core (dcterms), LRMI or "
         "schema.org, so the records can be mapped to other OER repositories."
@@ -629,6 +764,7 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
             ["level / format", f"{example['level']} / {example['format']}"],
             ["media", ", ".join(example["media"])], ["resource_type", example["resource_type"]],
             ["license", example["license"]], ["license_url", example["license_url"]],
+            ["link_method", example["verification"]["link_method"]],
             ["verified_at", example["verification"]["checked_at"]],
         ],
         [32, pdf.body_w - 32], size=7.6,
@@ -636,7 +772,17 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
 
     # ---------------------------------------------------------------- 5 correlations
     pdf.add_page()
-    pdf.h1("5. Correlations: skill, multimedia format and level")
+    pdf.h1(CONTENTS[4])
+    columns = [
+        ("Multimedia format", [FORMAT_NAMES[f] for f in FORMATS]),
+        ("Level", ["Beg.", "Int.", "Adv."]),
+    ]
+
+    def counts(rows: list[dict[str, Any]]) -> list[int]:
+        """Resources in each format, then at each level."""
+        fmt, lvl = Counter(r["format"] for r in rows), Counter(r["level"] for r in rows)
+        return [fmt[f] for f in FORMATS] + [lvl[lv] for lv in LEVELS]
+
     pdf.h2("5.1 Format by level (all resources)")
     pdf.para(
         f"Each resource counted once ({len(resources)} in total). Darker cells hold more "
@@ -649,98 +795,97 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
         [[fl[(f, lv)] for lv in LEVELS] for f in FORMATS],
         label_w=34, cell_w=26,
     )  # fmt: skip
-    by_format = Counter(r["format"] for r in resources)
+    ranked = Counter(r["format"] for r in resources).most_common()
     by_level = Counter(r["level"] for r in resources)
     pdf.para(
-        "Text is the largest format ("
-        + f"{by_format['text']} resources), followed by video ({by_format['video']}) and "
-        f"interactive ({by_format['interactive']}); {by_format['mixed']} are full courses that "
-        f"mix media. By level: {by_level['beginner']} beginner, {by_level['intermediate']} "
-        f"intermediate and {by_level['advanced']} advanced, matching a career-starter audience."
+        f"{FORMAT_NAMES[ranked[0][0]]} is the largest format ({ranked[0][1]} resources), followed "
+        f"by {listing([f'{FORMAT_NAMES[f].lower()} ({n})' for f, n in ranked[1:]])}; mixed means "
+        "a full course that combines media. By level: "
+        f"{listing([f'{by_level[lv]} {lv}' for lv in LEVELS])}, matching a career-starter "
+        "audience."
     )
 
-    pdf.h2("5.2 Skill by format and by level", space=120)
+    pdf.h2("5.2 Career field by format and by level", space=140)
+    pdf.para(
+        "Each row counts the resources that serve a career field, once per field. A resource can "
+        "serve several fields, so the rows are not meant to be added up."
+    )
+    by_size = sorted(fields, key=lambda f: -len(in_field[f]))
+    pdf.heatmap(by_size, columns, [counts(in_field[f]) for f in by_size],
+                label_w=62, cell_w=14.5, row_h=5.2)  # fmt: skip
+    computing = {r["key"] for f in ("Software & web", "Data & AI") for r in in_field[f]}
+    pdf.para(
+        f"Software and data still lead, with {len(computing)} of the {len(resources)} resources, "
+        "because the roadmap is built on them. "
+        f"{len(resources) - len(computing)} resources serve only other fields."
+    )
+
+    pdf.h2("5.3 Skill by format and by level", space=120)
     pdf.para(
         f"Each resource is counted under every skill it teaches ({len(links)} skill links), so "
-        "a row shows what a learner of that skill can choose from. Both column groups use one "
-        "shared shading scale."
+        "a row shows what a learner of that skill can choose from. An asterisk marks the skills "
+        "that only the library covers. Both column groups use one shared shading scale."
     )
-    sf = Counter((s["key"], r["format"]) for r, s in links)
-    sl = Counter((s["key"], r["level"]) for r, s in links)
     labels: list[str] = []
     values: list[list[int] | None] = []
-    for category, items in categories.items():
-        labels.append(category.upper())
+    of_skill = {s["key"]: [r for r, x in links if x["key"] == s["key"]] for s in skills}
+    for field, items in fields.items():
+        labels.append(field.upper())
         values.append(None)
         for s in items:
-            labels.append("   " + s["name"])
-            values.append(
-                [sf[(s["key"], f)] for f in FORMATS] + [sl[(s["key"], lv)] for lv in LEVELS]
-            )
-    pdf.heatmap(
-        labels,
-        [("Multimedia format", [FORMAT_NAMES[f] for f in FORMATS]),
-         ("Level", ["Beg.", "Int.", "Adv."])],
-        values, label_w=58, cell_w=15, row_h=5.2,
-    )  # fmt: skip
-    pdf.para("Category totals are in section 5.3.", size=8, color=FAINT)
+            labels.append(f"   {s['name']}{'' if s['key'] in taught else ' *'}")
+            values.append(counts(of_skill[s["key"]]))
+    pdf.heatmap(labels, columns, values, label_w=62, cell_w=14.5, row_h=5.2)
 
-    pdf.h2("5.3 Category summary", space=70)
-    rows = []
-    for category, items in categories.items():
-        keys = {s["key"] for s in items}
-        res = {r["key"]: r for r, s in links if s["key"] in keys}
-        cat_links = [(r, s) for r, s in links if s["key"] in keys]
-        fmt = Counter(r["format"] for r, _ in cat_links)
-        lvl = Counter(r["level"] for r, _ in cat_links)
-        rows.append([
-            category, str(len(items)), str(len(res)), str(len(cat_links)),
-            " / ".join(str(fmt[f]) for f in FORMATS), " / ".join(str(lvl[lv]) for lv in LEVELS),
-        ])  # fmt: skip
+    pdf.h2("5.4 Language by career field", space=110)
+    translated = [r for r in resources if r["description"].startswith("AI (machine) translation")]
+    arabic = [r for r in resources if r["language"] == "ar"]
+    pdf.para(
+        f"{languages['en']} resources are in English and {languages['ar']} in Arabic. "
+        f"{len(translated)} of the Arabic ones are machine translations of Microsoft's 'for "
+        "Beginners' courses, and their cards say so; the other "
+        f"{len(arabic) - len(translated)} are books from Hsoub Academy."
+    )
+    with_arabic = [f for f in by_size if any(r["language"] == "ar" for r in in_field[f])]
     pdf.data_table(
-        ["Category", "Skills", "Resources", "Skill links", "Video / Text / Inter. / Mixed",
-         "Beg. / Int. / Adv."],
-        rows, [30, 16, 22, 22, 50, pdf.body_w - 140], align=["L", "C", "C", "C", "C", "C"],
+        ["Career field", "Arabic", "English", "Arabic resources teach"],
+        [[f, str(sum(r["language"] == "ar" for r in in_field[f])),
+          str(sum(r["language"] == "en" for r in in_field[f])),
+          ", ".join(s["name"] for s in fields[f]
+                    if any(r["language"] == "ar" for r in of_skill[s["key"]]))
+          or "Skills listed under other fields"]
+         for f in with_arabic],
+        [48, 16, 16, pdf.body_w - 80], align=["L", "C", "C", "L"],
     )  # fmt: skip
 
-    pdf.h2("5.4 Target role by format and by level", space=110)
+    pdf.h2("5.5 Target role by format and by level", space=110)
     pdf.para(
         f"The website offers {len(roles)} target roles. Each row counts the resources that teach "
-        "at least one skill the role needs, once per role; the number of skills is in brackets. A "
-        "resource can serve several roles, so the rows are not meant to be added up."
+        "at least one skill the role needs, once per role; the number of skills is in brackets."
     )
     labels, values = [], []
     role_totals: dict[str, int] = {}
-    for field in dict.fromkeys(r["field"] for r in roles):
-        labels.append(field.upper())
+    for group in dict.fromkeys(r["field"] for r in roles):
+        labels.append(group.upper())
         values.append(None)
-        for role in (r for r in roles if r["field"] == field):
+        for role in (r for r in roles if r["field"] == group):
             needs = {q["skill"] for q in role["requirements"]}
             serving = [r for r in resources if needs & set(r["skills"])]
-            fmt = Counter(r["format"] for r in serving)
-            lvl = Counter(r["level"] for r in serving)
             role_totals[role["name"]] = len(serving)
             labels.append(f"   {role['name']} ({len(needs)})")
-            values.append([fmt[f] for f in FORMATS] + [lvl[lv] for lv in LEVELS])
-    pdf.heatmap(
-        labels,
-        [("Multimedia format", [FORMAT_NAMES[f] for f in FORMATS]),
-         ("Level", ["Beg.", "Int.", "Adv."])],
-        values, label_w=62, cell_w=14.5, row_h=5.2,
-    )  # fmt: skip
-    most, least = (
-        max(role_totals, key=role_totals.__getitem__),
-        min(role_totals, key=role_totals.__getitem__),
-    )
+            values.append(counts(serving))
+    pdf.heatmap(labels, columns, values, label_w=62, cell_w=14.5, row_h=5.2)
+    most = max(role_totals, key=role_totals.__getitem__)
+    least = min(role_totals, key=role_totals.__getitem__)
     pdf.para(
         f"{most} has the most resources ({role_totals[most]}) and {least} the fewest "
         f"({role_totals[least]}). Every skill a role needs has at least "
-        f"{min(per_skill.values())} resources."
+        f"{min(per_skill[k] for k in taught)} resources."
     )
 
     # ---------------------------------------------------------------- 6 licences etc.
     pdf.add_page()
-    pdf.h1("6. Licences, providers and media")
+    pdf.h1(CONTENTS[5])
     pdf.h2("6.1 Licences")
     lic = Counter(r["license"] for r in resources)
     pdf.hbars([(LICENSE_LABELS[c], n) for c, n in lic.most_common()], label_w=46)
@@ -749,112 +894,129 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
     pdf.para(
         f"{fam['Creative Commons']} resources use Creative Commons licences, "
         f"{fam['Open-source licence']} use an open-source licence covering their documentation "
-        f"and {fam['Public domain']} is in the public domain. All allow adaptation; "
-        f"{commercial} also allow commercial reuse, while {len(resources) - commercial} are "
-        "limited to non-commercial use (NC), which suits an educational project."
+        f"and {fam['Public domain']} are in the public domain or dedicated to it (CC0). All allow "
+        f"adaptation; {commercial} also allow commercial reuse, while "
+        f"{len(resources) - commercial} are limited to non-commercial use (NC), which suits an "
+        "educational project."
     )
-    pdf.h2("6.2 Providers (top 12 by number of resources)", space=80)
-    prov = Counter(r["provider"] for r in resources)
-    pdf.hbars(prov.most_common(12), label_w=72)
-    pdf.para(f"{n_providers} providers in total; no single provider supplies more than "
-             f"{prov.most_common(1)[0][1]} resources.")  # fmt: skip
+    pdf.h2("6.2 Providers (top 15 by number of resources)", space=95)
+    pdf.hbars(prov.most_common(15), label_w=72)
+    top = prov.most_common(3)
+    pdf.para(
+        f"{len(prov)} providers in total. The three largest, "
+        f"{listing([p for p, _ in top])}, supply {sum(n for _, n in top)} of the "
+        f"{len(resources)} resources."
+    )
     pdf.h2("6.3 Media components", space=60)
     media = Counter(m for r in resources for m in r["media"])
     pdf.para("How many resources include each component (a resource usually has several):")
     pdf.hbars(media.most_common(), label_w=30)
     rtype = Counter(r["resource_type"] for r in resources)
-    pdf.h2("6.4 Resource types", space=50)
+    pdf.h2("6.4 Resource types", space=55)
     pdf.hbars(rtype.most_common(), label_w=30)
 
     # ---------------------------------------------------------------- 7 gaps
-    pdf.h1("7. Coverage gaps")
-    no_video = [
-        s["name"] for s in skills if not sf[(s["key"], "video")] and not sf[(s["key"], "mixed")]
-    ]
-    no_adv = [s["name"] for s in skills if not sl[(s["key"], "advanced")]]
+    pdf.h1(CONTENTS[6])
+    row_of = {s["key"]: counts(of_skill[s["key"]]) for s in skills}  # formats, then levels
+    no_video = [s["name"] for s in skills if not row_of[s["key"]][0] + row_of[s["key"]][3]]
+    no_adv = [s["name"] for s in skills if not row_of[s["key"]][-1]]
     wanted = {q["skill"] for r in roles for q in r["requirements"] if q["min_level"] == "advanced"}
-    unmet = [s["name"] for s in skills if s["key"] in wanted and not sl[(s["key"], "advanced")]]
-    thin = [f"{s['name']} ({per_skill[s['key']]})" for s in skills if per_skill[s["key"]] <= 2]
-    pdf.para("Computed from the matrix in section 5.2; they show where to look next.")
+    unmet = [s["name"] for s in skills if s["key"] in wanted and not row_of[s["key"]][-1]]
+    one, two = ([s["name"] for s in skills if per_skill[s["key"]] == n] for n in (1, 2))
+    in_arabic = {k for r in arabic for k in r["skills"]}
+    no_arabic = [f for f in fields if f not in with_arabic]
+    pdf.para("Computed from the matrix in section 5.3; they show where to look next.")
     pdf.bullets([
-        f"Every skill has at least {min(per_skill.values())} resources; the median is "
-        f"{sorted(per_skill.values())[len(per_skill) // 2]}.",
-        f"Skills with only two resources: {', '.join(thin) or 'none'}.",
-        f"Skills with no video or mixed-media course ({len(no_video)}): {', '.join(no_video)}.",
-        f"Skills with no advanced resource ({len(no_adv)} of {len(skills)}): this is expected for "
-        "a beginner-to-job-ready roadmap, but advanced material could be added for the "
+        f"Skills with only one resource: {listing(one) if one else 'none'}.",
+        f"Skills with only two resources ({len(two)}): {listing(two) if two else 'none'}. The "
+        f"median is {sorted(per_skill.values())[len(per_skill) // 2]}.",
+        f"Skills with no video or mixed-media course ({len(no_video)}): {listing(no_video)}.",
+        f"Skills with no advanced resource: {len(no_adv)} of {len(skills)}. This is expected for "
+        "a beginner-to-job-ready library, but advanced material could be added for the "
         "Professional stage.",
         f"Most useful additions: at least one target role asks for an advanced level in "
         f"{len(wanted)} skills, and {len(unmet)} of those have no advanced resource yet: "
-        f"{', '.join(unmet)}.",
-        "Language: all resources are in English. The website now has an Arabic interface, so "
-        "openly licensed Arabic material is a natural next addition once licences can be verified.",
+        f"{listing(unmet)}.",
+        f"Arabic: {len(in_arabic)} of {len(skills)} skills have an Arabic resource. "
+        f"{len(no_arabic)} career fields have none: {listing(no_arabic)}.",
     ])  # fmt: skip
 
     # ---------------------------------------------------------------- 8 catalogue
     pdf.add_page()
-    pdf.h1("8. Full catalogue by skill")
+    pdf.h1(CONTENTS[7])
     pdf.para(
-        "Resources that teach several skills appear under each of them. Licence codes are "
-        "explained in section 6.1; every URL is in the CSV and SQLite exports."
+        "Titles are links. Resources that teach several skills appear under each of them. "
+        "Licence codes are explained in section 6.1; every address is also in the CSV and SQLite "
+        "exports."
     )
-    for category, items in categories.items():
-        pdf.h2(category, space=50)
+    for field, items in fields.items():
+        pdf.h2(field, space=50)
         for s in items:
             entries = sorted(
-                (r for r, sk in links if sk["key"] == s["key"]),
-                key=lambda r: (LEVELS.index(r["level"]), r["title"].lower()),
+                of_skill[s["key"]], key=lambda r: (LEVELS.index(r["level"]), r["title"].lower())
             )
-            pdf.set_font("Helvetica", "B", 8.5)
-            pdf.set_text_color(*rgb(ACCENT))
             if pdf.get_y() > pdf.h - 40:
                 pdf.add_page()
+            pdf.set_font("Plex", "B", 8.5)
+            pdf.set_text_color(*rgb(INK))
             pdf.cell(0, 6, f"{s['name']}  ({len(entries)})", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
             pdf.data_table(
                 ["Title", "Provider", "Level", "Format", "Licence"],
                 [[r["title"], r["provider"], LEVEL_NAMES[r["level"]], FORMAT_NAMES[r["format"]],
                   LICENSE_LABELS[r["license"]]] for r in entries],
                 [64, 44, 19, 19, pdf.body_w - 146], size=7.4,
+                urls=[r["url"] for r in entries],
             )  # fmt: skip
 
-    # ---------------------------------------------------------------- 9 re-check
+    # ---------------------------------------------------------------- 9 update
     pdf.add_page()
-    pdf.h1("9. Latest re-check and proposed additions")
-    if recheck:
-        pdf.para(
-            f"On {recheck['date']} scripts/verify_oer.py checked every entry again: "
-            f"{recheck['passed']} of {recheck['total']} passed both checks (the link answers "
-            "HTTP 200 and the stated licence appears on the page or its licence page)."
-        )
-        pdf.bullets(list(recheck.get("notes", [])))
+    pdf.h1(CONTENTS[8])
+    added = [r for r in resources if r.get("field")]  # the first edition had no field of its own
     pdf.para(
-        "A proposed expansion (38 more skills and about 200 resources from providers such as "
-        "OpenStax, OpenLearn, MIT OpenCourseWare and Arabic translations of Microsoft's "
-        "'for Beginners' courses) was researched provider by provider: live links, licence "
-        "evidence, metadata and translations. Its findings are in the project repository "
-        "(reports/OER expansion verification.md). It is not part of this database yet: entries "
-        "are added only after they pass the same verification as the 103 above."
+        f"The project's expansion document proposed {expansion['proposed']} resources and "
+        f"{n_own} new skills. Each was checked by the same rules as the first edition's "
+        f"{len(resources) - len(added)}: {expansion['added']} were added and "
+        f"{expansion['left_out']} were left out, for the reasons listed in section 2. "
+        f"{expansion['replaced']}"
+    )
+    pdf.para(
+        f"In {expansion['corrected']} of the added entries at least one value was corrected "
+        "before they went in. Entries corrected, by value:"
+    )
+    pdf.hbars([(name, n) for name, n in expansion["corrections"]], label_w=52)
+    pdf.h2("Resources per career field, before and after", space=120)
+    rows = []
+    for f in by_size:
+        now, new = len(in_field[f]), sum(bool(r.get("field")) for r in in_field[f])
+        rows.append([f, str(now - new), f"+{new}", str(now)])
+    rows.append(["All (each resource once)", str(len(resources) - len(added)), f"+{len(added)}",
+                 str(len(resources))])  # fmt: skip
+    pdf.data_table(["Career field", "Before", "Added", "Now"], rows, [80, 24, 24, 24],
+                   align=["L", "C", "C", "C"])  # fmt: skip
+    pdf.para(
+        "The provider-by-provider evidence (live links, licence pages, metadata and "
+        "translations) is in the project repository: reports/OER expansion verification.md."
     )
 
     # ---------------------------------------------------------------- appendix
-    pdf.add_page()
-    pdf.h1("Appendix: reproducing the database")
+    pdf.h1(CONTENTS[9])
     pdf.bullets([
-        "python -m scripts.verify_oer   re-checks every link and licence (add --write to "
-        "record fresh verification dates for passing entries).",
-        "python -m scripts.seed   loads the catalogue into the website database (it also loads "
-        "itself automatically on first use).",
-        "python -m scripts.oer_report   regenerates this PDF, the SQLite file and the CSV.",
+        "python -m scripts.verify_oer re-checks every link and licence (add --write to record "
+        "fresh dates for the entries that pass).",
+        "python -m scripts.seed loads the catalogue into the website's database (it also loads "
+        "itself on first use, and the live site updates itself when the file changes).",
+        "python -m scripts.oer_report regenerates this PDF, the SQLite file and the CSV.",
     ])  # fmt: skip
-    pdf.h2("Example queries on oer_database.sqlite")
+    pdf.h2("Example queries on oer_database.sqlite", space=70)
+    pdf.set_text_shaping(False)  # the built-in Courier doesn't take it
     pdf.set_font("Courier", "", 8)
     pdf.set_text_color(*rgb(INK))
     pdf.set_fill_color(*rgb("#f8fafc"))
     for q in [
-        "-- Beginner video resources for SQL\n"
-        "SELECT r.title, r.provider FROM oer_resources r\n"
-        "JOIN oer_resource_skills rs ON rs.resource_key = r.key\n"
-        "WHERE rs.skill_key = 'db.sql' AND r.level = 'beginner' AND r.format = 'video';",
+        "-- Beginner resources in Arabic, with their career fields\n"
+        "SELECT r.title, group_concat(f.career_field, ', ') FROM oer_resources r\n"
+        "JOIN oer_resource_fields f ON f.resource_key = r.key\n"
+        "WHERE r.language = 'ar' AND r.level = 'beginner' GROUP BY r.key;",
         "-- Skill x format matrix\nSELECT skill, format, resources FROM v_skill_format;",
         "-- Resources that allow commercial reuse\n"
         "SELECT r.title, l.name FROM oer_resources r JOIN licences l ON l.code = r.licence\n"
@@ -862,17 +1024,18 @@ def build_pdf(data: dict[str, Any], path: Path) -> None:
     ]:
         pdf.multi_cell(0, 4.2, q, fill=True, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         pdf.ln(3)
-
-    pdf.output(str(path))
+    pdf.set_font("Plex", "", 8)
+    pdf.set_text_shaping(True)
+    return pdf
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     data = load()
+    build_pdf(data, OUT_DIR / "OER_Database_Report.pdf")  # first: it is the one that can fail
     write_sqlite(data, OUT_DIR / "oer_database.sqlite")
     write_csv(data, OUT_DIR / "oer_resources.csv")
-    build_pdf(data, OUT_DIR / "OER_Database_Report.pdf")
-    print(f"Wrote {len(data['resources'])} resources to {OUT_DIR.relative_to(PROJECT_ROOT)}/")
+    print(f"Wrote {len(data['resources'])} resources to {OUT_DIR.relative_to(PROJECT_ROOT)}")
 
 
 if __name__ == "__main__":

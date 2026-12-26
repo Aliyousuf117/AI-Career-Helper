@@ -61,15 +61,18 @@ Errors use FastAPI's shape: `{"detail": "..."}` with `400/401/403/404/409/410/42
 | GET | `/api/v1/roadmap/stages/{stage_id}/resources` | Saved resources for a stage (`?free=true`). |
 | POST | `/api/v1/roadmap/stages/{stage_id}/resources` | Search, rank and link-check resources for a stage. |
 | PATCH | `/api/v1/resources/{resource_id}` | Set a resource's status: `selected`, `completed`, `dismissed`, `suggested`. |
-| GET | `/api/v1/oer` | Open educational resources library with licence and verification metadata (`?skill=`, `?format=video\|text\|interactive\|mixed`, `?level=beginner\|intermediate\|advanced`). |
+| GET | `/api/v1/oer` | Open educational resources library with licence and verification metadata (`?field=`, for example `nursing-healthcare`, `?skill=`, `?language=en\|ar`, `?format=video\|text\|interactive\|mixed`, `?level=beginner\|intermediate\|advanced`). |
 | GET | `/api/v1/approvals` | The user's approval requests (pending, executed, failed, rejected). |
 | GET | `/api/v1/schedule/events` | Calendar events planned in the app. |
 | GET | `/api/v1/checks/{attempt_id}` | A stage-check attempt's result. |
-| GET | `/api/v1/jobs/matches` | Job matches, best first, with matched/missing skills and the explanation. |
-| POST | `/api/v1/jobs/search` | Search the switched-on job sources (`keywords`, `location`, `remote_only`). |
-| GET | `/api/v1/agent/tasks/{task_id}` | A career-agent task: status, plan, result and every recorded tool call. |
-| GET | `/api/v1/applications` | The application tracker (saved jobs with status, contact, follow-up date). |
-| GET | `/api/v1/outreach/messages` | Recruiter messages and their status. |
+| GET | `/api/v1/jobs/matches` | Job matches, best first, with matched/missing skills and the explanation. (1) |
+| POST | `/api/v1/jobs/search` | Search the switched-on job sources (`keywords`, `location`, `remote_only`). (1) |
+| GET | `/api/v1/agent/tasks/{task_id}` | A career-agent task: status, plan, result and every recorded tool call. (1) |
+| GET | `/api/v1/applications` | The application tracker (saved jobs with status, contact, follow-up date). (1) |
+| GET | `/api/v1/outreach/messages` | Recruiter messages and their status. (1) |
+
+(1) Career section: answers 404 with "in future development" while `CAREER_ENABLED=false`, the current
+setting. The coach's endpoint above answers 404 while `COACH_ENABLED=false`.
 
 Actions that change something outside the app (calendar events, registrations, applying a profile
 draft, sending an email) are **not** single API calls. They create an approval request, and the

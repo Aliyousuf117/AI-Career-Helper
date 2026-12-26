@@ -33,6 +33,8 @@ from app.services import career_profile
 from app.services.career_profile import ProfileProposal
 from tests.test_chatbot import FakeStream, script, text, tool
 
+pytestmark = pytest.mark.usefixtures("career_on")  # off by default for now
+
 
 async def setup_records(client, db):
     await client.patch(

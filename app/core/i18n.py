@@ -211,10 +211,10 @@ AR: dict[str, str] = {
     "Skip to content": "انتقل إلى المحتوى",
     "Back to top": "العودة إلى الأعلى",
     "Disclaimer": "إخلاء مسؤولية",
-    "AI recommendations in {app} are guidance, not guarantees. Always review suggestions, course "
-    "links, and job matches yourself before acting on them. Nothing is sent or registered on your "
+    "AI recommendations in {app} are guidance, not guarantees. Always review suggestions and "
+    "course links yourself before acting on them. Nothing is sent or registered on your "
     "behalf without your explicit approval.": "توصيات الذكاء الاصطناعي في {app} إرشادات وليست "
-    "ضمانات. راجع دائمًا الاقتراحات وروابط الدورات والوظائف المقترحة بنفسك قبل التصرف بناءً عليها. "
+    "ضمانات. راجع دائمًا الاقتراحات وروابط الدورات بنفسك قبل التصرف بناءً عليها. "
     "لا يُرسَل أي شيء ولا يُسجَّل نيابةً عنك دون موافقتك الصريحة.",
     "Graduation project": "مشروع تخرج",
     # ---- language switch
@@ -231,6 +231,9 @@ AR: dict[str, str] = {
     "Dashboard": "لوحة التحكم",
     "Learn": "تعلّم",
     "Career": "المسار المهني",
+    "In future development": "ضمن التطوير المستقبلي",
+    "The Career section isn't open yet. It will be added in a later version of the site.": "قسم "
+    "المسار المهني غير متاح بعد، وسيُضاف في إصدار لاحق من الموقع.",
     "Coach": "المدرّب",
     "Ask questions and plan your path": "اطرح أسئلتك وخطّط لمسارك",
     "Level check": "اختبار تحديد المستوى",
@@ -278,9 +281,9 @@ AR: dict[str, str] = {
     "You always know what to do next, and why.": "تعرف دائمًا ما خطوتك التالية، ولماذا.",
     "Step {n}": "الخطوة {n}",
     "Tell us where you are": "أخبرنا أين أنت الآن",
-    "Chat with the coach or upload your CV. Add your target role and the hours you have each "
-    "week.": "تحدّث مع المدرّب أو ارفع سيرتك الذاتية. أضف الوظيفة المستهدفة وعدد الساعات المتاحة "
-    "لك أسبوعيًا.",
+    "Upload your CV or fill in a short profile. Add your target role and the hours you have each "
+    "week.": "ارفع سيرتك الذاتية أو املأ ملفًا شخصيًا قصيرًا. أضف الوظيفة المستهدفة وعدد الساعات "
+    "المتاحة لك أسبوعيًا.",
     "See your gaps": "اكتشف فجواتك",
     "A short level check and a gap analysis show which skills the role needs and where you "
     "stand.": "يوضّح اختبار قصير لتحديد المستوى وتحليلٌ للفجوات "
@@ -293,10 +296,17 @@ AR: dict[str, str] = {
     "Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready "
     "profile.": "اجتز اختبار كل مرحلة لتفتح التي تليها، ثم احصل على وظائف مطابقة وسيرة ذاتية "
     "وملف جاهز لـ LinkedIn.",
+    "Prove what you learned": "أثبت ما تعلّمته",
+    "Pass each stage check to unlock the next, until your roadmap is complete.": "اجتز اختبار كل "
+    "مرحلة لتفتح التي تليها، حتى تكتمل خارطة طريقك.",
     # ---- landing: features
     "What you get": "ما الذي ستحصل عليه",
     "Everything from first lesson to first application": "كل ما تحتاجه من أول درس حتى أول طلب "
     "توظيف",
+    "Everything from first lesson to last stage check": "كل ما تحتاجه من أول درس حتى آخر اختبار "
+    "مرحلة",
+    "Free courses and books under open licences, in English and Arabic.": "دورات وكتب مجانية "
+    "بتراخيص مفتوحة، بالإنجليزية والعربية.",
     "Know where you stand and what to study.": "اعرف مستواك وما الذي عليك دراسته.",
     "Career coach": "المدرّب المهني",
     "Ask anything about your path; it remembers your goals and limits.": "اسأل عن أي شيء يخص "
@@ -334,11 +344,16 @@ AR: dict[str, str] = {
     # ---- landing: FAQ
     "Questions": "أسئلة",
     "Good to know": "معلومات تهمّك",
-    "Still unsure? Create an account and ask the coach.": "ما زلت مترددًا؟ أنشئ حسابًا واسأل المدرّب.",
+    "Still unsure? Create an account and try it. It's free.": "ما زلت مترددًا؟ أنشئ حسابًا وجرّبه "
+    "بنفسك، فهو مجاني.",
     "Do I need experience to start?": "هل أحتاج إلى خبرة سابقة للبدء؟",
-    "No. Students and career changers start with the coach and a short level check, and the "
-    "roadmap begins from where you are.": "لا. يبدأ الطلاب ومن يغيّرون مسارهم بالتحدث مع المدرّب "
-    "واختبار قصير لتحديد المستوى، وتبدأ خارطة الطريق من حيث أنت.",
+    "No. Students and career changers start with a short level check, and the roadmap begins from "
+    "where you are.": "لا. يبدأ الطلاب ومن يغيّرون مسارهم باختبار قصير لتحديد المستوى، وتبدأ خارطة "
+    "الطريق من حيث أنت.",
+    "Can I look for jobs here?": "هل يمكنني البحث عن وظائف هنا؟",
+    "Not yet. The Career section is in future development. Today the site covers your level "
+    "check, roadmap, resources and schedule.": "ليس بعد. قسم المسار المهني ضمن التطوير المستقبلي. "
+    "أما اليوم فيغطي الموقع اختبار تحديد المستوى وخارطة الطريق والموارد والجدول.",
     "Will it apply to jobs or contact people for me?": "هل سيتقدّم للوظائف أو يتواصل مع الأشخاص "
     "نيابةً عني؟",
     "Never on its own. It can draft a short email to a hiring contact from the job post; it goes "

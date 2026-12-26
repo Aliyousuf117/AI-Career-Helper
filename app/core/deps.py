@@ -14,6 +14,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import ACCESS_COOKIE, REFRESH_COOKIE, decode_token
 from app.models import User
@@ -76,4 +77,27 @@ async def current_user_required(
 
 
 CurrentUser = Annotated[User, Depends(current_user_required)]
+
+
+CAREER_CLOSED = "The Career section is in future development."
+
+
+class CareerClosed(Exception):
+    """A Career page was opened while the section is off; `main.py` shows the message instead."""
+
+
+async def career_open(request: Request, _: CurrentUser) -> None:
+    """Router-level guard: nothing in the Career section runs while it is in development."""
+    if get_settings().career_enabled:
+        return
+    if request.url.path.startswith("/api/"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=CAREER_CLOSED)
+    raise CareerClosed
+
+
+async def coach_open(_: CurrentUser) -> None:
+    if not get_settings().coach_enabled:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+
 OptionalUser = Annotated[User | None, Depends(current_user_optional)]

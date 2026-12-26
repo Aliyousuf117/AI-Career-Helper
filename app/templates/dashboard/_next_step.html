@@ -23,6 +23,9 @@
     {% elif k == "stage_check" %}
     <h2 id="next-step-title">{{ _("Take the stage check") }}</h2>
     <p>{% if next.stage.order < 3 %}{{ _("The planned weeks for {stage} are done. Pass the check to open the next stage.", stage=next.stage.name | t) }}{% else %}{{ _("The planned weeks for {stage} are done. Pass the check to finish your roadmap.", stage=next.stage.name | t) }}{% endif %}</p>
+    {% elif k == "finished" %}
+    <h2 id="next-step-title">{{ _("You finished your roadmap") }}</h2>
+    <p>{{ _("Every stage is done. Keep going with free courses and books from the open library.") }}</p>
     {% else %}
     <h2 id="next-step-title">{{ _("Look at your job matches") }}</h2>
     <p>{{ _("Every stage is done. These openings are scored against the skills you have proved.") }}</p>
@@ -34,6 +37,7 @@
   {% elif k == "build_roadmap" %}<a class="btn-ink" href="/roadmap">{{ _("Build my roadmap") }}</a>
   {% elif k == "this_week" %}<a class="btn-ink" href="/resources?stage={{ next.week.stage.order }}">{{ _("Open the resources") }}</a>
   {% elif k == "stage_check" %}<a class="btn-ink" href="/roadmap/stages/{{ next.stage.id }}/check">{{ _("Go to the check") }}</a>
+  {% elif k == "finished" %}<a class="btn-ink" href="/library">{{ _("Open the library") }}</a>
   {% else %}<a class="btn-ink" href="/jobs">{{ _("See the jobs") }}</a>{% endif %}
 </section>
 {% endif %}

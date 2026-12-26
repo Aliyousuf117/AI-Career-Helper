@@ -7,12 +7,15 @@ from types import SimpleNamespace
 
 import anthropic
 import httpx
+import pytest
 from anthropic.types.beta import BetaTextBlock, BetaToolUseBlock
 from sqlalchemy import select
 
 from app.agents import llm
 from app.core.templating import md_lite
 from app.models import ChatMessage, Profile, UserSkill
+
+pytestmark = pytest.mark.usefixtures("coach_on")  # off by default for now
 
 
 class FakeStream:
