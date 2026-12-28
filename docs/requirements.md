@@ -36,7 +36,7 @@ service yet).
 | F21 | Four-step setup after sign-up (skills, formats, schedule, about you), each step skippable; it comes before the first look at the dashboard | `services/setup.py`, `api/welcome.py` | `test_setup.py` | Works |
 | F22 | Customizable dashboard: reorder, resize, hide, add back, reset | `services/dashboard.py`, `static/js/dashboard.js` | `test_dashboard.py` | Works |
 | F23 | Arabic interface on every page, signed in or not, with a language switch (right to left) | `core/i18n.py`, `core/ar_app.json` | `test_i18n.py` | Works |
-| F24 | Open educational resources library: 272 free, openly licensed resources in 20 career fields, English and Arabic, each with a checked link and licence | `services/oer.py`, `api/oer.py`, `data/oer_catalog.json`, `scripts/verify_oer.py` | `test_oer.py`, `test_oer_scripts.py` | Works |
+| F24 | Open educational resources library: 740 free, openly licensed resources in 20 career fields, English and Arabic, each with a checked link and licence | `services/oer.py`, `api/oer.py`, `data/oer_catalog.json`, `scripts/verify_oer.py` | `test_oer.py`, `test_oer_scripts.py` | Works |
 
 ## Non-functional requirements
 

@@ -61,6 +61,7 @@ SEARCH_CONCURRENCY = 4
 SNIPPET_CHARS = 500
 BLOCKED_LINK_PENALTY = 0.9  # an unconfirmed link ranks a little below a confirmed one
 OER_CREDIBILITY = 0.9  # curated, link-checked and openly licensed
+OER_LESS_SUITED = 0.6  # mostly about another skill, or not in the learner's own language
 
 WEIGHTS = {
     "relevance": 0.35,
@@ -417,12 +418,17 @@ def why_text(c: dict[str, Any], factors: dict[str, float], target: dict[str, Any
     return ", ".join(reasons) + "."
 
 
+def best_first(c: dict[str, Any]) -> tuple[float, int, str]:
+    """Sort key: the score, then the open library's own order, then the address."""
+    return -c["score"], c.get("order", 0), c["url"]
+
+
 def select_top(candidates: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
     """Best first, one entry per page, and not too many from one site."""
     chosen: list[dict[str, Any]] = []
     seen: set[str] = set()
     hosts: dict[str, int] = {}
-    for c in sorted(candidates, key=lambda c: (-c["score"], c["url"])):
+    for c in sorted(candidates, key=best_first):
         key, host = clean_url_key(c["url"]), _host(c["url"]).removeprefix("www.")
         if key in seen or hosts.get(host, 0) >= MAX_PER_HOST:
             continue
@@ -469,13 +475,23 @@ def starter_candidates(
 def oer_candidates(
     entries: list[OERResource], target: dict[str, Any], weekly_hours: int, today: date
 ) -> list[dict[str, Any]]:
-    """Candidates from the open library. Its curated level, cost and licence are stated facts."""
+    """Candidates from the open library. Its curated level, cost and licence are stated facts.
+
+    `entries` starts with the learner's own language, which ranks above the other one.
+    """
     out = []
-    for e in entries:
+    first = entries[0].language if entries else ""
+    listed = sorted(entries, key=lambda e: (e.language != first, oer_service.place(e.key)))
+    for order, e in enumerate(listed):
         hit = SearchHit(title=e.title, url=e.url, snippet=e.description, provider="oer")
         c = build_candidate(hit, {**target, "terms": [e.title.lower()]}, weekly_hours, today)
         if c:
+            if oer_service.main_skill(e.key) not in ("", target["skill_key"]):
+                c["match"] *= OER_LESS_SUITED
+            if e.language != first:
+                c["match"] *= OER_LESS_SUITED
             c.update(
+                order=order,
                 platform=e.provider,
                 credibility=max(c["credibility"], OER_CREDIBILITY),
                 kind=e.resource_type,
@@ -706,9 +722,10 @@ async def find_for_stage(
         # A free-only learner never sees something known to be paid.
         if profile.budget == Budget.FREE:
             fresh = [c for c in fresh if c["is_free"] is not False]
-        return sorted(fresh, key=lambda c: (-c["score"], c["url"]))
+        return sorted(fresh, key=best_first)
 
-    pools = {key: rank(cands)[:LINKS_CHECKED_PER_SKILL] for key, cands in per_skill.items()}
+    # Chosen as the final list is, so one site with many pages can't use up the places.
+    pools = {k: select_top(rank(c), LINKS_CHECKED_PER_SKILL) for k, c in per_skill.items()}
     workshop_pool = rank(workshops)[:LINKS_CHECKED_PER_SKILL]
 
     to_check = [c["url"] for pool in pools.values() for c in pool]

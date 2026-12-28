@@ -65,6 +65,18 @@ are collected automatically and some are wrong, so a term was taken only when it
 | draft (of a message) | مسودة | [draft](https://context.reverso.net/translation/english-arabic/draft) | kept, checked 28 December |
 | sensitive (action) | حساس | [sensitive](https://context.reverso.net/translation/english-arabic/Sensitive) | kept, checked 28 December |
 | privacy statement | بيان الخصوصية | [privacy statement](https://context.reverso.net/translation/english-arabic/privacy+statement) | new, 28 December |
+| mobile app development | تطوير تطبيقات الهاتف المحمول | [development](https://context.reverso.net/translation/english-arabic/development) | new, 29 December |
+| algorithms | الخوارزميات | [algorithms](https://context.reverso.net/translation/english-arabic/algorithms) | new, 29 December |
+| system design | تصميم الأنظمة | [system design](https://context.reverso.net/translation/english-arabic/system+design) | new, 29 December |
+| game development | تطوير الألعاب | [love games](https://context.reverso.net/translation/english-arabic/love+games) | new, 29 December |
+| graphic design | التصميم الجرافيكي | [Graphic Design](https://context.reverso.net/translation/english-arabic/Graphic+Design) | new, 29 December |
+| typography | فن الطباعة | [typography](https://context.reverso.net/translation/english-arabic/typography) | new, 29 December |
+| animation | الرسوم المتحركة | [3D animation](https://context.reverso.net/translation/english-arabic/3D+animation) | new, 29 December |
+| multimedia production | إنتاج الوسائط المتعددة | [on-site training](https://context.reverso.net/translation/english-arabic/on-site+training) | new, 29 December |
+| e-learning | التعلّم الإلكتروني | [e-learning](https://context.reverso.net/translation/english-arabic/e-learning) | new, 29 December |
+| data engineering | هندسة البيانات | [pattern recognition system](https://context.reverso.net/translation/english-arabic/pattern+recognition+system) | new, 29 December |
+| (code) repository | مستودع الكود | [repository](https://context.reverso.net/translation/english-arabic/repository) | new, 29 December |
+| open source project | مشروع مفتوح المصدر | [open source](https://context.reverso.net/translation/english-arabic/open+source) | new, 29 December |
 
 The name **AI Career Helper** is not translated. English and Arabic pages show the same logo and
 name (see [brand.md](brand.md)); only the tagline has an Arabic version, اعرف خطوتك التالية.

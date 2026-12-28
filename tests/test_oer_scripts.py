@@ -71,6 +71,19 @@ async def test_another_version_of_the_licence_fails(web):
     assert result["link_ok"] and not result["licence_ok"] and not result["unreadable"]
 
 
+@pytest.mark.parametrize(
+    "notice",
+    [
+        "Licensed under the Apache License, Version 2.0",
+        "made available to you under the Apache 2.0 license",
+        '<a href="https://www.apache.org/licenses/LICENSE-2.0">licence</a>',
+    ],
+)
+def test_the_usual_ways_to_name_the_apache_licence_are_known(notice):
+    assert verify_oer.licence_stated(notice, "Apache-2.0")
+    assert not verify_oer.licence_stated("Apache Spark 2.0", "Apache-2.0")
+
+
 async def test_a_site_that_refuses_scripts_is_read_in_the_archive(web):
     pages, copies = web
     pages.update({ENTRY["url"]: (403, ""), ENTRY["license_url"]: (403, "")})

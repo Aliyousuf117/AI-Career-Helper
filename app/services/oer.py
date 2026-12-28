@@ -103,6 +103,21 @@ def entry_fields(entry: dict[str, Any]) -> set[str]:
 
 
 @lru_cache
+def _places() -> dict[str, tuple[int, str]]:
+    """Each entry's place in the catalog (the core resources come first) and its main skill."""
+    return {e["key"]: (i, e["skills"][0]) for i, e in enumerate(load_catalog()["resources"])}
+
+
+def place(key: str) -> int:
+    return _places().get(key, (len(_places()), ""))[0]
+
+
+def main_skill(key: str) -> str:
+    """The skill a resource is mostly about: the first one its entry names."""
+    return _places().get(key, (0, ""))[1]
+
+
+@lru_cache
 def _keys_by_field() -> dict[str, list[str]]:
     keys: dict[str, list[str]] = {name: [] for name in career_fields().values()}
     for entry in load_catalog()["resources"]:
@@ -179,7 +194,8 @@ async def list_resources(
     level: SkillLevel | None = None,
     languages: tuple[str, ...] | None = None,
 ) -> list[OERResource]:
-    """Matching entries, easiest first. `languages` limits them and puts its first one on top."""
+    """Matching entries, easiest first. `languages` limits them and puts its first one on top.
+    With `skills`, the ones mostly about those skills come first within each level."""
     await ensure_catalog(db)
     query = select(OERResource).where(OERResource.is_active.is_(True))
     wanted = [skill] if skill else skills
@@ -199,7 +215,12 @@ async def list_resources(
         query = query.where(OERResource.level == level)
     rows = list((await db.execute(query)).scalars())
     rank = {lv: i for i, lv in enumerate(LEVELS)}
-    rows.sort(key=lambda r: (rank.get(r.level, 9), r.title.lower()))
+    if skills and not skill:
+        rows.sort(
+            key=lambda r: (rank.get(r.level, 9), main_skill(r.key) not in skills, place(r.key))
+        )
+    else:
+        rows.sort(key=lambda r: (rank.get(r.level, 9), r.title.lower()))
     if languages:
         rows.sort(key=lambda r: languages.index(r.language))
     return rows

@@ -62,6 +62,8 @@ def ngettext(ctx: Context, singular: str, plural: str, n: int, **values: Any) ->
     lang = context_lang(ctx)
     if lang == "ar" and plural in _COUNTED:  # 2, 3-10 and 11+ take different forms
         return Markup(_count(str(n), _COUNTED[plural]))
+    if lang == "ar" and plural in _NOUNS:  # the template prints the number itself
+        return Markup(_form(n, _NOUNS[plural]))
     return _markup(singular if n == 1 else plural, lang, n=n, **values)
 
 
@@ -83,6 +85,16 @@ _LEVEL = {"beginner": "المبتدئ", "intermediate": "المتوسط", "advan
 _WEEKS = ("أسبوع واحد", "أسبوعين", "أسابيع", "أسبوعًا", "أسبوع")
 _HOURS = ("ساعة واحدة", "ساعتين", "ساعات", "ساعة", "ساعة")
 _COUNTED = {"{n} weeks": _WEEKS}
+_NOUNS = {"resources": ("مورد", "موردان", "موارد", "موردًا", "مورد")}
+
+
+def _form(n: int, forms: tuple[str, str, str, str, str]) -> str:
+    """The noun for 1, 2, 3-10, 11-99, and the round hundreds (and 0)."""
+    if n in (1, 2):
+        return forms[n - 1]
+    if 3 <= n % 100 <= 10:
+        return forms[2]
+    return forms[3] if n % 100 > 10 else forms[4]
 
 
 def _count(number: str, forms: tuple[str, str, str, str, str]) -> str:
@@ -92,11 +104,7 @@ def _count(number: str, forms: tuple[str, str, str, str, str]) -> str:
     if not value.is_integer():
         return f"{number} {forms[4]}"
     n = int(value)
-    if n in (1, 2):
-        return forms[n - 1]
-    if 3 <= n % 100 <= 10:
-        return f"{n} {forms[2]}"
-    return f"{n} {forms[3] if n % 100 > 10 else forms[4]}"
+    return _form(n, forms) if n in (1, 2) else f"{n} {_form(n, forms)}"
 
 
 _LEVELS = "none|beginner|intermediate|advanced"

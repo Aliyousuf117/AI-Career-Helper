@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from datetime import date
 from urllib.parse import urlsplit
 
 import pytest
@@ -11,9 +12,10 @@ from sqlalchemy import func, select
 
 from app.api.oer import PER_PAGE
 from app.core.i18n import AR, AR_APP
+from app.core.templating import templates
 from app.integrations import link_check
 from app.integrations.link_check import LinkResult, LinkStatus
-from app.models import OERFormat, OERResource, Resource, SkillLevel, Stage
+from app.models import Budget, OERFormat, OERResource, Resource, SkillLevel, Stage
 from app.services import oer
 from app.services import resources as rs
 
@@ -177,6 +179,20 @@ async def test_unknown_filters_are_ignored(auth_client):
     assert f">{len(ENTRIES)}<" in page and "<script>&" not in page
 
 
+def test_arabic_counts_of_resources_take_the_right_form():
+    render = templates.env.from_string("{{ _n('resource', 'resources', n) }}").render
+    forms = {1: "مورد", 2: "موردان", 5: "موارد", 40: "موردًا", 100: "مورد", 740: "موردًا"}
+    assert {n: render(ui_lang="ar", n=n) for n in forms} == forms
+    assert (render(ui_lang="en", n=1), render(ui_lang="en", n=2)) == ("resource", "resources")
+
+
+async def test_provider_names_keep_their_own_direction(auth_client):
+    # Without <bdi>, the leading dot jumps to the far side of the name on an Arabic page.
+    await auth_client.get("/lang/ar", params={"next": "/"})
+    page = (await auth_client.get("/library?skill=lang.csharp")).text
+    assert "<bdi>.NET team (GitHub)</bdi>" in page
+
+
 async def test_library_page_narrows_by_career_field(auth_client):
     page = (await auth_client.get("/library?field=nursing-healthcare")).text
     expected = [e for e in ENTRIES if "Nursing & healthcare" in oer.entry_fields(e)]
@@ -253,6 +269,59 @@ def links(monkeypatch):
         return {u: LinkResult(LinkStatus.OK, u) for u in urls}
 
     monkeypatch.setattr(link_check, "check_many", fake)
+
+
+def _suggested(entries: list[OERResource], skill: str, level: str) -> list[dict]:
+    """The open library's list for one skill, as a roadmap stage would show it."""
+    target = {"skill_key": skill, "name": skill, "to": level, "hours": 10, "terms": []}
+    found = rs.oer_candidates(entries, target, 5, date.today())
+    for c in found:
+        c["score"], c["factors"] = rs.score_candidate(c, target, Budget.FREE, date.today())
+    return rs.select_top(rs.select_top(found, rs.LINKS_CHECKED_PER_SKILL), rs.MAX_PER_SKILL)
+
+
+async def test_every_roadmap_skill_gets_a_full_list_from_more_than_one_site(db):
+    by_skill = await oer.by_skill(db, sorted(TAXONOMY), ("en",))
+    for skill, entries in by_skill.items():
+        for level in ("beginner", "intermediate", "advanced"):
+            top = _suggested(entries, skill, level)
+            assert len(top) == rs.MAX_PER_SKILL, (skill, level)
+            assert len({urlsplit(c["url"]).netloc for c in top}) >= 2, (skill, level)
+
+
+async def test_resources_mostly_about_another_skill_are_suggested_last(db):
+    by_skill = await oer.by_skill(db, ["python.syntax", "web.http_apis"], ("en",))
+    aside = {
+        "python.syntax": "C# for Python developers",
+        "web.http_apis": "Build a minimal API in C#",
+    }
+    for skill, title in aside.items():
+        assert title in {e.title for e in by_skill[skill]}
+        for level in ("beginner", "intermediate"):
+            top = _suggested(by_skill[skill], skill, level)
+            assert {oer.main_skill(c["oer_key"]) for c in top} == {skill}
+
+
+async def test_arabic_learners_are_suggested_arabic_resources_first(db):
+    language = {e["key"]: e["language"] for e in ENTRIES}
+    in_arabic = {
+        e["skills"][0] for e in ENTRIES if e["language"] == "ar" and e["level"] == "beginner"
+    } & TAXONOMY
+    both = await oer.by_skill(db, sorted(in_arabic), ("ar", "en"))
+    for skill, entries in both.items():
+        top = _suggested(entries, skill, "beginner")
+        assert "ar" in [language[c["oer_key"]] for c in top], skill
+    assert (
+        language[_suggested(both["python.syntax"], "python.syntax", "beginner")[0]["oer_key"]]
+        == "ar"
+    )
+
+
+async def test_dashboard_order_starts_with_the_main_skill(db):
+    rows = await oer.list_resources(db, skills=["python.syntax"], languages=("en",))
+    beginner = [r for r in rows if r.level == SkillLevel.BEGINNER]
+    about = [oer.main_skill(r.key) == "python.syntax" for r in beginner]
+    assert about == sorted(about, reverse=True) and False in about
 
 
 async def test_open_resources_fill_a_stage_without_web_search(

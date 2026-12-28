@@ -114,8 +114,8 @@ When your skills change, the page offers to rebuild the plan.
 
 - **Resources** finds courses, tutorials and workshops for each skill in your current stage, checks
   that the links work and shows why each one fits. *Add to my plan*, mark it *Finished*, or *Not for me*.
-- **Open library** holds 272 free, openly licensed courses, books and tutorials in 20 career fields,
-  from software and data to nursing, accounting, engineering and tourism; 27 of them are in Arabic.
+- **Open library** holds 740 free, openly licensed courses, books and tutorials in 20 career fields,
+  from software and data to nursing, accounting, engineering and tourism; 48 of them are in Arabic.
   Choose a career field first, then a skill, format, level or language. Each card shows its licence and
   the date it was last checked. Your roadmap and target roles use the 30 software, data and workplace
   skills; the other fields are for browsing. If you use the site in Arabic, Arabic resources are also

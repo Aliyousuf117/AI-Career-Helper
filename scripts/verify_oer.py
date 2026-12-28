@@ -91,7 +91,11 @@ MARKERS: dict[str, list[str]] = {
         r"\s+of\s+(?:its|the)\s+contributors",
     ],
     "MIT": [r"Permission is hereby granted, free of charge"],
-    "Apache-2.0": [r"Apache License,?\s+Version 2\.0"],
+    "Apache-2.0": [
+        r"Apache License,?\s+Version 2\.0",
+        r"apache\.org/licenses/LICENSE-2\.0",
+        r"under the Apache 2\.0 licen[cs]e",
+    ],
     "PostgreSQL": [
         r"Permission to use, copy, modify, and distribute this software and its "
         r"documentation for any purpose, without fee"

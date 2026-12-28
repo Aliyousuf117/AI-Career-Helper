@@ -149,9 +149,11 @@ How the important things are represented:
 - **Taxonomy.** `skills`, `roles` and `role_skill_requirements` (minimum level and weight per role
   skill) are seeded from `data/taxonomy.json` (30 skills, 10 roles).
 - **Open library.** `oer_resources` and `oer_resource_skills` are loaded from `data/oer_catalog.json`
-  (272 resources). The library knows the 30 taxonomy skills and 38 of its own, which the same file
-  lists and groups into 20 career fields; the 38 stay out of setup, the level check, roadmaps and job
-  matching. Each entry records how it was checked (`link_method`: direct, archive or remote).
+  (740 resources). The library knows the 30 taxonomy skills and 52 of its own, which the same file
+  lists and groups into 20 career fields; the 52 stay out of setup, the level check, roadmaps and job
+  matching. Each entry records how it was checked (`link_method`: direct, archive or remote). An
+  entry's first skill is its main one: roadmap and dashboard suggestions rank it above entries that
+  only touch on the skill, then follow the file's order.
 - **Open and closed sections.** The Career section has six parts (`core/config.py: CAREER_PARTS`), each
   with its own router. `CAREER_OPEN` lists the open ones, now `jobs,applications,cv,outreach`. An
   open part in `CAREER_IN_PROGRESS` (`cv`, `outreach`, and `agent` when it is opened) only carries the

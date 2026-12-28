@@ -1589,7 +1589,21 @@
   "Health, safety & environment (HSE)": "الصحة والسلامة والبيئة (HSE)",
   "Food service & safety": "خدمات الطعام وسلامة الأغذية",
   "English for work & study": "الإنجليزية للعمل والدراسة",
-  "UI & UX design": "تصميم واجهة المستخدم وتجربة المستخدم"
+  "UI & UX design": "تصميم واجهة المستخدم وتجربة المستخدم",
+  "C# & .NET": "C#‎ و‎.NET",
+  "C & C++": "C وC++‎",
+  "Java": "Java",
+  "TypeScript": "TypeScript",
+  "Rust & Go": "Rust وGo",
+  "PHP": "PHP",
+  "Mobile app development": "تطوير تطبيقات الهاتف المحمول",
+  "Algorithms & system design": "الخوارزميات وتصميم الأنظمة",
+  "Game development": "تطوير الألعاب",
+  "Data engineering": "هندسة البيانات",
+  "Graphic design & typography": "التصميم الجرافيكي وفن الطباعة",
+  "3D & animation": "التصميم ثلاثي الأبعاد والرسوم المتحركة",
+  "Video & multimedia production": "إنتاج الفيديو والوسائط المتعددة",
+  "Instructional design & e-learning": "التصميم التعليمي والتعلّم الإلكتروني"
  },
  "Library licence notes": {
   "CC BY-NC-SA 4.0 is stated on the course's Acknowledgements page. Third-party images, video and audio are excluded and may carry other licences.": "ترخيص CC BY-NC-SA 4.0 مذكور في صفحة الشكر والتقدير (Acknowledgements) الخاصة بالدورة. ولا يشمل صور الجهات الأخرى ومقاطعها المرئية والصوتية، فقد تكون لها تراخيص مختلفة.",
@@ -1608,7 +1622,15 @@
   "The licence is stated inside the PDF. It is the licence of the Ubuntu guide the book translates.": "الترخيص مذكور داخل ملف PDF، وهو ترخيص دليل أوبنتو الذي يترجمه الكتاب.",
   "The licence is stated on the site's home page and covers every lesson.": "الترخيص مذكور في الصفحة الرئيسية للموقع ويشمل جميع الدروس.",
   "The licence is stated on the book's page and inside its PDF.": "الترخيص مذكور في صفحة الكتاب وداخل ملف PDF.",
-  "The recordings are on YouTube, where no licence is stated.": "التسجيلات منشورة على YouTube حيث لا يُذكر ترخيص."
+  "The recordings are on YouTube, where no licence is stated.": "التسجيلات منشورة على YouTube حيث لا يُذكر ترخيص.",
+  "The documentation and its code are under the Apache License 2.0. Other content on the site is under CC BY 2.5.": "الوثائق وما فيها من كود منشورة بترخيص Apache License 2.0، وبقية محتوى الموقع منشورة بترخيص CC BY 2.5.",
+  "The licence covers the repository. Its videos are on another site, and their licence wasn't checked.": "يشمل الترخيص مستودع الكود. أما مقاطع الفيديو فهي على موقع آخر، ولم نتحقق من ترخيصها.",
+  "The licence is stated by Hsoub for its translation of The C Book.": "الترخيص مذكور لدى حسوب لترجمتها لكتاب The C Book.",
+  "The licence is stated by Hsoub for its translation of The Node.js Handbook.": "الترخيص مذكور لدى حسوب لترجمتها لكتاب The Node.js Handbook.",
+  "The licence is stated by Hsoub for its translation of The Rust Programming Language.": "الترخيص مذكور لدى حسوب لترجمتها لكتاب The Rust Programming Language.",
+  "The repository's text says CC BY 4.0, but its licence file is CC BY-SA 4.0. The stricter one is shown.": "يذكر نص مستودع الكود ترخيص CC BY 4.0، أما ملف الترخيص فيه فهو CC BY-SA 4.0. والمعروض هنا هو الأكثر تقييدًا.",
+  "The text is under CC BY 4.0 and the code is under a BSD licence.": "النص منشور بترخيص CC BY 4.0، والكود منشور بترخيص BSD.",
+  "The text is under CC BY 4.0 and the code samples are under the Apache License 2.0.": "النص منشور بترخيص CC BY 4.0، وأمثلة الكود منشورة بترخيص Apache License 2.0."
  },
  "Arabic library descriptions": {
   "AI (machine) translation into Arabic; the English original is the reference. A 12-week curriculum with quizzes, projects and some video walkthroughs.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. منهج من 12 أسبوعًا يضم اختبارات ومشاريع وبعض الشروحات المرئية.",
@@ -1637,6 +1659,27 @@
   "Arabic book. Comprehensive JavaScript guide, part one.": "كتاب عربي: دليل شامل إلى JavaScript، الجزء الأول.",
   "Arabic book. Notes for people working with CSS.": "كتاب عربي: ملاحظات للعاملين بلغة CSS.",
   "Arabic book. Programming with Node.js.": "كتاب عربي عن البرمجة باستخدام Node.js.",
-  "Arabic book. Ubuntu server administration (Ubuntu 14.04 edition, 2016).": "كتاب عربي عن إدارة خواديم أوبنتو (إصدار Ubuntu 14.04، 2016)."
+  "Arabic book. Ubuntu server administration (Ubuntu 14.04 edition, 2016).": "كتاب عربي عن إدارة خواديم أوبنتو (إصدار Ubuntu 14.04، 2016).",
+  "Arabic book. Programming in C.": "كتاب عربي عن البرمجة بلغة C.",
+  "Arabic book. Programming in Rust.": "كتاب عربي عن البرمجة بلغة Rust.",
+  "Arabic book. Learn to program in Go.": "كتاب عربي لتعلّم البرمجة بلغة Go.",
+  "Arabic book. Your guide to Node.js.": "كتاب عربي: دليلك إلى Node.js.",
+  "AI (machine) translation into Arabic; the English original is the reference. Connect AI apps to tools and data, with code in several languages.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. ربط تطبيقات الذكاء الاصطناعي بالأدوات والبيانات، مع كود بعدة لغات برمجة.",
+  "AI (machine) translation into Arabic; the English original is the reference. Run small AI models on phones and small devices.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. تشغيل نماذج صغيرة من الذكاء الاصطناعي على الهواتف والأجهزة الصغيرة.",
+  "AI (machine) translation into Arabic; the English original is the reference. Examples for using Microsoft's small Phi models.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. أمثلة على استخدام نماذج Phi الصغيرة من Microsoft.",
+  "AI (machine) translation into Arabic; the English original is the reference. Add AI features to Java programs.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. إضافة ميزات الذكاء الاصطناعي إلى برامج Java.",
+  "AI (machine) translation into Arabic; the English original is the reference. Java AI apps from chat to agents.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. تطبيقات ذكاء اصطناعي بلغة Java، من المحادثة إلى الوكلاء.",
+  "AI (machine) translation into Arabic; the English original is the reference. Publish an app to the cloud with a few commands.": "ترجمة آلية بالذكاء الاصطناعي إلى العربية، والأصل الإنجليزي هو المرجع. نشر تطبيق على السحابة ببضعة أوامر.",
+  "Arabic overview of the algorithms collection. The explanations inside are mostly in English.": "نظرة عامة بالعربية على مجموعة الخوارزميات، ومعظم الشروحات داخلها بالإنجليزية.",
+  "Arabic list of free programming books. Each book on it has its own licence.": "قائمة عربية بكتب برمجة مجانية، ولكل كتاب فيها ترخيصه الخاص.",
+  "Arabic guide to launching an open source project.": "دليل عربي لإطلاق مشروع مفتوح المصدر.",
+  "Arabic guide to contributing to open source.": "دليل عربي للمساهمة في المشاريع مفتوحة المصدر.",
+  "Arabic guide to building a welcoming community.": "دليل عربي لبناء مجتمع يرحّب بالجميع.",
+  "Arabic guide to running a project day to day.": "دليل عربي لإدارة المشروع يومًا بيوم.",
+  "Arabic guide to roles and decisions in a growing project.": "دليل عربي عن الأدوار واتخاذ القرارات في مشروع ينمو.",
+  "Arabic guide to finding users for a project.": "دليل عربي للعثور على مستخدمين للمشروع.",
+  "NYU deep learning course with filmed lectures and Arabic notes.": "دورة في التعلّم العميق من جامعة نيويورك (NYU)، بمحاضرات مصوّرة وملاحظات بالعربية.",
+  "The official React course in Arabic. Some pages may still be in English.": "دورة React الرسمية بالعربية. قد تكون بعض الصفحات ما زالت بالإنجليزية.",
+  "The Modern JavaScript Tutorial in Arabic. Some pages may still be in English.": "الشرح الحديث للغة JavaScript بالعربية. قد تكون بعض الصفحات ما زالت بالإنجليزية."
  }
 }

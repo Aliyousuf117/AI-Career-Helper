@@ -481,8 +481,8 @@ METADATA = [
     ("provider", "text", "Institution or author that publishes it.",
      "dcterms:publisher / schema:provider"),
     ("description", "text", "One-sentence summary of what it teaches.", "dcterms:description"),
-    ("skills", "list of skill keys", "Skills it teaches (table oer_resource_skills).",
-     "schema:teaches"),
+    ("skills", "list of skill keys", "Skills it teaches, the main one first (table "
+     "oer_resource_skills).", "schema:teaches"),
     ("field", "text, optional", "Career field it was chosen for, when its skills don't say it.",
      "schema:about"),
     ("level", "enum", "beginner | intermediate | advanced: the learner level it targets.",
@@ -514,6 +514,8 @@ METADATA = [
     ("verified_at", "date-time", "When the link and licence were last confirmed; for archived "
      "copies, the date of the older copy.",
      "dcterms:dateAccepted"),
+    ("added_on", "date, optional", "Day it joined the library, kept in the catalogue file; the "
+     "first edition's entries have none.", "provenance"),
 ]  # fmt: skip
 
 
@@ -526,7 +528,7 @@ CONTENTS = [
     "6. Licences, providers and media",
     "7. Coverage gaps",
     "8. Full catalogue by skill",
-    "9. What the expansion added",
+    "9. What the expansions added",
     "Appendix: reproducing the database",
 ]
 
@@ -608,12 +610,14 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
         "roadmap stage) and comes with this report as a standalone SQLite file and a CSV export.",
         size=10,
     )
-    expansion = notes["expansion"]
+    expansions = notes["expansions"]
+    first_edition = len(resources) - sum(x["added"] for x in expansions)
+    growth = listing([f"{x['added']} were added on {x['date']}" for x in expansions])
     pdf.para(
-        f"The first edition held {len(resources) - expansion['added']} resources. The expansion "
-        f"of {doc['verified_on']} added {expansion['added']} more and {n_own} skills beyond the "
-        f"roadmap's {len(taught)} (section 9). The library is built from one file in the project, "
-        f"not from an outside database (section 3). In the latest check, on {recheck['date']}, "
+        f"The first edition held {first_edition} resources. Since then {growth}, with {n_own} "
+        f"skills beyond the roadmap's {len(taught)} (section 9). The library is built from one "
+        "file in the project, not from an outside database (section 3). In the latest check, on "
+        f"{recheck['date']}, "
         f"{recheck['passed']} of {recheck['total']} entries passed"
         + (f" and {flagged} are flagged for review" if flagged else "")
         + " (section 2).",
@@ -713,7 +717,7 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
     pdf.h2("Corrections made by verification")
     pdf.para(
         "Where the first recorded value turned out to be wrong, the verified value is used. "
-        "These are the corrections to the first edition; section 9 counts those made to the new "
+        "These are the corrections to the first edition; section 9 counts those made to the added "
         "entries."
     )
     pdf.data_table(
@@ -737,8 +741,8 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
         "Every resource comes from one structured file kept in the project, "
         "data/oer_catalog.json. Nothing is imported from an outside database or an automatic "
         "feed. The entries point to the providers' own public pages: "
-        f"{len(resources) - notes['expansion']['added']} were chosen for the first edition and "
-        f"{notes['expansion']['added']} came from the project's expansion document, after checking "
+        f"{first_edition} were chosen for the first edition and {len(resources) - first_edition} "
+        "came from the project's two resource lists, after checking "
         "(section 9). The website copies the file into its own database and reads from "
         "there."
     )
@@ -977,8 +981,9 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
         "a beginner-to-job-ready library, but advanced material could be added for the "
         "Professional stage.",
         f"Most useful additions: at least one target role asks for an advanced level in "
-        f"{len(wanted)} skills, and {len(unmet)} of those have no advanced resource yet: "
-        f"{listing(unmet)}.",
+        f"{len(wanted)} skills, and "
+        + (f"{len(unmet)} of those have no advanced resource yet: {listing(unmet)}."
+           if unmet else "every one of them now has an advanced resource."),
         f"Arabic: {len(in_arabic)} of {len(skills)} skills have an Arabic resource. "
         f"{len(no_arabic)} career fields have none: {listing(no_arabic)}.",
     ])  # fmt: skip
@@ -1013,31 +1018,32 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
     # ---------------------------------------------------------------- 9 update
     pdf.add_page()
     pdf.h1(CONTENTS[8])
-    added = [r for r in resources if r.get("field")]  # the first edition had no field of its own
-    pdf.para(
-        f"The project's expansion document proposed {expansion['proposed']} resources and "
-        f"{n_own} new skills. Each was checked by the same rules as the first edition's "
-        f"{len(resources) - len(added)}: {expansion['added']} were added and "
-        f"{expansion['left_out']} were left out, for the reasons listed in section 2. "
-        f"{expansion['replaced']}"
-    )
-    pdf.para(
-        f"In {expansion['corrected']} of the added entries at least one value was corrected "
-        "before they went in. Entries corrected, by value:"
-    )
-    pdf.hbars([(name, n) for name, n in expansion["corrections"]], label_w=52)
+    added = [r for r in resources if r.get("added_on")]  # the first edition has no date
+    for x in expansions:
+        pdf.h2(x["date"], space=70)
+        pdf.para(
+            f"{x['source']} proposed {x['proposed']} resources. Each was checked by the same rules "
+            f"as the first edition's {first_edition}: {x['added']} were added and "
+            f"{x['left_out']} were left out, for the reasons listed in section 2. {x['replaced']}"
+        )
+        pdf.para(
+            f"In {x['corrected']} of the added entries at least one value was corrected or "
+            "completed before they went in. Entries changed, by value:"
+        )
+        pdf.hbars([(name, n) for name, n in x["corrections"]], label_w=58)
     pdf.h2("Resources per career field, before and after", space=120)
     rows = []
     for f in by_size:
-        now, new = len(in_field[f]), sum(bool(r.get("field")) for r in in_field[f])
+        now, new = len(in_field[f]), sum(bool(r.get("added_on")) for r in in_field[f])
         rows.append([f, str(now - new), f"+{new}", str(now)])
     rows.append(["All (each resource once)", str(len(resources) - len(added)), f"+{len(added)}",
                  str(len(resources))])  # fmt: skip
     pdf.data_table(["Career field", "Before", "Added", "Now"], rows, [80, 24, 24, 24],
                    align=["L", "C", "C", "C"])  # fmt: skip
     pdf.para(
-        "The provider-by-provider evidence (live links, licence pages, metadata and "
-        "translations) is in the project repository: reports/OER expansion verification.md."
+        "The provider-by-provider evidence for the first expansion (live links, licence pages, "
+        "metadata and translations) is in the project repository: "
+        "reports/OER expansion verification.md."
     )
 
     # ---------------------------------------------------------------- appendix
