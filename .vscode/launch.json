@@ -15,9 +15,18 @@
             "justMyCode": true
         },
         {
+            // An ordinary Chrome window: use this one to sign in with Google.
+            "type": "node-terminal",
+            "request": "launch",
+            "name": "Open the site in Chrome",
+            "command": "start chrome http://localhost:8000"
+        },
+        {
+            // VS Code controls this Chrome window, so Google refuses to sign in here
+            // ("This browser or app may not be secure"). Everything else works.
             "type": "chrome",
             "request": "launch",
-            "name": "Launch Chrome against localhost",
+            "name": "Debug in Chrome (Google sign-in is blocked here)",
             "url": "http://localhost:8000",
             "webRoot": "${workspaceFolder}"
         }

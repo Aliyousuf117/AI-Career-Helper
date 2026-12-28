@@ -105,6 +105,12 @@ async def test_google_busy_times_appear_once(auth_client, db, google):
     assert page.count("Busy in Google Calendar</span>") == 1 and "10:00–11:00" in page
 
 
+def _no_calendar_message(page: str) -> None:
+    """Removed on request: "Couldn't read your Google Calendar". Nor may it claim to be synced."""
+    assert "Couldn't read" not in page and "Couldn't check" not in page
+    assert "Synced with Google Calendar" not in page
+
+
 async def test_google_errors_do_not_break_the_page(auth_client, db, google):
     await connect_google(db)
 
@@ -113,7 +119,10 @@ async def test_google_errors_do_not_break_the_page(auth_client, db, google):
 
     google.busy = busy
     page = await auth_client.get("/schedule")
-    assert page.status_code == 200 and "Couldn't read Google Calendar" in page.text
+    assert page.status_code == 200 and "Reconnect Google to continue" not in page.text
+    _no_calendar_message(page.text)
+    # The saved permission no longer works, so the page offers the usual connect button.
+    assert "Connect Google Calendar" in page.text and "Connected. Events" not in page.text
 
 
 @pytest.fixture
@@ -172,18 +181,21 @@ async def test_schedule_opens_when_google_cannot_be_reached(auth_client, db, goo
     google_api["answer"] = answer
     await _connected(db, timedelta(hours=-1))  # the renewal itself fails
     page = await auth_client.get("/schedule")
-    assert page.status_code == 200 and "Couldn't read Google Calendar" in page.text
+    assert page.status_code == 200
+    _no_calendar_message(page.text)
 
 
-async def test_calendar_api_switched_off_is_explained(auth_client, db, google_api):
+async def test_calendar_api_switched_off_is_logged_not_shown(auth_client, db, google_api, caplog):
     google_api["answer"] = lambda request: httpx.Response(
         403, json={"error": {"errors": [{"reason": "accessNotConfigured"}]}}
     )
     await _connected(db, timedelta(hours=1))
     page = await auth_client.get("/schedule")
-    assert page.status_code == 200 and "switched on for this site yet" in page.text
+    assert page.status_code == 200 and "switched on for this site yet" not in page.text
+    _no_calendar_message(page.text)
+    assert "switched on for this site yet" in caplog.text  # the reason is in the server log
     await auth_client.get("/lang/ar")
-    assert "لم يُفعَّل تقويم Google لهذا الموقع بعد" in (await auth_client.get("/schedule")).text
+    assert "لم يُفعَّل تقويم Google" not in (await auth_client.get("/schedule")).text
 
 
 async def test_dashboard_offers_to_connect_google_calendar(auth_client, db, monkeypatch):

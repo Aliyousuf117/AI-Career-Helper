@@ -29,17 +29,21 @@ python -m scripts.seed --demo
 uvicorn app.main:app
 ```
 
-Log in as `demo@example.com` / `demo12345`, or register live in step 1.
+Log in as `demo@example.com` / `demo12345`, or register live in step 1. Either way the four setup steps
+come before the dashboard.
 
-> The Career section and the coach are switched off on the site for now. Steps 8 to 12 and the coach in
-> step 2 need `CAREER_ENABLED=true` and `COACH_ENABLED=true` in `.env`; without them, end after step 7
-> and show **Learn > Open library** (filter by career field, then by Arabic).
+> On the site for now, only **Jobs**, **Applications** and **CV** are open in the Career section, and the
+> coach is hidden. The **LinkedIn profile** part of step 8, steps 10 and 12, the **Outreach** half of
+> step 11 and the coach in step 2 need `CAREER_OPEN=all` and `COACH_ENABLED=true` in `.env`. Without
+> them, show only the **CV** in step 8, do step 9, open the saved job with **Track this job** for the
+> **Applications** half of step 11, and close with **Learn > Open library** (filter by career field,
+> then by Arabic).
 
 ## The demo
 
 | # | Time | Do | Say |
 |---|---|---|---|
-| 1 | 1 min | Landing page → **Create account** (tick consent). | Personal career coach; AI suggests, the user decides; nothing external without approval. |
+| 1 | 1 min | Landing page → **Create account** (tick consent), then the four setup steps (or **Skip for now**). | Personal career coach; AI suggests, the user decides; nothing external without approval. |
 | 2 | 1 min | **Edit profile**: job seeker, target role *Python developer*, 6 h/week, goal date in 6 months. **[key]** Or say it to the **Coach**. | The profile drives everything that follows. |
 | 3 | 2 min | **Level check**: answer a few right, a few wrong, one *I'm not sure*. Show the result page. | Adaptive: harder after a right answer. Scoring is deterministic; answers never reach the browser early. |
 | 4 | 2 min | **Roadmap**: Python Developer, 6 h → **Build my roadmap**. Show gap table, readiness, three stages, week plan, goal-date warning. | Structure and hours are computed, not guessed by the AI. The AI (with a key) only writes the wording. |

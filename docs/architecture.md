@@ -152,10 +152,13 @@ How the important things are represented:
   (272 resources). The library knows the 30 taxonomy skills and 38 of its own, which the same file
   lists and groups into 20 career fields; the 38 stay out of setup, the level check, roadmaps and job
   matching. Each entry records how it was checked (`link_method`: direct, archive or remote).
-- **Sections switched off.** `CAREER_ENABLED` and `COACH_ENABLED` are off. The Career routers share one
-  guard (`core/deps.py: career_open`): pages go to `/career`, which shows only the "in future
-  development" message, and the API answers 404. The coach's widget and endpoints are closed the same
-  way. Data already saved stays untouched.
+- **Sections not open yet.** The Career section has six parts (`core/config.py: CAREER_PARTS`), each with
+  its own router. `CAREER_OPEN` lists the open ones, now `jobs,applications,cv`. The others go through one
+  guard (`core/deps.py: career_part`): their pages lead to `/career/{part}`, which shows only the "in
+  future development" message, and their API answers 404. LinkedIn profile (`CAREER_HIDDEN`) isn't
+  mentioned at all and its pages answer 404 until it is opened. Requests waiting for approval and reminders
+  that belong to a closed part are hidden, and the open pages don't offer its actions. The coach is off
+  (`COACH_ENABLED`): its widget is hidden and its endpoints are closed. Data already saved stays untouched.
 - **Learning progress.** A `roadmap` has three `stages` (foundations, building skills, professional)
   with `skill_targets`, a week-by-week plan and status *locked / active / completed*. Passing the
   stage check (`quizzes`, `quiz_attempts`) completes the stage and unlocks the next.

@@ -33,5 +33,5 @@
     <button type="submit" class="btn-primary">{{ _("Save changes") }}</button>
   </form>
 </div>
-<form method="post" action="/cv/{{ v.id }}/delete" class="mt-6" onsubmit="return confirm('Delete this saved CV version?')"><button type="submit" class="text-sm text-rose-600 hover:underline">{{ _("Delete this version") }}</button></form>
+<form method="post" action="/cv/{{ v.id }}/delete" class="mt-6" data-confirm="{{ _("Delete this saved CV version?") }}" onsubmit="return confirm(this.dataset.confirm)"><button type="submit" class="text-sm text-rose-600 hover:underline">{{ _("Delete this version") }}</button></form>
 {% endblock %}

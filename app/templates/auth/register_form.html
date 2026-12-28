@@ -1,5 +1,5 @@
 <form id="register-form" hx-post="/auth/register" hx-target="#register-form" hx-swap="outerHTML" method="post" action="/auth/register" class="space-y-4">
-  {% if error %}<p class="alert-error">{{ error | t }}</p>{% endif %}
+  {% if error %}<p class="alert-error" role="alert">{{ error | t }}</p>{% endif %}
   <div>
     <label class="label" for="full_name">{{ _("Full name") }}</label>
     <input class="input" id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ form.full_name or '' }}">

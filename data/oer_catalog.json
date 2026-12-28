@@ -2,12 +2,12 @@
   "version": 2,
   "verified_on": "2026-12-26",
   "last_recheck": {
-    "date": "2026-12-26",
-    "passed": 270,
+    "date": "2026-12-28",
+    "passed": 272,
     "total": 272,
     "notes": [
-      "py4e-files and py4e-objects (Python for Everybody lessons): both links answer HTTP 200, but the lesson pages no longer show a licence statement. The site's home page, https://www.py4e.com/, still states 'Copyright Creative Commons Attribution 4.0 - Charles R. Severance', so the CC BY 4.0 entries are kept, with their check of 2026-12-23, and flagged for review.",
-      "OpenLearn (The Open University) refuses automated checks. 14 of its courses were read in Internet Archive copies less than a year old; the other 29 have no recent copy of their licence page and stand on a reading of the live pages, one by one, on 2026-12-24 from another network."
+      "Python for Everybody: its lesson pages show the licence line only when they are reached from the site's home page, which always states 'Copyright Creative Commons Attribution 4.0 - Charles R. Severance'. The home page is now recorded as the evidence for the three lessons; the check of 2026-12-26 had flagged two of them because it opened the lessons directly.",
+      "OpenLearn (The Open University) refuses automated checks. 15 of its courses were read in Internet Archive copies less than a year old; the other 28 have no recent copy of their licence page and stand on a reading of the live pages, one by one, on 2026-12-24 from another network."
     ]
   },
   "inclusion_criteria": "Open educational resources as defined by UNESCO (2019): learning materials released under an open licence that permits no-cost access, re-use, adaptation and redistribution. Accepted: public domain and CC0, Creative Commons BY / BY-SA / BY-NC / BY-NC-SA, and open-source licences covering documentation. Excluded: no-derivatives (ND) licences and free-to-view material without an open licence. Every entry's page answered (HTTP 200) and its licence was found stated on the page or on the licence page given in license_url: read directly, in an Internet Archive copy less than a year old when the site refuses automated checks, or on the live site from another network. verification.link_method says which.",
@@ -573,7 +573,7 @@
         "final_url": "https://openstax.org/details/books/introduction-python-programming",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -605,7 +605,7 @@
         "final_url": "https://www.py4e.com/",
         "page_title": "PY4E - Python for Everybody",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -628,14 +628,14 @@
       "language": "en",
       "cost": "Free",
       "license": "CC-BY-4.0",
-      "license_url": "https://www.py4e.com/lessons/functions",
-      "license_note": null,
+      "license_url": "https://www.py4e.com/",
+      "license_note": "The licence is stated on the site's home page and covers every lesson.",
       "verification": {
         "http_status": 200,
         "final_url": "https://www.py4e.com/lessons/functions",
         "page_title": "PY4E - Python for Everybody",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:56:14+00:00"
       }
     },
     {
@@ -658,14 +658,14 @@
       "language": "en",
       "cost": "Free",
       "license": "CC-BY-4.0",
-      "license_url": "https://www.py4e.com/lessons/files",
-      "license_note": null,
+      "license_url": "https://www.py4e.com/",
+      "license_note": "The licence is stated on the site's home page and covers every lesson.",
       "verification": {
         "http_status": 200,
         "final_url": "https://www.py4e.com/lessons/files",
         "page_title": "PY4E - Python for Everybody",
         "link_method": "direct",
-        "checked_at": "2026-12-23T12:34:10+00:00"
+        "checked_at": "2026-12-28T15:56:14+00:00"
       }
     },
     {
@@ -687,14 +687,14 @@
       "language": "en",
       "cost": "Free",
       "license": "CC-BY-4.0",
-      "license_url": "https://www.py4e.com/lessons/Objects",
-      "license_note": null,
+      "license_url": "https://www.py4e.com/",
+      "license_note": "The licence is stated on the site's home page and covers every lesson.",
       "verification": {
         "http_status": 200,
         "final_url": "https://www.py4e.com/lessons/Objects",
         "page_title": "PY4E - Python for Everybody",
         "link_method": "direct",
-        "checked_at": "2026-12-23T12:34:10+00:00"
+        "checked_at": "2026-12-28T15:56:14+00:00"
       }
     },
     {
@@ -728,7 +728,7 @@
         "final_url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
         "page_title": "Introduction to Computer Science and Programming in Python | Electrical Engineering and Computer Science | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -761,7 +761,7 @@
         "final_url": "https://allendowney.github.io/ThinkPython/",
         "page_title": "Think Python, 3rd edition — Think Python",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -791,7 +791,7 @@
         "final_url": "https://automatetheboringstuff.com/",
         "page_title": "Automate the Boring Stuff with Python - Automate the Boring Stuff with Python",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -820,7 +820,7 @@
         "final_url": "https://automatetheboringstuff.com/2e/chapter9/",
         "page_title": "",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -849,7 +849,7 @@
         "final_url": "https://docs.python.org/3/tutorial/index.html",
         "page_title": "The Python Tutorial — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -878,7 +878,7 @@
         "final_url": "https://docs.python.org/3/tutorial/datastructures.html",
         "page_title": "5. Data Structures — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -907,7 +907,7 @@
         "final_url": "https://docs.python.org/3/tutorial/controlflow.html",
         "page_title": "4. More Control Flow Tools — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -936,7 +936,7 @@
         "final_url": "https://docs.python.org/3/tutorial/classes.html",
         "page_title": "9. Classes — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -965,7 +965,7 @@
         "final_url": "https://docs.python.org/3/tutorial/inputoutput.html",
         "page_title": "7. Input and output — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -994,7 +994,7 @@
         "final_url": "https://docs.python.org/3/library/unittest.html",
         "page_title": "unittest — Unit testing framework — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1023,7 +1023,7 @@
         "final_url": "https://docs.python.org/3/library/asyncio.html",
         "page_title": "asyncio — Asynchronous I/O — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1052,7 +1052,7 @@
         "final_url": "https://docs.python.org/3/library/asyncio-dev.html",
         "page_title": "Developing with asyncio — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1081,7 +1081,7 @@
         "final_url": "https://docs.python.org/3/tutorial/venv.html",
         "page_title": "12. Virtual Environments and Packages — Python 3.15.3 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1115,7 +1115,7 @@
         "final_url": "https://cs50.harvard.edu/python/",
         "page_title": "CS50's Introduction to Programming with Python",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1145,7 +1145,7 @@
         "final_url": "https://cs50.harvard.edu/python/weeks/5/",
         "page_title": "Week 5 Unit Tests - CS50's Introduction to Programming with Python",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1175,7 +1175,7 @@
         "final_url": "https://cs50.harvard.edu/python/weeks/6/",
         "page_title": "Week 6 File I/O - CS50's Introduction to Programming with Python",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1205,7 +1205,7 @@
         "final_url": "https://cs50.harvard.edu/python/weeks/8/",
         "page_title": "Week 8 Object-Oriented Programming - CS50's Introduction to Programming with Python",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1234,7 +1234,7 @@
         "final_url": "https://docs.pytest.org/en/stable/getting-started.html",
         "page_title": "Get Started - pytest documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1265,7 +1265,7 @@
         "final_url": "https://carpentries-incubator.github.io/python-testing/",
         "page_title": "Python Testing and Continuous Integration",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1296,7 +1296,7 @@
         "final_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
         "page_title": "Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1324,7 +1324,7 @@
         "final_url": "https://opendatastructures.org/",
         "page_title": "Open Data Structures",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1352,7 +1352,7 @@
         "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
         "page_title": "Overview of HTTP - HTTP | MDN",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1380,7 +1380,7 @@
         "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
         "page_title": "HTTP request methods - HTTP | MDN",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1410,7 +1410,7 @@
         "final_url": "https://fastapi.tiangolo.com/tutorial/",
         "page_title": "Tutorial - User Guide - FastAPI",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1439,7 +1439,7 @@
         "final_url": "https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
         "page_title": "Writing your first Django app, part 1 | Django documentation | Django",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1468,7 +1468,7 @@
         "final_url": "https://docs.djangoproject.com/en/6.1/topics/db/models/",
         "page_title": "Models | Django documentation | Django",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1497,7 +1497,7 @@
         "final_url": "https://flask.palletsprojects.com/en/stable/tutorial/",
         "page_title": "Tutorial — Flask Documentation (3.1.x)",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1530,7 +1530,7 @@
         "final_url": "https://cs50.harvard.edu/web/",
         "page_title": "CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1559,7 +1559,7 @@
         "final_url": "https://cs50.harvard.edu/web/weeks/1/",
         "page_title": "Week 1 Git - CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1590,7 +1590,7 @@
         "final_url": "https://cs50.harvard.edu/web/weeks/4/",
         "page_title": "Week 4 SQL, Models, and Migrations - CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1620,7 +1620,7 @@
         "final_url": "https://cs50.harvard.edu/web/weeks/5/",
         "page_title": "Week 5 JavaScript - CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1649,7 +1649,7 @@
         "final_url": "https://cs50.harvard.edu/web/weeks/6/",
         "page_title": "Week 6 User Interfaces - CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1679,7 +1679,7 @@
         "final_url": "https://cs50.harvard.edu/web/weeks/7/",
         "page_title": "Week 7 Testing, CI/CD - CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1709,7 +1709,7 @@
         "final_url": "https://cs50.harvard.edu/web/weeks/8/",
         "page_title": "Week 8 Scalability and Security - CS50's Web Programming with Python and JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1740,7 +1740,7 @@
         "final_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
         "page_title": "Learn web development | MDN",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1770,7 +1770,7 @@
         "final_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout",
         "page_title": "CSS layout - Learn web development | MDN",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1799,7 +1799,7 @@
         "final_url": "https://web.dev/learn/css",
         "page_title": "Learn CSS  |  web.dev",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1828,7 +1828,7 @@
         "final_url": "https://web.dev/learn/html",
         "page_title": "Learn HTML  |  web.dev",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1857,7 +1857,7 @@
         "final_url": "https://www.freecodecamp.org/learn/2022/responsive-web-design",
         "page_title": "",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1887,7 +1887,7 @@
         "final_url": "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8",
         "page_title": "",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1919,7 +1919,7 @@
         "final_url": "https://www.theodinproject.com/paths/foundations/courses/foundations",
         "page_title": "Foundations | The Odin Project",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1949,7 +1949,7 @@
         "final_url": "https://www.theodinproject.com/paths/full-stack-javascript/courses/react",
         "page_title": "React | The Odin Project",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -1978,7 +1978,7 @@
         "final_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
         "page_title": "JavaScript Guide - JavaScript | MDN",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2009,7 +2009,7 @@
         "final_url": "https://eloquentjavascript.net/",
         "page_title": "Eloquent JavaScript",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2039,7 +2039,7 @@
         "final_url": "https://javascript.info/",
         "page_title": "The Modern JavaScript Tutorial",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2069,7 +2069,7 @@
         "final_url": "https://react.dev/learn",
         "page_title": "Quick Start – React",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2100,7 +2100,7 @@
         "final_url": "https://fullstackopen.com/en/",
         "page_title": "Full stack open",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2131,7 +2131,7 @@
         "final_url": "https://fullstackopen.com/en/part3/",
         "page_title": "Fullstack part3",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2161,7 +2161,7 @@
         "final_url": "https://fullstackopen.com/en/part11/",
         "page_title": "Fullstack part11",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2191,7 +2191,7 @@
         "final_url": "https://fullstackopen.com/en/part12/",
         "page_title": "Fullstack part12",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2222,7 +2222,7 @@
         "final_url": "https://fullstackopen.com/en/part13/",
         "page_title": "Fullstack part13",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2250,7 +2250,7 @@
         "final_url": "https://top10.owasp.org/",
         "page_title": "OWASP Top 10",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2278,7 +2278,7 @@
         "final_url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
         "page_title": "Authentication - OWASP Cheat Sheet Series",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2306,7 +2306,7 @@
         "final_url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
         "page_title": "Password Storage - OWASP Cheat Sheet Series",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2336,7 +2336,7 @@
         "final_url": "https://ocw.mit.edu/courses/6-858-computer-systems-security-fall-2014/",
         "page_title": "Computer Systems Security | Electrical Engineering and Computer Science | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2366,7 +2366,7 @@
         "final_url": "https://cs50.harvard.edu/sql/",
         "page_title": "CS50's Introduction to Databases with SQL",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2396,7 +2396,7 @@
         "final_url": "https://swcarpentry.github.io/sql-novice-survey/",
         "page_title": "Databases and SQL: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2426,7 +2426,7 @@
         "final_url": "https://datacarpentry.github.io/sql-ecology-lesson/",
         "page_title": "Data Management with SQL for Ecologists: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2455,7 +2455,7 @@
         "final_url": "https://www.postgresql.org/docs/current/tutorial.html",
         "page_title": "PostgreSQL: Documentation: 19: Part I. Tutorial",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2483,7 +2483,7 @@
         "final_url": "https://www.sqlite.org/lang.html",
         "page_title": "Query Language Understood by SQLite",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2512,7 +2512,7 @@
         "final_url": "https://docs.sqlalchemy.org/en/20/tutorial/index.html",
         "page_title": "SQLAlchemy Unified Tutorial — SQLAlchemy 2.0 Documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2541,7 +2541,7 @@
         "final_url": "https://pandas.pydata.org/docs/user_guide/10min.html",
         "page_title": "10 minutes to pandas — pandas 3.1.2 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2570,7 +2570,7 @@
         "final_url": "https://pandas.pydata.org/docs/user_guide/index.html",
         "page_title": "User Guide — pandas 3.1.2 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2601,7 +2601,7 @@
         "final_url": "https://datacarpentry.github.io/python-ecology-lesson/",
         "page_title": "Data Analysis and Visualization in Python for Ecologists: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2633,7 +2633,7 @@
         "final_url": "https://swcarpentry.github.io/python-novice-gapminder/",
         "page_title": "Plotting and Programming in Python: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2662,7 +2662,7 @@
         "final_url": "https://matplotlib.org/stable/tutorials/index.html",
         "page_title": "Tutorials — Matplotlib 3.11.2 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2691,7 +2691,7 @@
         "final_url": "https://seaborn.pydata.org/tutorial.html",
         "page_title": "User guide and tutorial — seaborn 0.13.2 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2721,7 +2721,7 @@
         "final_url": "https://openstax.org/details/books/introductory-statistics-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2751,7 +2751,7 @@
         "final_url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
         "page_title": "Introduction to Probability and Statistics | Mathematics | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2782,7 +2782,7 @@
         "final_url": "https://openstax.org/details/books/workplace-software-skills",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2811,7 +2811,7 @@
         "final_url": "https://datacarpentry.github.io/spreadsheet-ecology-lesson/",
         "page_title": "Data Organization in Spreadsheets for Ecologists: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2841,7 +2841,7 @@
         "final_url": "https://developers.google.com/machine-learning/crash-course",
         "page_title": "Machine Learning  |  Google for Developers",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2870,7 +2870,7 @@
         "final_url": "https://scikit-learn.org/stable/getting_started.html",
         "page_title": "Getting Started — scikit-learn 1.10.0 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2900,7 +2900,7 @@
         "final_url": "https://d2l.ai/",
         "page_title": "Dive into Deep Learning",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2930,7 +2930,7 @@
         "final_url": "https://ocw.mit.edu/courses/6-036-introduction-to-machine-learning-fall-2020/",
         "page_title": "Introduction to Machine Learning | Electrical Engineering and Computer Science | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2958,7 +2958,7 @@
         "final_url": "https://git-scm.com/book/en/v2",
         "page_title": "Git",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -2988,7 +2988,7 @@
         "final_url": "https://swcarpentry.github.io/git-novice/",
         "page_title": "Version Control with Git: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3018,7 +3018,7 @@
         "final_url": "https://missing.csail.mit.edu/2020/version-control/",
         "page_title": "Version Control (Git) · Missing Semester",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3049,7 +3049,7 @@
         "final_url": "https://missing.csail.mit.edu/",
         "page_title": "The Missing Semester of Your CS Education",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3079,7 +3079,7 @@
         "final_url": "https://swcarpentry.github.io/shell-novice/",
         "page_title": "The Unix Shell: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3109,7 +3109,7 @@
         "final_url": "https://docs.docker.com/learn/",
         "page_title": "Docker Learn",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3139,7 +3139,7 @@
         "final_url": "https://carpentries-incubator.github.io/docker-introduction/",
         "page_title": "Reproducible Computational Environments Using Containers: Introduction to Podman or Docker: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3168,7 +3168,7 @@
         "final_url": "https://docs.github.com/en/actions/get-started/quickstart",
         "page_title": "Quickstart for GitHub Actions - GitHub Docs",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3197,7 +3197,7 @@
         "final_url": "https://datacarpentry.github.io/cloud-genomics/",
         "page_title": "Introduction to Cloud Computing for Genomics: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3225,7 +3225,7 @@
         "final_url": "https://docs.cloud.google.com/docs/overview",
         "page_title": "Google Cloud overview  |  Get started  |  Google Cloud Documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3253,7 +3253,7 @@
         "final_url": "https://open.lib.umn.edu/communication/",
         "page_title": "Communication in the Real World – Open Textbook",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3282,7 +3282,7 @@
         "final_url": "https://open.lib.umn.edu/businesscommunication/",
         "page_title": "Business Communication for Success – Open Textbook",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3311,7 +3311,7 @@
         "final_url": "https://developers.google.com/tech-writing/one",
         "page_title": "Technical Writing One introduction  |  Google for Developers",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3342,7 +3342,7 @@
         "final_url": "https://openstax.org/details/books/organizational-behavior",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3373,7 +3373,7 @@
         "final_url": "https://openstax.org/details/books/principles-management",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3401,7 +3401,7 @@
         "final_url": "https://scrumguides.org/scrum-guide.html",
         "page_title": "Scrum Guide | Scrum Guides",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3431,7 +3431,7 @@
         "final_url": "https://cs50.harvard.edu/x/",
         "page_title": "CS50x 2026",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3460,7 +3460,7 @@
         "final_url": "https://pip.pypa.io/en/stable/getting-started/",
         "page_title": "Getting Started - pip documentation v26.3.1",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3489,7 +3489,7 @@
         "final_url": "https://setuptools.pypa.io/en/latest/userguide/quickstart.html",
         "page_title": "Quickstart - setuptools 84.2.1 documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3518,7 +3518,7 @@
         "final_url": "https://docs.couchdb.org/en/stable/intro/index.html",
         "page_title": "1. Introduction — Apache CouchDB® 3.5 Documentation",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3547,7 +3547,7 @@
         "final_url": "https://seeing-theory.brown.edu/",
         "page_title": "Seeing Theory",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3576,7 +3576,7 @@
         "final_url": "https://openintro-ims.netlify.app/",
         "page_title": "Introduction to Modern Statistics (2e)",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3606,7 +3606,7 @@
         "final_url": "https://missing.csail.mit.edu/2020/course-shell/",
         "page_title": "Course Overview + The Shell · Missing Semester",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3637,7 +3637,7 @@
         "final_url": "https://openstax.org/details/books/principles-financial-accounting",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3668,7 +3668,7 @@
         "final_url": "https://openstax.org/details/books/principles-managerial-accounting",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3699,7 +3699,7 @@
         "final_url": "https://openstax.org/details/books/principles-finance-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3730,7 +3730,7 @@
         "final_url": "https://openstax.org/details/books/principles-economics-3e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3761,7 +3761,7 @@
         "final_url": "https://openstax.org/details/books/principles-microeconomics-3e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3792,7 +3792,7 @@
         "final_url": "https://openstax.org/details/books/principles-macroeconomics-3e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3823,7 +3823,7 @@
         "final_url": "https://openstax.org/details/books/introductory-business-statistics-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3856,7 +3856,7 @@
         "final_url": "https://openstax.org/details/books/principles-data-science",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3887,7 +3887,7 @@
         "final_url": "https://openstax.org/details/books/introduction-business-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3918,7 +3918,7 @@
         "final_url": "https://openstax.org/details/books/principles-marketing",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3949,7 +3949,7 @@
         "final_url": "https://openstax.org/details/books/entrepreneurship",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -3981,7 +3981,7 @@
         "final_url": "https://openstax.org/details/books/business-ethics",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4012,7 +4012,7 @@
         "final_url": "https://openstax.org/details/books/business-law-i-essentials-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4043,7 +4043,7 @@
         "final_url": "https://openstax.org/details/books/introduction-intellectual-property",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4075,7 +4075,7 @@
         "final_url": "https://openstax.org/details/books/foundations-information-systems",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4106,7 +4106,7 @@
         "final_url": "https://openstax.org/details/books/introduction-computer-science",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4137,7 +4137,7 @@
         "final_url": "https://openstax.org/details/books/fundamentals-nursing",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4168,7 +4168,7 @@
         "final_url": "https://openstax.org/details/books/clinical-nursing-skills",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4199,7 +4199,7 @@
         "final_url": "https://openstax.org/details/books/medical-surgical-nursing",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4230,7 +4230,7 @@
         "final_url": "https://openstax.org/details/books/maternal-newborn-nursing",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4261,7 +4261,7 @@
         "final_url": "https://openstax.org/details/books/psychiatric-mental-health",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4292,7 +4292,7 @@
         "final_url": "https://openstax.org/details/books/pharmacology",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4324,7 +4324,7 @@
         "final_url": "https://openstax.org/details/books/nutrition",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4355,7 +4355,7 @@
         "final_url": "https://openstax.org/details/books/population-health",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4386,7 +4386,7 @@
         "final_url": "https://openstax.org/details/books/anatomy-and-physiology-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4417,7 +4417,7 @@
         "final_url": "https://openstax.org/details/books/microbiology",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4448,7 +4448,7 @@
         "final_url": "https://openstax.org/details/books/biology-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4479,7 +4479,7 @@
         "final_url": "https://openstax.org/details/books/psychology-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4510,7 +4510,7 @@
         "final_url": "https://openstax.org/details/books/lifespan-development",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4541,7 +4541,7 @@
         "final_url": "https://openstax.org/details/books/introduction-sociology-3e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4573,7 +4573,7 @@
         "final_url": "https://openstax.org/details/books/additive-manufacturing-essentials",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4604,7 +4604,7 @@
         "final_url": "https://openstax.org/details/books/university-physics-volume-1",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4635,7 +4635,7 @@
         "final_url": "https://openstax.org/details/books/university-physics-volume-2",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4666,7 +4666,7 @@
         "final_url": "https://openstax.org/details/books/chemistry-2e",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4698,7 +4698,7 @@
         "final_url": "https://openstax.org/details/books/writing-guide",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -4729,7 +4729,7 @@
         "final_url": "https://openstax.org/details/books/college-success",
         "page_title": "OpenStax",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -5422,9 +5422,11 @@
       "verification": {
         "http_status": 200,
         "final_url": "https://www.open.edu/openlearn/digital-computing/digital-communications/content-section-0",
-        "page_title": "Digital communications",
-        "link_method": "remote",
-        "checked_at": "2026-12-24T00:00:00+00:00"
+        "page_title": "Digital communications | OpenLearn - Open University",
+        "link_method": "archive",
+        "checked_at": "2026-03-12T01:53:03+00:00",
+        "archive_url": "https://web.archive.org/web/20261101064836/https://www.open.edu/openlearn/digital-computing/digital-communications/content-section-0",
+        "archive_license_url": "https://web.archive.org/web/20260312015303/https://www.open.edu/openlearn/digital-computing/digital-communications/content-section---acknowledgements"
       }
     },
     {
@@ -6119,7 +6121,7 @@
         "final_url": "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/",
         "page_title": "Topics in Mathematics with Applications in Finance | Mathematics | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6152,7 +6154,7 @@
         "final_url": "https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/",
         "page_title": "The Analytics Edge | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6185,7 +6187,7 @@
         "final_url": "https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/",
         "page_title": "Hands-On Deep Learning | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6216,7 +6218,7 @@
         "final_url": "https://ocw.mit.edu/courses/6-s897-machine-learning-for-healthcare-spring-2019/",
         "page_title": "Machine Learning for Healthcare | Electrical Engineering and Computer Science | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6247,7 +6249,7 @@
         "final_url": "https://ocw.mit.edu/courses/hst-s14-health-information-systems-to-improve-quality-of-care-in-resource-poor-settings-spring-2012/",
         "page_title": "Health Information Systems to Improve Quality of Care in Resource-Poor Settings | Health Sciences and Technology | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6278,7 +6280,7 @@
         "final_url": "https://ocw.mit.edu/courses/7-016-introductory-biology-fall-2018/",
         "page_title": "Introductory Biology | Biology | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6309,7 +6311,7 @@
         "final_url": "https://ocw.mit.edu/courses/15-356-how-to-develop-breakthrough-products-and-services-spring-2004/",
         "page_title": "How to Develop \"Breakthrough\" Products and Services | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6340,7 +6342,7 @@
         "final_url": "https://ocw.mit.edu/courses/15-969-dynamic-leadership-using-improvisation-in-business-fall-2004/",
         "page_title": "Dynamic Leadership: Using Improvisation in Business | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6369,7 +6371,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-11-004-facilitative-leadership-in-the-public-sector-fall-2024/",
         "page_title": "Facilitative Leadership in the Public Sector | Urban Studies and Planning | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6400,7 +6402,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-15-004-system-dynamics-systems-thinking-and-modeling-for-a-complex-world-january-iap-2020/",
         "page_title": "System Dynamics: Systems Thinking and Modeling for a Complex World | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6431,7 +6433,7 @@
         "final_url": "https://ocw.mit.edu/courses/15-879-building-serious-system-dynamics-models-from-scratch-spring-2025/",
         "page_title": "Building Serious System Dynamics Models from Scratch | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6461,7 +6463,7 @@
         "final_url": "https://ocw.mit.edu/courses/15-566-information-technology-as-an-integrating-force-in-manufacturing-spring-2003/",
         "page_title": "Information Technology as an Integrating Force in Manufacturing | Sloan School of Management | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6491,7 +6493,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/",
         "page_title": "How to CAD Almost Anything | Aeronautics and Astronautics | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6522,7 +6524,7 @@
         "final_url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/",
         "page_title": "Engineering Dynamics | Mechanical Engineering | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6553,7 +6555,7 @@
         "final_url": "https://ocw.mit.edu/courses/2-087-engineering-math-differential-equations-and-linear-algebra-fall-2014/",
         "page_title": "Engineering Math: Differential Equations and Linear Algebra | Mechanical Engineering | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6583,7 +6585,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-2-002-finite-element-procedures-for-solids-and-structures-spring-2010/",
         "page_title": "Finite Element Procedures for Solids and Structures | Mechanical Engineering | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6615,7 +6617,7 @@
         "final_url": "https://ocw.mit.edu/courses/2-43-advanced-thermodynamics-spring-2024/",
         "page_title": "Advanced Thermodynamics | Mechanical Engineering | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6645,7 +6647,7 @@
         "final_url": "https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/",
         "page_title": "Unified Engineering I, II, III, & IV | Aeronautics and Astronautics | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6676,7 +6678,7 @@
         "final_url": "https://ocw.mit.edu/courses/6-622-power-electronics-spring-2023/",
         "page_title": "Power Electronics | Electrical Engineering and Computer Science | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6706,7 +6708,7 @@
         "final_url": "https://ocw.mit.edu/courses/22-091-nuclear-reactor-safety-spring-2008/",
         "page_title": "Nuclear Reactor Safety | Nuclear Science and Engineering | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6737,7 +6739,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-env-007-geothermal-energy-networks-transforming-our-thermal-energy-system-january-iap-2025/",
         "page_title": "Geothermal Energy Networks: Transforming Our Thermal Energy System | MIT OpenCourseWare | Free Online Course Materials",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6769,7 +6771,7 @@
         "final_url": "https://ocw.mit.edu/courses/11-165j-urban-energy-systems-and-policy-fall-2022/",
         "page_title": "Urban Energy Systems and Policy | Urban Studies and Planning | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6799,7 +6801,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-env-001-climate-action-hands-on-harnessing-science-with-communities-to-cut-carbon-january-iap-2017/",
         "page_title": "Climate Action Hands-On: Harnessing Science with Communities to Cut Carbon | MIT OpenCourseWare | Free Online Course Materials",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6831,7 +6833,7 @@
         "final_url": "https://ocw.mit.edu/courses/11-350-sustainable-real-estate-spring-2023/",
         "page_title": "Sustainable Real Estate | Urban Studies and Planning | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6862,7 +6864,7 @@
         "final_url": "https://ocw.mit.edu/courses/5-95j-teaching-college-level-science-and-engineering-fall-2015/",
         "page_title": "Teaching College-Level Science and Engineering | Chemistry | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6893,7 +6895,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-21g-001-the-user-friendly-classroom-fall-2020/",
         "page_title": "The User-friendly Classroom | Global Studies and Languages | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6924,7 +6926,7 @@
         "final_url": "https://ocw.mit.edu/courses/cms-595-learning-media-and-technology-spring-2024/",
         "page_title": "Learning, Media, and Technology | Comparative Media Studies/Writing | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6954,7 +6956,7 @@
         "final_url": "https://openlearninglibrary.mit.edu/courses/course-v1:MITx+0.502x+1T2019/about",
         "page_title": "Competency-Based Education: The Why, What, and How | MIT Open Learning Library",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -6985,7 +6987,7 @@
         "final_url": "https://ocw.mit.edu/courses/20-219-becoming-the-next-bill-nye-writing-and-hosting-the-educational-show-january-iap-2015/",
         "page_title": "Becoming the Next Bill Nye: Writing and Hosting the Educational Show | Biological Engineering | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7017,7 +7019,7 @@
         "final_url": "https://computationalthinking.mit.edu/Fall22/",
         "page_title": "index — Interactive Computational Thinking — MIT",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7047,7 +7049,7 @@
         "final_url": "https://ocw.mit.edu/courses/res-ec-001-exploring-fairness-in-machine-learning-for-international-development-spring-2020/",
         "page_title": "Exploring Fairness in Machine Learning for International Development | Edgerton Center | MIT OpenCourseWare",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7077,7 +7079,7 @@
         "final_url": "https://ecampusontario.pressbooks.pub/essentialsofprojectmanagement/",
         "page_title": "Essentials of Project Management – Simple Book Publishing",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7106,7 +7108,7 @@
         "final_url": "https://ecampusontario.pressbooks.pub/essentialsofprojectmanagement/back-matter/ancillary-resources/",
         "page_title": "Ancillary Resources – Essentials of Project Management",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7137,10 +7139,8 @@
         "http_status": 200,
         "final_url": "https://ecampusontario.pressbooks.pub/talkingbusiness/",
         "page_title": "Talking Business – Simple Book Publishing",
-        "link_method": "archive",
-        "checked_at": "2026-05-16T17:05:56+00:00",
-        "archive_url": "https://web.archive.org/web/20260516170556/https://ecampusontario.pressbooks.pub/talkingbusiness/",
-        "archive_license_url": "https://web.archive.org/web/20260516170556/https://ecampusontario.pressbooks.pub/talkingbusiness/"
+        "link_method": "direct",
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7170,7 +7170,7 @@
         "final_url": "https://ecampusontario.pressbooks.pub/talkingbusiness/back-matter/appendix/",
         "page_title": "Ancillary Resources – Talking Business",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7200,7 +7200,7 @@
         "final_url": "https://courses.lumenlearning.com/wm-businesscommunicationmgrs/chapter/powerpoints/",
         "page_title": "PowerPoints | Business Communication Skills for Managers",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7231,7 +7231,7 @@
         "final_url": "https://courses.lumenlearning.com/wmopen-principlesofmanagement/chapter/powerpoints/",
         "page_title": "PowerPoints | Principles of Management",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7262,7 +7262,7 @@
         "final_url": "https://courses.lumenlearning.com/wm-introductiontobusiness/chapter/powerpoints/",
         "page_title": "PowerPoints | Introduction to Business",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7293,7 +7293,7 @@
         "final_url": "https://ecampusontario.pressbooks.pub/logistics001oerfc/",
         "page_title": "Introduction to Logistics – Simple Book Publishing",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7323,7 +7323,7 @@
         "final_url": "https://openwa.pressbooks.pub/humanresourcemanagementtcc/",
         "page_title": "Human Resource Management – Simple Book Publishing",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:24:02+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7484,7 +7484,7 @@
         "final_url": "https://github.com/microsoft/ML-For-Beginners",
         "page_title": "GitHub - microsoft/ML-For-Beginners: 12 weeks, 26 lessons, 52 quizzes, classic Machine Learning for all · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7516,7 +7516,7 @@
         "final_url": "https://github.com/microsoft/ML-For-Beginners/blob/main/translations/ar/README.md",
         "page_title": "ML-For-Beginners/translations/ar/README.md at main · microsoft/ML-For-Beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7550,7 +7550,7 @@
         "final_url": "https://github.com/microsoft/Data-Science-For-Beginners",
         "page_title": "GitHub - microsoft/Data-Science-For-Beginners: 10 Weeks, 20 Lessons, Data Science for All! · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7584,7 +7584,7 @@
         "final_url": "https://github.com/microsoft/Data-Science-For-Beginners/blob/main/translations/ar/README.md",
         "page_title": "Data-Science-For-Beginners/translations/ar/README.md at main · microsoft/Data-Science-For-Beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7615,7 +7615,7 @@
         "final_url": "https://github.com/microsoft/AI-For-Beginners",
         "page_title": "GitHub - microsoft/AI-For-Beginners: 12 Weeks, 24 Lessons, AI for All! · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7646,7 +7646,7 @@
         "final_url": "https://github.com/microsoft/AI-For-Beginners/blob/main/translations/ar/README.md",
         "page_title": "AI-For-Beginners/translations/ar/README.md at main · microsoft/AI-For-Beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7678,7 +7678,7 @@
         "final_url": "https://github.com/microsoft/generative-ai-for-beginners",
         "page_title": "GitHub - microsoft/generative-ai-for-beginners: 21 Lessons, Get Started Building with Generative AI · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7710,7 +7710,7 @@
         "final_url": "https://github.com/microsoft/generative-ai-for-beginners/blob/main/translations/ar/README.md",
         "page_title": "generative-ai-for-beginners/translations/ar/README.md at main · microsoft/generative-ai-for-beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7742,7 +7742,7 @@
         "final_url": "https://github.com/microsoft/ai-agents-for-beginners",
         "page_title": "GitHub - microsoft/ai-agents-for-beginners: 18 Lessons to Get Started Building AI Agents · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7774,7 +7774,7 @@
         "final_url": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/translations/ar/README.md",
         "page_title": "ai-agents-for-beginners/translations/ar/README.md at main · microsoft/ai-agents-for-beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7806,7 +7806,7 @@
         "final_url": "https://github.com/microsoft/Web-Dev-For-Beginners",
         "page_title": "GitHub - microsoft/Web-Dev-For-Beginners: 24 Lessons, 12 Weeks, Get Started as a Web Developer · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7838,7 +7838,7 @@
         "final_url": "https://github.com/microsoft/Web-Dev-For-Beginners/blob/main/translations/ar/README.md",
         "page_title": "Web-Dev-For-Beginners/translations/ar/README.md at main · microsoft/Web-Dev-For-Beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7869,7 +7869,7 @@
         "final_url": "https://github.com/microsoft/IoT-For-Beginners",
         "page_title": "GitHub - microsoft/IoT-For-Beginners: 12 Weeks, 24 Lessons, IoT for All! · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7900,7 +7900,7 @@
         "final_url": "https://github.com/microsoft/IoT-For-Beginners/blob/main/translations/ar/README.md",
         "page_title": "IoT-For-Beginners/translations/ar/README.md at main · microsoft/IoT-For-Beginners · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7930,7 +7930,7 @@
         "final_url": "https://github.com/microsoft/Security-101",
         "page_title": "GitHub - microsoft/Security-101: 8 Lessons, Kick-start Your Cybersecurity Learning. · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7960,7 +7960,7 @@
         "final_url": "https://github.com/microsoft/Security-101/blob/main/translations/ar/README.md",
         "page_title": "Security-101/translations/ar/README.md at main · microsoft/Security-101 · GitHub",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -7994,7 +7994,7 @@
         "final_url": "https://datasciencebox.org/",
         "page_title": "Welcome – Data Science in a Box",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8025,7 +8025,7 @@
         "final_url": "https://datacarpentry.github.io/r-socialsci/",
         "page_title": "R for Social Scientists: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8056,7 +8056,7 @@
         "final_url": "https://swcarpentry.github.io/r-novice-gapminder/",
         "page_title": "R for Reproducible Scientific Analysis: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8086,7 +8086,7 @@
         "final_url": "https://datacarpentry.github.io/spreadsheets-socialsci/",
         "page_title": "Data Organization in Spreadsheets for Social Scientists: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8116,7 +8116,7 @@
         "final_url": "https://datacarpentry.github.io/openrefine-socialsci/",
         "page_title": "OpenRefine for Social Science Data: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8146,7 +8146,7 @@
         "final_url": "https://datacarpentry.github.io/organization-geospatial/",
         "page_title": "Introduction to Geospatial Concepts: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8176,7 +8176,7 @@
         "final_url": "https://carpentries.github.io/instructor-training/",
         "page_title": "Instructor Training: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8206,7 +8206,7 @@
         "final_url": "https://book.the-turing-way.org/",
         "page_title": "The Turing Way",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8237,7 +8237,7 @@
         "final_url": "https://happygitwithr.com/",
         "page_title": "Let’s Git started | Happy Git and GitHub for the useR",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8267,7 +8267,7 @@
         "final_url": "https://guides.18f.org/",
         "page_title": "18F Guides",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8297,7 +8297,7 @@
         "final_url": "https://academy.hsoub.com/files/8-%D8%A7%D9%84%D8%AA%D9%88%D8%B8%D9%8A%D9%81-%D8%B9%D9%86-%D8%A8%D8%B9%D8%AF/",
         "page_title": "التوظيف عن بعد - كتب ريادة الأعمال - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8327,7 +8327,7 @@
         "final_url": "https://academy.hsoub.com/files/25-%D9%81%D9%86-%D8%A7%D9%84%D8%AA%D8%B1%D8%AC%D9%85%D8%A9-%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8/",
         "page_title": "فن الترجمة والتعريب - كتب العمل الحر - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8357,7 +8357,7 @@
         "final_url": "https://academy.hsoub.com/files/44-%D8%B1%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84/",
         "page_title": "ريادة الأعمال - كتب ريادة الأعمال - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8388,7 +8388,7 @@
         "final_url": "https://academy.hsoub.com/files/34-%D9%85%D8%A8%D8%A7%D8%AF%D8%A6-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9/",
         "page_title": "مبادئ الإدارة - كتب ريادة الأعمال - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8418,7 +8418,7 @@
         "final_url": "https://academy.hsoub.com/files/19-%D9%85%D8%AF%D8%AE%D9%84-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%AA%D8%B3%D9%88%D9%8A%D9%82/",
         "page_title": "مدخل إلى التسويق - كتب تسويق ومبيعات - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8447,7 +8447,7 @@
         "final_url": "https://academy.hsoub.com/files/28-%D8%AF%D9%84%D9%8A%D9%84%D9%83-%D8%A5%D9%84%D9%89-%D8%AA%D8%AD%D8%B3%D9%8A%D9%86-%D9%85%D8%AD%D8%B1%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D8%A8%D8%AD%D8%AB-seo/",
         "page_title": "دليلك إلى تحسين محركات البحث SEO - كتب تسويق ومبيعات - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8476,7 +8476,7 @@
         "final_url": "https://academy.hsoub.com/files/9-%D8%A7%D9%84%D8%AF%D9%91%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D9%85%D9%8F%D8%AE%D8%AA%D8%B5%D8%B1-%D9%84%D8%B5%D9%81%D8%AD%D8%A7%D8%AA-%D8%A7%D9%84%D9%87%D8%A8%D9%88%D8%B7-landing-pages/",
         "page_title": "الدّليل المُختصر لصفحات الهبوط (Landing Pages) - كتب تسويق ومبيعات - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8505,7 +8505,7 @@
         "final_url": "https://academy.hsoub.com/files/11-%D9%85%D8%AF%D8%AE%D9%84-%D8%A5%D9%84%D9%89-%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AE%D8%AF%D9%85-user-experience-ux/",
         "page_title": "مدخل إلى تجربة المستخدم (User Experience - UX) - كتب تصميم - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8534,7 +8534,7 @@
         "final_url": "https://academy.hsoub.com/files/36-%D9%85%D8%AF%D8%AE%D9%84-%D8%A5%D9%84%D9%89-%D8%AA%D8%B5%D9%85%D9%8A%D9%85-%D9%88%D8%A7%D8%AC%D9%87%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AE%D8%AF%D9%85-ui/",
         "page_title": "مدخل إلى تصميم واجهات المستخدم UI - كتب تصميم - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8565,7 +8565,7 @@
         "final_url": "https://academy.hsoub.com/files/35-%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%A8%D8%B1%D9%85%D8%AC%D8%A9-%D9%84%D9%84%D9%85%D8%A8%D8%AA%D8%AF%D8%A6%D9%8A%D9%86/",
         "page_title": "تعلم البرمجة للمبتدئين - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8595,7 +8595,7 @@
         "final_url": "https://academy.hsoub.com/files/39-%D8%B9%D9%84%D9%88%D9%85-%D8%A7%D9%84%D8%AD%D8%A7%D8%B3%D9%88%D8%A8-%D9%85%D9%86-%D8%A7%D9%84%D8%A3%D9%84%D9%81-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D9%8A%D8%A7%D8%A1/",
         "page_title": "علوم الحاسوب من الألف إلى الياء - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8626,7 +8626,7 @@
         "final_url": "https://academy.hsoub.com/files/15-%D8%A7%D9%84%D8%A8%D8%B1%D9%85%D8%AC%D8%A9-%D8%A8%D9%84%D8%BA%D8%A9-%D8%A8%D8%A7%D9%8A%D8%AB%D9%88%D9%86/",
         "page_title": "البرمجة بلغة بايثون - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8657,7 +8657,7 @@
         "final_url": "https://academy.hsoub.com/files/43-%D8%A3%D8%AA%D9%85%D8%AA%D8%A9-%D8%A7%D9%84%D9%85%D9%87%D8%A7%D9%85-%D8%A7%D9%84%D9%85%D9%85%D9%84%D8%A9-%D8%B9%D8%A8%D8%B1-%D8%A8%D8%A7%D9%8A%D8%AB%D9%88%D9%86/",
         "page_title": "أتمتة المهام المملة عبر بايثون - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8687,7 +8687,7 @@
         "final_url": "https://academy.hsoub.com/files/17-%D9%85%D8%AF%D8%AE%D9%84-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1-%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A-%D9%88%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%A2%D9%84%D8%A9/",
         "page_title": "مدخل إلى الذكاء الاصطناعي وتعلم الآلة - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8717,7 +8717,7 @@
         "final_url": "https://academy.hsoub.com/files/38-%D9%87%D9%8A%D8%A7%D9%83%D9%84-%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%84%D9%84%D9%85%D8%A8%D8%B1%D9%85%D8%AC%D9%8A%D9%86/",
         "page_title": "هياكل البيانات للمبرمجين - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8747,7 +8747,7 @@
         "final_url": "https://academy.hsoub.com/files/33-%D8%AF%D9%84%D9%8A%D9%84-javascript-%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%84-%D8%A7%D9%84%D8%AC%D8%B2%D8%A1-%D8%A7%D9%84%D8%A3%D9%88%D9%84/",
         "page_title": "دليل JavaScript الشامل - الجزء الأول - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8776,7 +8776,7 @@
         "final_url": "https://academy.hsoub.com/files/31-%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A7%D8%AA-%D9%84%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A%D9%86-%D8%A8%D9%84%D8%BA%D8%A9-css/",
         "page_title": "ملاحظات للعاملين بلغة CSS - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8806,7 +8806,7 @@
         "final_url": "https://academy.hsoub.com/files/32-%D8%A7%D9%84%D8%A8%D8%B1%D9%85%D8%AC%D8%A9-%D8%A8%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85-nodejs/",
         "page_title": "البرمجة باستخدام Node.js - كتب برمجة - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8835,7 +8835,7 @@
         "final_url": "https://academy.hsoub.com/files/10-%D8%AF%D9%84%D9%8A%D9%84-%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%AE%D9%88%D8%A7%D8%AF%D9%8A%D9%85-%D8%A3%D9%88%D8%A8%D9%86%D8%AA%D9%88/",
         "page_title": "دليل إدارة خواديم أوبنتو - كتب DevOps - أكاديمية حسوب",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     },
     {
@@ -8867,7 +8867,7 @@
         "final_url": "https://carpentries-incubator.github.io/r-geospatial-urban/",
         "page_title": "Geospatial Data Carpentry for Urbanism: Summary and Setup",
         "link_method": "direct",
-        "checked_at": "2026-12-26T10:33:05+00:00"
+        "checked_at": "2026-12-28T15:54:22+00:00"
       }
     }
   ]

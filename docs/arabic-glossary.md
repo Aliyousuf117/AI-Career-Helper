@@ -57,6 +57,11 @@ are collected automatically and some are wrong, so a term was taken only when it
 | health, safety and environment | الصحة والسلامة والبيئة | [health, safety and environment](https://context.reverso.net/translation/english-arabic/health,+safety+and+environment) | new, 26 December |
 | process engineering | هندسة العمليات | [process engineering](https://context.reverso.net/translation/english-arabic/process+engineering) | new, 26 December |
 | user interface | واجهة المستخدم | [user interface](https://context.reverso.net/translation/english-arabic/user+interface) | new, 26 December |
+| job application | طلب توظيف | [job application](https://context.reverso.net/translation/english-arabic/job+application) | kept, checked 28 December |
+| follow-up (date) | المتابعة (موعد المتابعة) | [follow-up](https://context.reverso.net/translation/english-arabic/follow-up) | kept, checked 28 December |
+| job title | المسمّى الوظيفي | [job title](https://context.reverso.net/translation/english-arabic/job+title) | new, 28 December |
+| entry-level job | وظيفة للمبتدئين | [entry-level](https://context.reverso.net/translation/english-arabic/entry-level) | new, 28 December |
+| privacy statement | بيان الخصوصية | [privacy statement](https://context.reverso.net/translation/english-arabic/privacy+statement) | new, 28 December |
 
 The name **AI Career Helper** is not translated. English and Arabic pages show the same logo and
 name (see [brand.md](brand.md)); only the tagline has an Arabic version, اعرف خطوتك التالية.

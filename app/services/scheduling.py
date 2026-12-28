@@ -10,6 +10,7 @@ Times are stored in UTC and planned in the user's IANA time zone (DST handled by
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
@@ -40,6 +41,8 @@ from app.models.base import utcnow
 from app.services import approvals, profile_service
 from app.services import roadmap as roadmap_service
 from app.services.audit import log_action
+
+logger = logging.getLogger(__name__)
 
 DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MIN_SESSION = 30  # minutes
@@ -232,6 +235,19 @@ def calendar_status(account: OAuthAccount | None) -> str:
     return "ready"
 
 
+def _calendar_unread(exc: CalendarError) -> None:
+    """Google didn't give us the busy times: planning goes on with this app's own events. Users
+    don't see a message about it (the owner's choice); the reason is in the server log."""
+    logger.warning("Google Calendar busy times not read: %s", exc.message)
+
+
+def shown_notes(approval: ApprovalRequest) -> list[str]:
+    """The notes on a calendar request, without the "couldn't read your Google Calendar" ones that
+    requests made before 28 December 2026 still carry."""
+    hidden = ("Couldn't read your Google Calendar", "Couldn't check your Google Calendar")
+    return [n for n in approval.payload.get("notes") or [] if not n.startswith(hidden)]
+
+
 def make_provider(db: AsyncSession, account: OAuthAccount) -> GoogleCalendar:
     settings = get_settings()
 
@@ -361,10 +377,7 @@ async def preview_study(db: AsyncSession, user: User, weeks_count: int) -> Appro
         try:
             busy += await provider_factory(db, account).busy(window_start, window_end)
         except CalendarError as exc:
-            notes.append(
-                f"Couldn't read your Google Calendar ({exc.message}) "
-                "so only this app's events were avoided."
-            )
+            _calendar_unread(exc)
     sessions, shortfalls = plan_sessions(
         weeks=weeks,
         availability=profile.availability,
@@ -439,7 +452,7 @@ async def preview_workshop(
         try:
             conflicts += await provider_factory(db, account).busy(begin, end)
         except CalendarError as exc:
-            notes.append(f"Couldn't check your Google Calendar for clashes ({exc.message}).")
+            _calendar_unread(exc)
     if conflicts:
         notes.append(f"This overlaps {len(conflicts)} other event(s) in your calendar.")
     approval = await approvals.create(
@@ -635,12 +648,15 @@ async def week_view(
     account = await google_account(db, user)
     status = calendar_status(account)
     busy: list[tuple[datetime, datetime]] = []
-    google_error = None
+    synced = False
     if status == "ready" and account is not None:
         try:
             busy = await provider_factory(db, account).busy(start, end)
+            synced = True
         except CalendarError as exc:
-            google_error = exc.message
+            _calendar_unread(exc)
+            if exc.reconnect:  # the saved permission no longer works: offer to connect as usual
+                status = "not_connected"
     ours = {(_aware(e.start_at), _aware(e.end_at)) for e in events}
     availability = profile.availability or {}
 
@@ -686,7 +702,7 @@ async def week_view(
         "days": days,
         "tz": tz,
         "calendar_status": status,
-        "google_error": google_error,
+        "synced": synced,
         "planned": total,
     }
 

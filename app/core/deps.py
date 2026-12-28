@@ -8,6 +8,7 @@ Two flavours of "who is logged in":
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
@@ -79,20 +80,31 @@ async def current_user_required(
 CurrentUser = Annotated[User, Depends(current_user_required)]
 
 
-CAREER_CLOSED = "The Career section is in future development."
+CAREER_CLOSED = "This part of the Career section is in future development."
 
 
 class CareerClosed(Exception):
-    """A Career page was opened while the section is off; `main.py` shows the message instead."""
+    """A closed Career page was opened; `main.py` shows the message for its part instead."""
+
+    def __init__(self, part: str) -> None:
+        super().__init__(part)
+        self.part = part
 
 
-async def career_open(request: Request, _: CurrentUser) -> None:
-    """Router-level guard: nothing in the Career section runs while it is in development."""
-    if get_settings().career_enabled:
-        return
-    if request.url.path.startswith("/api/"):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=CAREER_CLOSED)
-    raise CareerClosed
+def career_part(part: str) -> Callable[..., Awaitable[None]]:
+    """Router-level guard: nothing in a Career part runs while that part is in development."""
+
+    async def guard(request: Request, _: CurrentUser) -> None:
+        settings = get_settings()
+        if part in settings.career_parts_open:
+            return
+        if part not in settings.career_parts_listed:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Page not found")
+        if request.url.path.startswith("/api/"):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=CAREER_CLOSED)
+        raise CareerClosed(part)
+
+    return guard
 
 
 async def coach_open(_: CurrentUser) -> None:

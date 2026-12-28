@@ -122,6 +122,16 @@ document.body.addEventListener("htmx:confirm", (evt) => {
   if (window.confirm(msg)) evt.detail.issueRequest();
 });
 
+// A rejected form comes back as HTML with its message (status 422): show it. HTMX drops 4xx replies
+// by default, which left a wrong password without any answer.
+document.body.addEventListener("htmx:beforeSwap", (evt) => {
+  const xhr = evt.detail.xhr;
+  if (xhr.status === 422 && (xhr.getResponseHeader("Content-Type") || "").startsWith("text/html")) {
+    evt.detail.shouldSwap = true;
+    evt.detail.isError = false;
+  }
+});
+
 // Show a friendly message when the server is rate-limiting or the session expired.
 document.body.addEventListener("htmx:responseError", (evt) => {
   const status = evt.detail.xhr.status;

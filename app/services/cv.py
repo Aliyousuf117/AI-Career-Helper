@@ -15,19 +15,19 @@ import io
 import json
 import re
 from datetime import date
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.config import get_settings
+from app.core.config import PROJECT_ROOT
 from app.models import CVVersion, JobMatch, User
 from app.services import career_profile
 from app.services.audit import log_action
 
 MAX_VERSIONS = 30
+FONT_DIR = PROJECT_ROOT / "app" / "fonts"  # bundled: a hosted server has no fonts of its own
 
 
 class CVError(Exception):
@@ -295,6 +295,14 @@ def _sections(cv: dict[str, Any]) -> list[tuple[str, list[tuple[str, str]]]]:
     return out
 
 
+def _contact_line(cv: dict[str, Any]) -> str:
+    """The contact details on one line. After an Arabic city, invisible marks keep a phone number
+    from being pulled into the right-to-left text."""
+    parts = cv["contact"] + cv["links"]
+    arabic = re.search(r"[\u0590-\u08ff]", "".join(parts))
+    return ("\u200e | \u200e" if arabic else " | ").join(parts)
+
+
 def to_docx(cv: dict[str, Any]) -> bytes:
     from docx import Document
     from docx.shared import Pt
@@ -306,7 +314,7 @@ def to_docx(cv: dict[str, Any]) -> bytes:
     if cv["headline"]:
         doc.add_paragraph(cv["headline"])
     if cv["contact"] or cv["links"]:
-        doc.add_paragraph(" | ".join(cv["contact"] + cv["links"]))
+        doc.add_paragraph(_contact_line(cv))
     for heading, items in _sections(cv):
         doc.add_heading(heading, level=1)
         for kind, text in items:
@@ -321,31 +329,6 @@ def to_docx(cv: dict[str, Any]) -> bytes:
     return buf.getvalue()
 
 
-FONT_CANDIDATES = [
-    (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    ),
-    ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
-    ("/Library/Fonts/Arial.ttf", "/Library/Fonts/Arial Bold.ttf"),
-    (
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-    ),
-]
-
-
-def _font() -> tuple[str, str] | None:
-    custom = get_settings().cv_font_path
-    if custom and Path(custom).exists():
-        bold = custom.replace(".ttf", "-Bold.ttf")
-        return custom, bold if Path(bold).exists() else custom
-    for regular, bold in FONT_CANDIDATES:
-        if Path(regular).exists():
-            return regular, bold if Path(bold).exists() else regular
-    return None
-
-
 def to_pdf(cv: dict[str, Any]) -> bytes:
     from fpdf import FPDF
     from fpdf.enums import XPos, YPos
@@ -355,59 +338,42 @@ def to_pdf(cv: dict[str, Any]) -> bytes:
     pdf.set_auto_page_break(True, margin=16)
     pdf.set_title(f"CV - {cv['name']}")
     pdf.set_author(cv["name"])
-    font = _font()
-    if font:
-        pdf.add_font("Body", "", font[0])
-        pdf.add_font("Body", "B", font[1])
-        family, bullet = "Body", "•"
-        try:  # Arabic and other joined scripts need shaping (optional uharfbuzz package)
-            import uharfbuzz  # noqa: F401
-
-            pdf.set_text_shaping(True)
-        except ImportError:
-            pass
-
-        def t(s: str) -> str:
-            return s
-    else:  # built-in font: Latin-1 only
-        family, bullet = "Helvetica", "-"
-
-        def t(s: str) -> str:
-            return (
-                s.replace("–", "-").replace("•", "-").encode("latin-1", "replace").decode("latin-1")
-            )
-
+    for family, name in (("Body", "IBMPlexSans"), ("Arabic", "IBMPlexSansArabic")):
+        pdf.add_font(family, "", FONT_DIR / f"{name}-Regular.ttf")
+        pdf.add_font(family, "B", FONT_DIR / f"{name}-SemiBold.ttf")
+    pdf.set_fallback_fonts(["Arabic"])
+    pdf.set_text_shaping(True)  # joins Arabic letters
     pdf.add_page()
     nl: dict[str, Any] = {"new_x": XPos.LMARGIN, "new_y": YPos.NEXT}
-    pdf.set_font(family, "B", 18)
-    pdf.multi_cell(0, 9, t(cv["name"]), **nl)
-    pdf.set_font(family, "", 11)
+    pdf.set_font("Body", "B", 18)
+    pdf.multi_cell(0, 9, cv["name"], **nl)
+    pdf.set_font("Body", "", 11)
     if cv["headline"]:
-        pdf.multi_cell(0, 6, t(cv["headline"]), **nl)
+        pdf.multi_cell(0, 6, cv["headline"], **nl)
     if cv["contact"] or cv["links"]:
-        pdf.set_font(family, "", 9.5)
-        pdf.multi_cell(0, 5, t(" | ".join(cv["contact"] + cv["links"])), **nl)
+        pdf.set_font("Body", "", 9.5)
+        pdf.multi_cell(0, 5, _contact_line(cv), **nl)
     for heading, items in _sections(cv):
         pdf.ln(3)
-        pdf.set_font(family, "B", 12)
-        pdf.multi_cell(0, 7, t(heading.upper()), **nl)
+        pdf.set_font("Body", "B", 12)
+        pdf.multi_cell(0, 7, heading.upper(), **nl)
         y = pdf.get_y()
         pdf.line(pdf.l_margin, y, pdf.w - pdf.r_margin, y)
         pdf.ln(1.5)
         for kind, text in items:
             if kind == "h":
-                pdf.set_font(family, "B", 10.5)
-                pdf.multi_cell(0, 5.5, t(text), **nl)
+                pdf.set_font("Body", "B", 10.5)
+                pdf.multi_cell(0, 5.5, text, **nl)
             elif kind == "b":
-                pdf.set_font(family, "", 10)
+                pdf.set_font("Body", "", 10)
                 pdf.set_x(pdf.l_margin + 3)
-                pdf.multi_cell(0, 5, t(f"{bullet} {text}"), **nl)
+                pdf.multi_cell(0, 5, f"• {text}", **nl)
             else:
-                pdf.set_font(family, "", 10)
-                pdf.multi_cell(0, 5, t(text), **nl)
+                pdf.set_font("Body", "", 10)
+                pdf.multi_cell(0, 5, text, **nl)
     return bytes(pdf.output())
 
 
 def filename(cv: dict[str, Any], ext: str) -> str:
-    base = re.sub(r"[^A-Za-z0-9]+", "_", cv["name"]).strip("_") or "CV"
-    return f"{base}_CV.{ext}"
+    base = re.sub(r"[^A-Za-z0-9]+", "_", cv["name"]).strip("_")
+    return f"{base}_CV.{ext}" if base else f"CV.{ext}"  # a name in Arabic letters only

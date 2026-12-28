@@ -88,6 +88,7 @@ async def test_html_login_flow_and_protected_redirect(client):
     resp = await client.post("/auth/login", data=form)
     assert resp.status_code == 303 and resp.headers["location"] == "/profile"
 
+    await client.post("/welcome/skip")  # setup comes before the dashboard
     page = await client.get("/dashboard")
     assert page.status_code == 200 and "Welcome, Sara Ali" in page.text
 
@@ -97,7 +98,35 @@ async def test_open_redirect_blocked(client):
     client.cookies.clear()
     form = {"email": "sara@example.com", "password": "s3cret-pass", "next": "//evil.example.com"}
     resp = await client.post("/auth/login", data=form)
-    assert resp.headers["location"] == "/dashboard"
+    assert resp.headers["location"] == "/"
+
+
+async def test_logging_in_again_opens_the_landing_page(client):
+    await register(client)
+    out = await client.post("/auth/logout")
+    assert out.headers["location"] == "/"
+    assert 'name="next" value="/"' in (await client.get("/login")).text
+
+    form = {"email": "sara@example.com", "password": "wrong-pass", "next": "/"}
+    retry = await client.post("/auth/login", data=form)
+    assert retry.status_code == 422 and 'name="next" value="/"' in retry.text
+    # Without a page load only the form comes back: its message, and the email already typed.
+    part = await client.post("/auth/login", data=form, headers={"HX-Request": "true"})
+    assert part.status_code == 422 and part.text.startswith('<form id="login-form"')
+    assert 'role="alert"' in part.text and 'value="sara@example.com"' in part.text
+    assert "wrong-pass" not in part.text
+    form["password"] = "s3cret-pass"
+    resp = await client.post("/auth/login", data=form)
+    assert resp.status_code == 303 and resp.headers["location"] == "/"
+    htmx = await client.post("/auth/login", data=form, headers={"HX-Request": "true"})
+    assert htmx.headers["hx-redirect"] == "/"
+
+    page = (await client.get("/")).text  # the landing page, with the signed-in menu
+    assert "Your step-by-step path from learning to your first job." in page
+    assert 'href="/dashboard"' in page and "Log out" in page
+    assert "Create an account" not in page and 'href="/register"' not in page
+    for path in ("/login", "/register"):  # already signed in
+        assert (await client.get(path)).headers["location"] == "/"
 
 
 async def test_password_stored_hashed(client, db):

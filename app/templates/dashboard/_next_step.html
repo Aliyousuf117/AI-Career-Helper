@@ -5,10 +5,7 @@
 <section class="next-step mt-6" aria-labelledby="next-step-title" data-next-step="{{ k }}">
   <div>
     <p class="kicker">{{ _("Your next step") }}</p>
-    {% if k == "setup" %}
-    <h2 id="next-step-title">{{ _("Finish setting up your plan") }}</h2>
-    <p>{{ setup_answered }} {{ _("of 4 steps done: the skills you want to learn, how you like to learn, when you can study, and a little about you.") }}</p>
-    {% elif k == "target" %}
+    {% if k == "target" %}
     <h2 id="next-step-title">{{ _("Choose your target role") }}</h2>
     <p>{{ _("The gap can only be measured against a role. You can change it at any time.") }}</p>
     {% elif k == "level_check" %}
@@ -31,8 +28,7 @@
     <p>{{ _("Every stage is done. These openings are scored against the skills you have proved.") }}</p>
     {% endif %}
   </div>
-  {% if k == "setup" %}<a class="btn-ink" href="/welcome">{% if setup_answered %}{{ _("Continue setup") }}{% else %}{{ _("Start setup") }}{% endif %}</a>
-  {% elif k == "target" %}<a class="btn-ink" href="/profile/edit">{{ _("Choose a role") }}</a>
+  {% if k == "target" %}<a class="btn-ink" href="/profile/edit">{{ _("Choose a role") }}</a>
   {% elif k == "level_check" %}<a class="btn-ink" href="/assessment">{{ _("Start the check") }}</a>
   {% elif k == "build_roadmap" %}<a class="btn-ink" href="/roadmap">{{ _("Build my roadmap") }}</a>
   {% elif k == "this_week" %}<a class="btn-ink" href="/resources?stage={{ next.week.stage.order }}">{{ _("Open the resources") }}</a>

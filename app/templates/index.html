@@ -3,10 +3,11 @@
 {% block footer_gap %}mt-0{% endblock %}
 {% from "partials/brand.html" import brand_icon, mark with context %}
 {% set page_lang = request_lang(request) %}
-{% set I = {"chat": "coach", "chart": "level-check", "map": "roadmap", "book": "resources", "library": "library", "calendar": "schedule", "clipboard": "approvals", "code": "stage-check", "briefcase": "jobs", "document": "cv", "user": "profile", "mail": "outreach", "agent": "agent"} %}
+{% set I = {"chat": "coach", "chart": "level-check", "map": "roadmap", "book": "resources", "library": "library", "calendar": "schedule", "clipboard": "approvals", "code": "stage-check", "briefcase": "jobs", "folder": "applications", "document": "cv", "user": "profile", "mail": "outreach", "agent": "agent"} %}
 
-{# The Career section is flagged, not promised, until CAREER_ENABLED is true. #}
-{% set career = settings.career_enabled %}
+{# A part of the Career section is flagged, not promised, until it is open (CAREER_OPEN). #}
+{% set career = settings.career_parts_open %}
+{% set future = _("In future development") %}
 
 {% block main %}
 <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
@@ -41,7 +42,8 @@
           (_("Tell us where you are"), _("Upload your CV or fill in a short profile. Add your target role and the hours you have each week."), I.user),
           (_("See your gaps"), _("A short level check and a gap analysis show which skills the role needs and where you stand."), I.chart),
           (_("Follow your three stages"), _("Foundations, Building skills, Professional: each with checked course and workshop links, scheduled around your time."), I.map),
-          (_("Prove it, then apply"), _("Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready profile."), I.briefcase) if career else
+          (_("Prove it, then apply"), _("Pass each stage check to unlock the next. Then get matched jobs, a CV and a LinkedIn-ready profile."), I.briefcase) if career | length == 6 else
+          (_("Prove it, then apply"), _("Pass each stage check to unlock the next. Then find matching jobs and track your applications."), I.briefcase) if "jobs" in career and "applications" in career else
           (_("Prove what you learned"), _("Pass each stage check to unlock the next, until your roadmap is complete."), I.code),
         ] %}
         <li class="relative" data-reveal data-reveal-delay="{{ loop.index0 * 80 }}">
@@ -60,7 +62,7 @@
     <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <div class="max-w-2xl" data-reveal>
         <p class="text-sm font-semibold text-indigo-600">{{ _("What you get") }}</p>
-        <h2 id="features-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{% if career %}{{ _("Everything from first lesson to first application") }}{% else %}{{ _("Everything from first lesson to last stage check") }}{% endif %}</h2>
+        <h2 id="features-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{% if "jobs" in career %}{{ _("Everything from first lesson to first application") }}{% else %}{{ _("Everything from first lesson to last stage check") }}{% endif %}</h2>
       </div>
       <div class="mt-12 grid gap-6 lg:grid-cols-3">
         {% for group, blurb, items in [
@@ -78,22 +80,27 @@
             (I.code, _("Stage checks"), _("Quizzes, short answers and small coding tasks that unlock the next stage.")),
           ]),
           (_("Get hired"), _("Turn your progress into applications.") if career else "", [
-            (I.briefcase, _("Job matches"), _("Openings from public job boards, scored and explained against your skills.")),
-            (I.document, _("CV"), _("Always up to date, tailored per job, as PDF or Word. It never adds skills you don't have.")),
-            (I.user, _("LinkedIn profile"), _("A stronger headline and About section, ready to copy into LinkedIn.")),
-            (I.mail, _("Recruiter emails"), _("A short, honest note per job, sent from your own Gmail only after you approve it.")),
-            (I.agent, _("Career agent"), _("Describe a task; it prepares drafts for you to review.")),
+            (I.briefcase, _("Job matches"), _("Openings from public job boards, scored and explained against your skills."), "jobs"),
+            (I.folder, _("Applications"), _("Every job you save, with its status, your notes and a follow-up date."), "applications"),
+            (I.document, _("CV"), _("Always up to date, tailored per job, as PDF or Word. It never adds skills you don't have."), "cv"),
+            (I.mail, _("Recruiter emails"), _("A short, honest note per job, sent from your own Gmail only after you approve it."), "outreach"),
+            (I.user, _("LinkedIn profile"), _("A stronger headline and About section, ready to copy into LinkedIn."), "linkedin"),
+            (I.agent, _("Career agent"), _("Describe a task; it prepares drafts for you to review."), "agent"),
           ]),
         ] %}
-        {% set future = loop.last and not career %}
         <div class="card flex flex-col p-6" data-reveal data-reveal-delay="{{ loop.index0 * 80 }}">
           <h3 class="text-lg font-semibold text-slate-900">{{ group }}</h3>
-          <p class="mt-1 text-sm text-slate-500">{% if future %}<span class="badge-future">{{ _("In future development") }}</span>{% else %}{{ blurb }}{% endif %}</p>
+          {% if blurb %}<p class="mt-1 text-sm text-slate-500">{{ blurb }}</p>{% endif %}
           <ul class="mt-5 space-y-4">
-            {% for ic, title, text in items %}
+            {% for item in items if item | length == 3 or item[3] in settings.career_parts_listed %}
+            {% set closed = item | length > 3 and item[3] not in career %}
             <li class="flex gap-3">
-              <span class="mt-0.5 text-slate-900">{{ brand_icon(ic) }}</span>
-              <div><p class="text-sm font-semibold text-slate-900">{{ title }}</p>{% if not future %}<p class="mt-0.5 text-sm text-slate-600">{{ text }}</p>{% endif %}</div>
+              <span class="mt-0.5 text-slate-900">{{ brand_icon(item[0]) }}</span>
+              {% if closed %}
+              <div class="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text-sm font-semibold text-slate-900">{{ item[1] }}</p><span class="badge-future">{{ future }}</span></div>
+              {% else %}
+              <div><p class="text-sm font-semibold text-slate-900">{{ item[1] }}</p><p class="mt-0.5 text-sm text-slate-600">{{ item[2] }}</p></div>
+              {% endif %}
             </li>
             {% endfor %}
           </ul>
@@ -109,14 +116,17 @@
       <div data-reveal>
         <p class="text-sm font-semibold text-indigo-600">{{ _("Questions") }}</p>
         <h2 id="faq-title" class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ _("Good to know") }}</h2>
-        <p class="mt-3 text-slate-600">{{ _("Still unsure? Create an account and try it. It's free.") }}</p>
+        {% if not user %}<p class="mt-3 text-slate-600">{{ _("Still unsure? Create an account and try it. It's free.") }}</p>{% endif %}
       </div>
       <div class="divide-y divide-slate-200 border-y border-slate-200">
         {% set career_answers = [
-          (_("Will it apply to jobs or contact people for me?"), _("Never on its own. It can draft a short email to a hiring contact from the job post; it goes out from your own Gmail only after you approve that exact message, at most {cap} a day and once per contact. Applications you submit yourself.", cap=settings.outreach_daily_cap)),
+          (_("Will it apply to jobs or contact people for me?"), _("Never on its own. It can draft a short email to a hiring contact from the job post; it goes out from your own Gmail only after you approve that exact message, at most {cap} a day and once per contact. Applications you submit yourself.", cap=settings.outreach_daily_cap)) if "outreach" in career else
+          (_("Will it apply to jobs or contact people for me?"), _("No. You apply yourself on the original job page, and the app never contacts anyone for you.")),
+        ] + ([
           (_("Does it use my LinkedIn account?"), _("No. The app never signs in to, reads or changes anything on LinkedIn. It only gives you search links and text to copy.")),
+        ] if "linkedin" in career else []) + [
           (_("Where do the jobs come from?"), _("From job boards with public interfaces, such as Arbeitnow and Adzuna. Every match links to the original post and names its source.")),
-        ] if career else [
+        ] if "jobs" in career else [
           (_("Can I look for jobs here?"), _("Not yet. The Career section is in future development. Today the site covers your level check, roadmap, resources and schedule.")),
         ] %}
         {% for q, a in [

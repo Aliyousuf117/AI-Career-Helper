@@ -22,9 +22,11 @@ do next, and where can I apply?"*
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ✅ done |
 | 10 | Testing, Docker, CI, documentation, evaluation, demo script | ✅ done |
 
-**Switched off for now:** the Career section (phases 7 to 9) is flagged as *in future development*, so
-its menu item shows only that message and its pages and API are closed; the coach (phase 2) is hidden.
-Set `CAREER_ENABLED=true` or `COACH_ENABLED=true` to bring them back. The tests cover both states.
+**Open for now:** in the Career section (phases 7 to 9), **Jobs**, **Applications** and **CV** are
+open. Outreach and Career agent stay in the menu flagged *In future development*: choosing one shows
+only that message, and its pages and API are closed. LinkedIn profile is hidden. `CAREER_OPEN` lists
+the open parts (`jobs,applications,cv`; `all` opens every one). The coach (phase 2) is hidden too;
+`COACH_ENABLED=true` brings it back. The tests cover both states.
 
 ## Documentation
 
@@ -93,7 +95,6 @@ See [.env.example](.env.example). The important ones:
 | `AUTO_MIGRATE`, `DB_POOL`, `UPLOAD_STORAGE` | For hosts such as Vercel: update the database when a release starts, one connection per request, uploaded files kept in the database. See [Setup and deployment](docs/deployment.md). |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Claude API key and model id (default `claude-opus-5-5`). |
 | `SEARCH_PROVIDER`, `TAVILY_API_KEY` | Web search for learning resources (Tavily, free tier 1,000 searches a month). Optional: without a key the built-in starter list is used. |
-| `CV_FONT_PATH` | Optional `.ttf` for CV PDFs (Arabic and other non-Latin names). DejaVu, Arial or Liberation are found automatically. |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Gmail sends per rolling 24 hours (default 10; every attempt counts) and the days before a follow-up *draft* appears (default 7). |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in. Calendar/Gmail scopes are requested later, only when needed. Redirect: `{BASE_URL}/auth/google/callback` |
 
@@ -290,7 +291,7 @@ with a real key yet.
 | LinkedIn profile draft | **Profile → Improve for LinkedIn** (`/profile/optimize`) drafts a headline, About section, experience bullets and project descriptions from your records only. With `ANTHROPIC_API_KEY` Claude rewords them; each AI field is checked: numbers must appear in your records, and named tools/skills must be ones you hold (or that the experience/project itself names). A field that fails falls back to the template version and the draft says why. Without a key the template version is used. | `app/services/career_profile.py`, prompt `profile.v1` |
 | Approval and undo | A draft is an Approval Queue item (`profile.apply`). You see *now* vs. *proposed* side by side, edit anything (LinkedIn's length limits are enforced), then approve. Only then are the headline, About and descriptions in this app updated; the old text is kept so **Undo** puts it back. Declining in the queue discards the draft. | `/profile/drafts/{id}` |
 | Copy to LinkedIn | The app never writes to LinkedIn. Every section has a **Copy** button. LinkedIn no longer pre-fills "Add to profile" certification links, so each certificate is shown as copy-ready fields plus a link to your own profile. | `career/draft.html` |
-| CV | `/cv` is built live from your profile (one column, standard headings, real text: ATS-friendly). Download PDF (fpdf2 with a Unicode font and text shaping, so Arabic names render correctly) or Word (python-docx). Save frozen versions, optionally tailored to a saved job: matching skills, projects and experience move to the top, but nothing is added. In a saved version you can reword freely and remove or reorder skills, never add them. A version older than your profile is flagged. | `app/services/cv.py`, `/cv/{id}` |
+| CV | `/cv` is built live from your profile (one column, standard headings, real text: ATS-friendly). Download PDF (fpdf2 with IBM Plex fonts kept in `app/fonts` and text shaping, so Arabic text renders correctly on any server) or Word (python-docx). Save frozen versions, optionally tailored to a saved job: matching skills, projects and experience move to the top, but nothing is added. In a saved version you can reword freely and remove or reorder skills, never add them. A version older than your profile is flagged. | `app/services/cv.py`, `/cv/{id}` |
 | Agent | `/agent`: you describe a task; Claude plans it and calls tools in a loop (max 6 rounds, in the background, progress polled with HTMX). Every tool has a permission: *read* (profile facts, skill gaps, job matches), *internal* (draft a profile update, save a CV version, change a saved job's status), *sensitive* / *external* (applying a profile, sending email, registering). The agent may only call read and internal tools; anything else is refused in code, not just in the prompt. Every call (input, output, time) is recorded and shown. The request and all tool results are treated as data. | `app/agents/career_agent.py`, `app/agents/tools.py`, prompt `agent.v1` |
 
 JSON API: `GET /api/v1/agent/tasks/{id}` (status, plan, result and recorded tool calls).
@@ -325,10 +326,8 @@ account was not run (no Google OAuth keys in the dev `.env`); the live run used 
 ## Navigation and dark mode
 
 The top bar groups the pages: **Dashboard**, **Learn** (Level check, Roadmap, Open library, Resources,
-Schedule), **Career** (Jobs, Applications, Outreach, CV, LinkedIn profile, Career agent; for now only
-the message that it is in future development),
-**Approvals** (with a count of
-pending requests) and the account menu (Profile, My documents, Settings, theme, Log out). It stays at
+Schedule), **Career** (Jobs, Applications, CV, and the two parts flagged *In future development*: Outreach
+and Career agent), **Approvals** (with a count of pending requests) and the account menu (Profile, My documents, Settings, theme, Log out). It stays at
 the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,
 Escape). Phones get the same groups in a drawer, and a back-to-top button appears on long pages.
 
@@ -369,4 +368,4 @@ server, log in as `demo@example.com` / `demo12345`.
 ## Troubleshooting
 
 See [docs/deployment.md](docs/deployment.md#7-troubleshooting) (Windows Smart App Control, `.env` not
-picked up, port in use).
+picked up, Google refusing the browser, port in use).

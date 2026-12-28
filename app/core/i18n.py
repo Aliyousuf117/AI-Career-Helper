@@ -100,7 +100,8 @@ def _count(number: str, forms: tuple[str, str, str, str, str]) -> str:
 
 
 _LEVELS = "none|beginner|intermediate|advanced"
-# Sentences app/services/roadmap.py and gap_analysis.py store in English, rebuilt in Arabic with
+# Sentences app/services/roadmap.py, gap_analysis.py and (_JOB, below) job_matching.py store in
+# English, rebuilt in Arabic with
 # the skill, level and project names translated.
 _GENERATED: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] = (
     (
@@ -167,8 +168,66 @@ _GENERATED: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] =
 )
 
 
+_SKILLS = ("مهارة واحدة", "مهارتين", "مهارات", "مهارة", "مهارة")
+_JOB = re.compile(
+    r"^(?:The title matches your target role \((?P<title>.+?)\)\. "
+    r"|It asks for (?P<n>\d+) skill(?:s|\(s\))? from your target role \((?P<role>.+?)\)\. )?"
+    r"(?:You have (?P<have>\d+) of the (?P<of>\d+) skills it mentions(?:: (?P<names>.+?))?\."
+    r"|The listing doesn't name specific skills we can compare; read it to judge\.)"
+    r"(?: Below the level it likely needs: (?P<below>.+?)\.)?"
+    r"(?: Still missing: (?P<missing>.+?)\.)?"
+    r"(?P<entry> Entry-level role(?P<student>, a good fit for a student)?\.)?"
+    r"(?P<senior> Senior role: it likely asks for more experience than your profile shows\.)?"
+    r" (?:(?P<remote>Remote)|(?P<unknown>Location not stated)"
+    r"|In (?P<place>.+?)(?P<move> \(would mean relocating\))?)\.$"
+)
+
+
+def _known_list(text: str) -> str:
+    """'SQL (verified), Data structures (lists, dicts, sets)' with each name translated. A name can
+    hold commas itself, so the longest run of parts the catalogue knows is taken as one name."""
+    parts, out = text.split(", "), []
+    while parts:
+        for size in range(len(parts), 0, -1):
+            name = ", ".join(parts[:size])
+            plain = name.removesuffix(" (verified)")
+            if size == 1 or _known(plain) != plain:
+                out.append(_known(plain) + (" (تم التحقق منها)" if plain != name else ""))
+                del parts[:size]
+                break
+    return "، ".join(out)
+
+
+def _job_explanation(m: re.Match[str]) -> str:
+    """Why a job was suggested: the sentences job_matching.score_job stores, in Arabic."""
+    out = []
+    if m["title"]:
+        out.append(f"المسمّى الوظيفي يطابق وظيفتك المستهدفة ({_known(m['title'])}).")
+    if m["n"]:
+        role = _known(m["role"])
+        out.append(f"يتطلب {_count(m['n'], _SKILLS)} من مهارات وظيفتك المستهدفة ({role}).")
+    if m["of"]:
+        names = f": {_known_list(m['names'])}" if m["names"] else ""
+        out.append(f"لديك {m['have']} من أصل {m['of']} من المهارات التي يذكرها الإعلان{names}.")
+    else:
+        out.append("لا يذكر الإعلان مهارات محددة يمكن مقارنتها؛ اقرأه لتحكم بنفسك.")
+    if m["below"]:
+        out.append(f"أقل من المستوى المطلوب على الأرجح: {_known_list(m['below'])}.")
+    if m["missing"]:
+        out.append(f"ما زال ينقصك: {_known_list(m['missing'])}.")
+    if m["entry"]:
+        out.append("وظيفة للمبتدئين" + ("، وهي مناسبة للطلاب." if m["student"] else "."))
+    if m["senior"]:
+        out.append("وظيفة لذوي الخبرة: تتطلب على الأرجح خبرة أكثر مما يظهر في ملفك الشخصي.")
+    if m["place"]:
+        out.append(f"الموقع: {m['place']}" + (" (قد يتطلب الانتقال)." if m["move"] else "."))
+    else:
+        out.append("العمل عن بُعد." if m["remote"] else "الموقع غير مذكور.")
+    return " ".join(out)
+
+
 def _generated(text: str) -> str:
-    for pattern, arabic in _GENERATED:
+    for pattern, arabic in (*_GENERATED, (_JOB, _job_explanation)):
         match = pattern.match(text)
         if match:
             return arabic(match)
@@ -211,10 +270,10 @@ AR: dict[str, str] = {
     "Skip to content": "انتقل إلى المحتوى",
     "Back to top": "العودة إلى الأعلى",
     "Disclaimer": "إخلاء مسؤولية",
-    "AI recommendations in {app} are guidance, not guarantees. Always review suggestions and "
-    "course links yourself before acting on them. Nothing is sent or registered on your "
+    "AI recommendations in {app} are guidance, not guarantees. Always review suggestions, course "
+    "links, and job matches yourself before acting on them. Nothing is sent or registered on your "
     "behalf without your explicit approval.": "توصيات الذكاء الاصطناعي في {app} إرشادات وليست "
-    "ضمانات. راجع دائمًا الاقتراحات وروابط الدورات بنفسك قبل التصرف بناءً عليها. "
+    "ضمانات. راجع دائمًا الاقتراحات وروابط الدورات والوظائف المقترحة بنفسك قبل التصرف بناءً عليها. "
     "لا يُرسَل أي شيء ولا يُسجَّل نيابةً عنك دون موافقتك الصريحة.",
     "Graduation project": "مشروع تخرج",
     # ---- language switch
@@ -232,8 +291,8 @@ AR: dict[str, str] = {
     "Learn": "تعلّم",
     "Career": "المسار المهني",
     "In future development": "ضمن التطوير المستقبلي",
-    "The Career section isn't open yet. It will be added in a later version of the site.": "قسم "
-    "المسار المهني غير متاح بعد، وسيُضاف في إصدار لاحق من الموقع.",
+    "The {part} section isn't open yet. It will be added in a later version of the site.": "قسم "
+    "{part} غير متاح بعد، وسيُضاف في إصدار لاحق من الموقع.",
     "Coach": "المدرّب",
     "Ask questions and plan your path": "اطرح أسئلتك وخطّط لمسارك",
     "Level check": "اختبار تحديد المستوى",
@@ -297,6 +356,8 @@ AR: dict[str, str] = {
     "profile.": "اجتز اختبار كل مرحلة لتفتح التي تليها، ثم احصل على وظائف مطابقة وسيرة ذاتية "
     "وملف جاهز لـ LinkedIn.",
     "Prove what you learned": "أثبت ما تعلّمته",
+    "Pass each stage check to unlock the next. Then find matching jobs and track your "
+    "applications.": "اجتز اختبار كل مرحلة لتفتح التي تليها، ثم ابحث عن وظائف مطابقة وتابِع طلباتك.",
     "Pass each stage check to unlock the next, until your roadmap is complete.": "اجتز اختبار كل "
     "مرحلة لتفتح التي تليها، حتى تكتمل خارطة طريقك.",
     # ---- landing: features
@@ -332,6 +393,8 @@ AR: dict[str, str] = {
     "Job matches": "الوظائف المطابقة",
     "Openings from public job boards, scored and explained against your skills.": "فرص من منصات "
     "توظيف عامة، مع تقييم وشرح لمدى توافقها مع مهاراتك.",
+    "Every job you save, with its status, your notes and a follow-up date.": "كل وظيفة تحفظها، مع "
+    "حالتها وملاحظاتك وموعد المتابعة.",
     "Always up to date, tailored per job, as PDF or Word. It never adds skills you don't "
     "have.": "محدّثة دائمًا ومخصّصة لكل وظيفة بصيغة PDF أو Word، ولا تضيف أبدًا مهارات لا تملكها.",
     "A stronger headline and About section, ready to copy into LinkedIn.": "عنوان أقوى وقسم "
@@ -362,6 +425,8 @@ AR: dict[str, str] = {
     "رسالة قصيرة إلى جهة التوظيف المذكورة في إعلان الوظيفة، ولا تُرسَل من حسابك في Gmail إلا بعد "
     "موافقتك على نص الرسالة نفسه، وبحدٍّ أقصى {cap} يوميًا ومرة واحدة لكل جهة. أما طلبات التوظيف "
     "فتقدّمها بنفسك.",
+    "No. You apply yourself on the original job page, and the app never contacts anyone for "
+    "you.": "لا. تتقدّم بنفسك من صفحة الوظيفة الأصلية، ولا يتواصل التطبيق مع أي شخص نيابةً عنك.",
     "Does it use my LinkedIn account?": "هل يستخدم حسابي في LinkedIn؟",
     "No. The app never signs in to, reads or changes anything on LinkedIn. It only gives "
     "you search links and text to copy.": "لا. لا يسجّل التطبيق الدخول إلى LinkedIn ولا يقرأ "

@@ -18,6 +18,22 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEV_SECRET_KEY = "dev-only-insecure-secret-change-me"
 PLACEHOLDER_SECRETS = {DEV_SECRET_KEY, "change-me-to-a-long-random-string"}  # .env.example
 
+# The parts of the Career section, in menu order: name in CAREER_OPEN -> (page, label).
+CAREER_PARTS = {
+    "jobs": ("/jobs", "Jobs"),
+    "applications": ("/applications", "Applications"),
+    "cv": ("/cv", "CV"),
+    "outreach": ("/outreach", "Outreach"),
+    "linkedin": ("/profile/optimize", "LinkedIn profile"),
+    "agent": ("/agent", "Career agent"),
+}
+# Closed parts are listed with a flag, except these: until opened, the site doesn't mention them.
+CAREER_HIDDEN = frozenset({"linkedin"})
+
+
+def _names(value: str) -> set[str]:
+    return {n.strip().lower() for n in value.split(",") if n.strip()}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -36,8 +52,10 @@ class Settings(BaseSettings):
     token_encryption_key: str = ""  # Fernet key; derived from SECRET_KEY in dev if empty
     auto_create_tables: bool = True
 
-    # --- Sections switched off for now (set to true to bring one back) ---
-    career_enabled: bool = False  # jobs, applications, outreach, CV, LinkedIn profile, agent
+    # --- Sections open for now ---
+    # Career parts open to users, separated by commas ("all" for every one); the others stay in
+    # the menu, flagged "In future development", or hidden (CAREER_HIDDEN). Names: CAREER_PARTS.
+    career_open: str = "jobs,applications,cv"
     coach_enabled: bool = False  # the chat with the learning coach
 
     # --- Database ---
@@ -96,8 +114,6 @@ class Settings(BaseSettings):
     sandbox_socket: str = ""
 
     # --- CV export (Phase 8) ---
-    # A .ttf for PDFs (non-Latin names); common system fonts are found automatically.
-    cv_font_path: str = ""
 
     # --- Recruiter outreach (Phase 9) ---
     outreach_daily_cap: int = 10  # Gmail sends per rolling 24 hours (attempts count too)
@@ -116,6 +132,16 @@ class Settings(BaseSettings):
             if v.startswith(scheme):
                 return "postgresql+asyncpg://" + v.removeprefix(scheme)
         return v
+
+    @field_validator("career_open")
+    @classmethod
+    def _known_career_parts(cls, value: str) -> str:
+        if unknown := _names(value) - CAREER_PARTS.keys() - {"all"}:
+            raise ValueError(
+                f"CAREER_OPEN has unknown parts: {', '.join(sorted(unknown))}. "
+                f"Use all, or any of: {', '.join(CAREER_PARTS)}."
+            )
+        return value
 
     @field_validator("upload_dir", mode="before")
     @classmethod
@@ -144,6 +170,16 @@ class Settings(BaseSettings):
     @property
     def cookies_secure(self) -> bool:
         return self.is_production if self.cookie_secure is None else self.cookie_secure
+
+    @property
+    def career_parts_open(self) -> frozenset[str]:
+        names = _names(self.career_open)
+        return frozenset(CAREER_PARTS if "all" in names else names & CAREER_PARTS.keys())
+
+    @property
+    def career_parts_listed(self) -> frozenset[str]:
+        """The parts the site names: the open ones and the ones flagged as in development."""
+        return frozenset(CAREER_PARTS) - (CAREER_HIDDEN - self.career_parts_open)
 
     @property
     def google_enabled(self) -> bool:

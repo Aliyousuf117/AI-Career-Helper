@@ -33,13 +33,16 @@ async def _assert_zero_state(client, db) -> None:
     """A new account has nothing but its name and email."""
     for model in (UserSkill, Certificate, Experience, Project, Roadmap, JobMatch):
         assert await _count(db, model) == 0, model.__name__
+    first = await client.get("/dashboard")
+    assert first.status_code == 303 and first.headers["location"] == "/welcome/skills"
+    await client.post("/welcome/skip")
     page = await client.get("/dashboard")
     assert page.status_code == 200
     text = page.text
     assert "Status not set" in text
     assert ">0%<" in text  # profile completeness
     assert "Getting to know you" not in text  # moved to setup step 4
-    assert "Finish setting up your plan" in text and "0 of 4 steps done" in text
+    assert "Choose your target role" in text  # the first next step
     assert "Build my roadmap" in text  # no roadmap yet
 
 
@@ -131,7 +134,8 @@ async def test_oauth_signup_starts_from_zero(client, db, fake_provider):
 
     # Signing in again finds the same account.
     client.cookies.clear()
-    assert (await _callback(client)).status_code == 303
+    again = await _callback(client)
+    assert again.status_code == 303 and again.headers["location"] == "/"  # the landing page
     assert await _count(db, User) == 1
     assert await _count(db, OAuthAccount) == 1
 
@@ -237,6 +241,12 @@ async def test_buttons_link_to_configured_providers(client, monkeypatch):
     page = (await client.get("/login")).text
     assert 'href="/auth/google/login"' in page and "Continue with Google" in page
     assert "LinkedIn" not in page
+
+    note = "We receive only your name, email address and profile photo. A new account starts empty."
+    assert page.index("Privacy Statement") < page.index(note)
+    await client.get("/lang/ar")
+    page = (await client.get("/login")).text
+    assert "بيان الخصوصية" in page and "Privacy Statement" not in page
 
 
 async def test_no_buttons_in_production_without_keys(client, monkeypatch):

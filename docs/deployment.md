@@ -26,7 +26,6 @@ Optional extras:
 |---|---|
 | Image CVs (OCR) | Tesseract: `apt install tesseract-ocr`; on Windows the UB Mannheim build |
 | Workshop registration | `python -m playwright install chromium`, or `PLAYWRIGHT_CHANNEL=msedge` / `chrome` |
-| Arabic and other non-Latin names in CV PDFs | Found automatically (DejaVu, Arial, Liberation); or set `CV_FONT_PATH` |
 
 `.env` is read once at start-up. After editing it, restart the server (`--reload` doesn't watch it).
 
@@ -72,7 +71,7 @@ one with a comment. A test fails if a setting is missing from that file.
 | `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Recruiter email limits | Defaults 10 and 7 |
 | `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
-| `CAREER_ENABLED` | Career section (jobs, applications, outreach, CV, LinkedIn profile, career agent) | Off by default: the section only says it is in future development |
+| `CAREER_OPEN` | Open parts of the Career section, separated by commas: `jobs`, `applications`, `cv`, `outreach`, `linkedin`, `agent`, or `all` | Default `jobs,applications,cv`; the others stay in the menu, flagged as in future development, except `linkedin`, which is hidden until opened. An unknown name stops the start with an error |
 | `COACH_ENABLED` | Coach chat on the dashboard | Off by default: the coach is hidden |
 | `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process |
 
@@ -202,6 +201,12 @@ without a reset).
 
 **A key in `.env` isn't picked up.** Restart the server; check `GET /api/v1/health`, which reports
 which services are configured without showing the keys.
+
+**Google says "Couldn't sign you in. This browser or app may not be secure".** The browser window is
+controlled by another program, for example Chrome started by the VS Code debugger or by an automated
+test. Google refuses such windows, and the site can't change that. Open Chrome yourself and go to
+http://localhost:8000 (in VS Code: Run and Debug > *Open the site in Chrome*), or log in with your
+email and password.
 
 **"Port 8000 is already in use".** Another server is running. Stop it, or start this one with
 `--port 8001` (OAuth redirects then need `BASE_URL=http://localhost:8001`).

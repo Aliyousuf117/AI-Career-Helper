@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ j.title }} {{ _("· Applications ·") }} {{ settings.app_name }}{% endblock %}
 {% set msg_cls = {"drafted": "bg-slate-100 text-slate-700", "approved": "bg-sky-50 text-sky-700", "sent": "bg-emerald-50 text-emerald-700", "replied": "bg-indigo-50 text-indigo-700", "failed": "bg-rose-50 text-rose-700", "discarded": "bg-slate-100 text-slate-500"} %}
+{#- Writing to a recruiter and choosing a CV belong to parts that may still be closed (CAREER_OPEN). -#}
+{% set outreach_open = "outreach" in settings.career_parts_open %}
+{% set cv_open = "cv" in settings.career_parts_open %}
 {% block content %}
 <a href="/applications" class="text-sm text-indigo-700 hover:underline">{{ _("← Applications") }}</a>
 <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
   <div class="min-w-0">
     <h1 class="page-title">{{ j.title }}</h1>
-    <p class="page-lead">{{ j.company or _("Company not listed") }}{% if j.location %} · {{ j.location }}{% endif %} {{ _("· match") }} {{ m.score | round | int }}%</p>
+    <p class="page-lead">{{ j.company or _("Company not listed") }}{% if j.location %} · {{ j.location | t }}{% endif %} {{ _("· match") }} {{ m.score | round | int }}%</p>
   </div>
   <div class="flex flex-wrap gap-2">
     <a href="{{ j.url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn-secondary">{{ _("Open the job post") }}</a>
@@ -15,7 +18,7 @@
 </div>
 {% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else 'alert-error' }} mt-4" role="status">{{ error | t }}</div>{% endif %}
 
-<div class="mt-6 grid gap-6 lg:grid-cols-5">
+<div class="mt-6 {{ "grid gap-6 lg:grid-cols-5" if outreach_open else "max-w-3xl" }}">
   {# ---------------------------------------------------------- tracker form #}
   <form method="post" action="/applications/{{ m.id }}" class="card space-y-4 lg:col-span-3">
     <h2 class="font-semibold">{{ _("Tracking") }}</h2>
@@ -53,14 +56,16 @@
       </label>
     </fieldset>
 
+    {% if outreach_open or cv_open %}
     <div>
       <label class="label" for="cv_version_id">{{ _("CV to send") }}</label>
       <select class="input" id="cv_version_id" name="cv_version_id">
         <option value="">{{ _("Your live CV (always up to date)") }}</option>
         {% for v in versions %}<option value="{{ v.id }}" {% if v.id == m.cv_version_id %}selected{% endif %}>{{ v.title }}</option>{% endfor %}
       </select>
-      <p class="mt-1 text-xs text-slate-500"><a class="underline" href="/cv">{{ _("Make a version tailored to this job") }}</a> {{ _("on the CV page.") }}</p>
+      {% if cv_open %}<p class="mt-1 text-xs text-slate-500"><a class="underline" href="/cv">{{ _("Make a version tailored to this job") }}</a> {{ _("on the CV page.") }}</p>{% endif %}
     </div>
+    {% endif %}
     <div>
       <label class="label" for="notes">{{ _("Notes") }}</label>
       <textarea class="input" id="notes" name="notes" rows="4" maxlength="5000" placeholder="{{ _("Interview dates, people you spoke to, what to prepare…") }}">{{ m.notes or '' }}</textarea>
@@ -69,6 +74,7 @@
   </form>
 
   {# ---------------------------------------------------------- messages #}
+  {% if outreach_open %}
   <section class="space-y-6 lg:col-span-2">
     <div class="card">
       <h2 class="font-semibold">{{ _("Write to the recruiter") }}</h2>
@@ -115,5 +121,6 @@
       {% endif %}
     </div>
   </section>
+  {% endif %}
 </div>
 {% endblock %}

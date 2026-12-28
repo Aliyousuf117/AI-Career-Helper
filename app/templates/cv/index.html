@@ -15,7 +15,7 @@
 
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="lg:col-span-2">{% include "cv/_preview.html" %}
-    <p class="mt-2 text-xs text-slate-500">{{ _("Something missing or wrong? Fix it on your") }} <a href="/profile" class="text-indigo-700 underline">{{ _("profile") }}</a> {{ _("or improve the wording with the") }} <a href="/profile/optimize" class="text-indigo-700 underline">{{ _("LinkedIn profile") }}</a> {{ _("tool. We never add skills or experience you haven't recorded.") }}</p>
+    <p class="mt-2 text-xs text-slate-500">{{ _("Something missing or wrong? Fix it on your") }} <a href="/profile" class="text-indigo-700 underline">{{ _("profile") }}</a>{% if "linkedin" in settings.career_parts_open %} {{ _("or improve the wording with the") }} <a href="/profile/optimize" class="text-indigo-700 underline">{{ _("LinkedIn profile") }}</a> {{ _("tool. We never add skills or experience you haven't recorded.") }}{% else %}{{ _(". We never add skills or experience you haven't recorded.") }}{% endif %}</p>
   </div>
 
   <aside class="space-y-6">

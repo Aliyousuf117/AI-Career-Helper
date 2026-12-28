@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, ValidationError
 from starlette.datastructures import UploadFile  # what request.form() returns
 
 from app.api.auth import clear_auth_cookies
-from app.core.config import get_settings
+from app.core.config import CAREER_PARTS, get_settings
 from app.core.deps import DB, CurrentUser, OptionalUser
 from app.core.i18n import LANG_COOKIE, LANGUAGES, request_lang
 from app.core.templating import is_htmx, templates
@@ -45,12 +45,21 @@ async def landing(request: Request, user: OptionalUser):
     return templates.TemplateResponse(request, "index.html", {"user": user})
 
 
-@router.get("/career", response_class=HTMLResponse)
-async def career_page(request: Request, user: CurrentUser):
-    """While the Career section is in development, its message is all there is to see."""
-    if get_settings().career_enabled:
-        return RedirectResponse("/jobs", status_code=303)
-    return templates.TemplateResponse(request, "career/closed.html", {"user": user})
+@router.get("/career")
+async def career_page(_: CurrentUser):
+    """The section's first page: Jobs (which leads to its message if that part is closed)."""
+    return RedirectResponse(CAREER_PARTS["jobs"][0], status_code=303)
+
+
+@router.get("/career/{part}", response_class=HTMLResponse)
+async def career_part_page(part: str, request: Request, user: CurrentUser):
+    """While a part of the Career section is in development, its message is all there is to see."""
+    if part not in get_settings().career_parts_listed:
+        raise HTTPException(status_code=404, detail="Page not found")
+    page, label = CAREER_PARTS[part]
+    if part in get_settings().career_parts_open:
+        return RedirectResponse(page, status_code=303)
+    return templates.TemplateResponse(request, "career/closed.html", {"user": user, "part": label})
 
 
 @router.get("/lang/{code}")
@@ -103,6 +112,10 @@ async def _dashboard_context(
 async def dashboard(
     request: Request, user: CurrentUser, db: DB, edit: bool = False, show: str | None = None
 ):
+    """Setup comes first: its next step opens until it is finished or skipped to the end."""
+    profile = await profile_service.get_or_create_profile(db, user)
+    if step := setup.next_step(profile):
+        return RedirectResponse(f"/welcome/{step}", status_code=303)
     ctx = await _dashboard_context(request, db, user, edit=edit, show=show)
     ctx["welcome_done"] = request.query_params.get("welcome") == "done"
     ctx["welcome_skipped"] = request.query_params.get("welcome") == "skipped"

@@ -8,7 +8,7 @@
     <p class="page-lead">{{ _("Every job you saved, where it stands, who you contacted and what's next.") }}</p>
   </div>
   <div class="flex gap-2">
-    <a href="/outreach" class="btn-secondary">{{ _("Outreach log") }}</a>
+    {% if "outreach" in settings.career_parts_open %}<a href="/outreach" class="btn-secondary">{{ _("Outreach log") }}</a>{% endif %}
     <a href="/jobs" class="btn-primary">{{ _("Find jobs") }}</a>
   </div>
 </div>
@@ -40,9 +40,9 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           <p class="truncate font-semibold text-slate-900">{{ m.job.title }}</p>
-          <p class="text-sm text-slate-600">{{ m.job.company or _("Company not listed") }}{% if m.job.location %} · {{ m.job.location }}{% endif %}</p>
+          <p class="text-sm text-slate-600">{{ m.job.company or _("Company not listed") }}{% if m.job.location %} · {{ m.job.location | t }}{% endif %}</p>
         </div>
-        <span class="badge {{ status_cls.get(m.status.value, '') }}">{{ labels.get(m.status.value, m.status.value) }}</span>
+        <span class="badge {{ status_cls.get(m.status.value, '') }}">{{ labels.get(m.status.value, m.status.value) | t }}</span>
       </div>
       <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
         <span>{{ _("Match") }} {{ m.score | round | int }}%</span>
@@ -63,7 +63,7 @@
 {% else %}
 <div class="card mt-6">
   <h2 class="font-semibold">{{ _("Nothing tracked yet") }}</h2>
-  <p class="mt-1 text-sm text-slate-600">{{ _("Open") }} <a href="/jobs" class="text-indigo-700 underline">{{ _("Jobs") }}</a>{{ _(", press") }} <strong>{{ _("Save") }}</strong> {{ _("on the ones you like, and they appear here with their status, contact, notes and messages.") }}</p>
+  <p class="mt-1 text-sm text-slate-600">{{ _("Open") }} <a href="/jobs" class="text-indigo-700 underline">{{ _("Jobs") }}</a>{{ _(", press") }} <strong>{{ _("Save") }}</strong> {% if "outreach" in settings.career_parts_open %}{{ _("on the ones you like, and they appear here with their status, contact, notes and messages.") }}{% else %}{{ _("on the ones you like, and they appear here with their status, contact and notes.") }}{% endif %}</p>
 </div>
 {% endif %}
 {% endblock %}

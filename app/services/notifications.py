@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -114,19 +114,20 @@ async def run_checks(db: AsyncSession) -> int:
                 f"/schedule/workshops/{r.id}",
             )
 
-    if get_settings().career_enabled:
-        created += await _career_checks(db, now)
+    career = get_settings().career_parts_open
+    if "outreach" in career:
+        created += await _message_follow_ups(db)
+    if "applications" in career:
+        created += await _application_follow_ups(db, now)
     await db.commit()
     return created
 
 
-async def _career_checks(db: AsyncSession, now: datetime) -> int:
-    """Follow-ups on messages and applications; none while the Career section is closed."""
-    created = 0
-
-    # 3. Outreach: follow-up *drafts* for messages without a reply (never sent automatically).
+async def _message_follow_ups(db: AsyncSession) -> int:
+    """3. Follow-up *drafts* for messages without a reply (never sent automatically)."""
     from app.services import outreach  # local import: outreach imports this package's peers
 
+    created = 0
     for draft in await outreach.create_due_follow_ups(db):
         created += await _add(
             db,
@@ -137,8 +138,12 @@ async def _career_checks(db: AsyncSession, now: datetime) -> int:
             "No reply yet. Review the follow-up, then approve it or discard it.",
             f"/outreach/{draft.id}",
         )
+    return created
 
-    # 4. Application tracker: follow-up dates the user set on a job.
+
+async def _application_follow_ups(db: AsyncSession, now: datetime) -> int:
+    """4. Application tracker: follow-up dates the user set on a job."""
+    created = 0
     today = now.date()
     due = await db.execute(
         select(JobMatch)
@@ -173,8 +178,9 @@ async def unread(db: AsyncSession, user: User, limit: int = 10) -> list[Notifica
     query = select(Notification).where(
         Notification.user_id == user.id, Notification.read_at.is_(None)
     )
-    if not get_settings().career_enabled:
-        query = query.where(Notification.kind != "follow_up")  # they open Career pages
+    for part in {"outreach", "applications"} - get_settings().career_parts_open:
+        # A reminder that opens a closed Career page waits until that part is open.
+        query = query.where(func.coalesce(Notification.link, "").not_like(f"/{part}/%"))
     result = await db.execute(query.order_by(Notification.created_at.desc()).limit(limit))
     return list(result.scalars())
 

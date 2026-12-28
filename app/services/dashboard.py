@@ -173,16 +173,12 @@ async def context(
     """Everything the shown widgets need (and nothing for hidden ones)."""
     ctx: dict[str, Any] = {
         "progress": await onboarding.compute_progress(db, user, profile),
-        "setup_step": setup.next_step(profile),
-        "setup_answered": setup.answered(profile),
     }
     # Always loaded: the next-step card needs it whichever widgets are shown.
     roadmap = await roadmap_service.active_roadmap(db, user)
     this_week = roadmap_service.current_week(roadmap, date.today()) if roadmap else None
     ctx["roadmap"] = roadmap
-    ctx["next"] = next_step.choose(
-        profile, setup_step=ctx["setup_step"], roadmap=roadmap, this_week=this_week
-    )
+    ctx["next"] = next_step.choose(profile, roadmap=roadmap, this_week=this_week)
     if "coach" in keys:
         history = await chatbot.load_history(db, user.id)
         ctx["messages"] = chatbot.display_messages(history)[-40:]

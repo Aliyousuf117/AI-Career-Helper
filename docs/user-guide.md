@@ -4,10 +4,11 @@ AI Career Helper takes you from "where am I now?" to "what should I learn next, 
 apply?". It suggests; you decide. Nothing is sent, booked or changed outside the app until you
 approve it.
 
-> **Switched off for now.** The **Career** section is in future development: choosing *Career* in the
-> top bar shows only that message. The **coach** is hidden from the site. Both are finished and tested
-> in the code; `CAREER_ENABLED=true` and `COACH_ENABLED=true` bring them back. The parts of this guide
-> marked *(future development)* or *(hidden for now)* describe them.
+> **Not open yet.** In the **Career** menu, **Jobs**, **Applications** and **CV** are open. *Outreach*
+> and *Career agent* are flagged *In future development*: choosing one shows only that message.
+> *LinkedIn profile* and the **coach** are hidden from the site. All of them are finished and tested in the code;
+> `CAREER_OPEN=all` and `COACH_ENABLED=true` bring them back. The parts of this guide marked *(future
+> development)* or *(hidden for now)* describe them.
 
 ## Getting around
 
@@ -22,12 +23,12 @@ waiting for you) and your account menu. On a phone the same groups open from the
 | | Open library | Free, openly licensed courses and books by career field, skill, format, level and language |
 | | Resources | Courses, guides and workshops for the current stage |
 | | Schedule | Study sessions in your free time, calendar, workshop sign-up |
-| Career *(future development)* | Jobs | Openings that match your target role, with the reasons |
+| Career | Jobs | Openings that match your target role, with the reasons |
 | | Applications | Saved jobs with status, contact, notes and follow-up date |
-| | Outreach | Messages to recruiters, today's limit and your stop list |
 | | CV | Your CV, ready to download or tailor to a job |
-| | LinkedIn profile | A stronger headline and About section to copy into LinkedIn |
-| | Career agent | Ask the AI to prepare drafts for you |
+| | Outreach *(future development)* | Messages to recruiters, today's limit and your stop list |
+| | LinkedIn profile *(hidden for now)* | A stronger headline and About section to copy into LinkedIn |
+| | Career agent *(future development)* | Ask the AI to prepare drafts for you |
 | Account | Profile, My documents, Settings | Your details, uploaded files, password, linked accounts, theme |
 
 **Dark mode:** Settings > Appearance, or the account menu: *Match my device*, *Light* or *Dark*.
@@ -39,6 +40,10 @@ the language they were written in. The choice is remembered on your device.
 
 **Staying logged in:** you stay signed in on your device for 30 days after your last visit; every
 visit renews it. **Log out** from the account menu ends it at once.
+
+**The front page:** the **AI Career Helper** logo opens it from anywhere, and it is where you arrive
+when you log in again. Your plan is one press away, under **Dashboard** in the menu. If you opened a
+page that needs an account, logging in with your email takes you on to that page instead.
 
 **Your next step:** the yellow card at the top of the dashboard names the one thing to do now, for
 example *Take the level check* or this week's skill, with a button that takes you there. On every
@@ -53,7 +58,8 @@ approvals waiting for you, skill levels, profile completeness and your backgroun
 ## 1. Create your account and set your goal
 
 1. **Create account** with your email and a password (or sign in with Google, if offered).
-2. **Set up your plan** in four short steps. **Skip for now** moves on to the next step; skipping
+2. **Set up your plan** in four short steps; the dashboard opens after the last one.
+   If you leave halfway, **Dashboard** takes you back to the step you stopped at until setup is finished. **Skip for now** moves on to the next step; skipping
    the last one finishes setup, and you can fill in anything you skipped later from the dashboard:
    1. **Skills**: pick 3 to 5 skills you want to learn (search or browse by category).
    2. **Formats**: how you like to learn: video, reading, documentation, hands-on or slides.
@@ -127,18 +133,20 @@ small coding tasks. **Run example tests** tries your code safely. You pass with 
 least 50% in every skill; the next stage then unlocks and your levels are saved as verified. You can
 try 3 times a day.
 
-## 7. Find jobs *(future development)*
+## 7. Find jobs
 
 **Jobs > Find jobs** searches legal job sources and shows the best matches, each with a score and
 the reasons: skills you have, skills to level up, missing skills, seniority and location. Open the
 original listing, **Save** it, or hide it with **Not for me**. LinkedIn appears only as search links
 you open yourself; the app never reads LinkedIn.
 
-## 8. Prepare your CV and LinkedIn profile *(future development)*
+## 8. Prepare your CV and LinkedIn profile
 
-- **CV**: download PDF or Word. **Save a version** tailored to a saved job: matching skills and projects
-  move up. You can reword a saved version, but not add skills you haven't recorded.
-- **LinkedIn profile**: drafts a headline, About section and descriptions from your records. Edit,
+- **CV** (Career > CV): built from your profile, in English or Arabic. Download PDF or Word. **Save a
+  version** tailored to a job from your matches: matching skills and projects move up. You can reword a
+  saved version, but not add skills you haven't recorded. On a tracked job, **CV to send** records which
+  version you used.
+- **LinkedIn profile** *(hidden for now)*: drafts a headline, About section and descriptions from your records. Edit,
   then approve to update your profile here (with **Undo**), and use **Copy** to paste into LinkedIn.
 
 ## 9. Contact a recruiter *(future development)*
@@ -155,11 +163,12 @@ whole domains on the Outreach page. If Gmail doesn't confirm, the message is mar
 have been sent". Check your Sent folder instead of sending again. A week without a reply creates a
 follow-up *draft*; it is never sent on its own.
 
-## 10. Track your applications *(future development)*
+## 10. Track your applications
 
 **Applications** lists every saved job: status (saved, recruiter contacted, applied, interview, offer,
-rejected, withdrawn), contact, notes, the CV to send and a follow-up date (you get a reminder that
-day). Mark a message *replied* to stop follow-ups.
+rejected, withdrawn), contact, notes and a follow-up date (you get a reminder that day). Open a saved
+job with **Track this job** on its card. You apply yourself on the original job page. Once Outreach is
+open, the page also has the CV to send and your messages; mark a message *replied* to stop follow-ups.
 
 ## 11. The career agent *(future development)*
 
@@ -170,7 +179,8 @@ but anything that sends, applies or registers always comes back to you in **Appr
 ## Approvals
 
 **Approvals** lists everything waiting for your decision: calendar events and workshop registrations
-(and, with the Career section, profile updates and emails). Each shows exactly what will happen. Approve, or choose *Not now*. Requests expire
+(and, once those Career parts open, profile updates and emails). Each shows exactly what will happen.
+Approve, or choose *Not now*. Requests expire
 (registrations after a day, others after three days).
 
 ## Your data

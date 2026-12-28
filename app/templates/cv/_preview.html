@@ -1,9 +1,9 @@
 {# ATS-style preview of the CV content (same order and headings as the PDF/DOCX, so it stays in
-   English and left-to-right on Arabic pages too). #}
-<div class="rounded-lg border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-800" dir="ltr" lang="en">
+   English and left-to-right on Arabic pages too; an Arabic sentence in it reads right to left). #}
+<div class="rounded-lg border border-slate-200 bg-white p-6 text-left text-sm leading-relaxed text-slate-800 [&_li]:[unicode-bidi:plaintext] [&_p]:[unicode-bidi:plaintext]" dir="ltr" lang="en">
   <p class="text-xl font-bold">{{ cv.name }}</p>
   {% if cv.headline %}<p>{{ cv.headline }}</p>{% endif %}
-  {% if cv.contact or cv.links %}<p class="text-xs text-slate-600">{{ (cv.contact + cv.links) | join(" | ") }}</p>{% endif %}
+  {% if cv.contact or cv.links %}<p class="text-xs text-slate-600">{% for part in cv.contact + cv.links %}{{ " | " if not loop.first }}<bdi>{{ part }}</bdi>{% endfor %}</p>{% endif %}
   {% if cv.focus_skills %}<p class="mt-2 text-xs text-indigo-700" dir="auto">{{ _("Tailored: your skills that this job asks for are listed first (") }}{{ cv.focus_skills | join(", ") }}).</p>{% endif %}
   {% if cv.summary %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Summary</h3><p class="mt-1 whitespace-pre-line">{{ cv.summary }}</p>{% endif %}
   {% if cv.skills %}<h3 class="mt-4 border-b border-slate-300 text-xs font-bold uppercase tracking-wide">Skills</h3><p class="mt-1">{{ cv.skills | join(", ") }}</p>{% endif %}

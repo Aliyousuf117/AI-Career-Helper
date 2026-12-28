@@ -1,29 +1,41 @@
-"""Sections switched off for now: Career shows only its message, the coach isn't on the site."""
+"""Sections not open yet: the Career parts still in development show only their message, the open
+ones (Jobs, Applications, CV) lead nowhere closed, and neither the LinkedIn profile part nor the
+coach is on the site."""
 
 from __future__ import annotations
 
 import re
 
 import pytest
+from pydantic import ValidationError
 from sqlalchemy import select
 
-from app.core.config import get_settings
+from app.core.config import CAREER_PARTS, Settings, get_settings
 from app.core.deps import CAREER_CLOSED
 from app.core.i18n import AR
-from app.models import ApprovalRequest, Notification, User
+from app.models import (
+    ApprovalRequest,
+    JobMatch,
+    JobMatchStatus,
+    JobPosting,
+    Notification,
+    OutreachMessage,
+    User,
+)
 from app.services import approvals, notifications
 
 MESSAGE = "In future development"
-CAREER_LINK = re.compile(
-    r'(?:href|action)="/(?:jobs|applications|outreach|cv|agent|profile/optimize)'
-)
-CAREER_PAGES = (
-    "/jobs", "/applications", "/outreach", "/cv", "/cv/download.pdf", "/profile/optimize",
-    "/agent",
-)  # fmt: skip
+OPEN = ("jobs", "applications", "cv")
+CLOSED = ("outreach", "agent")  # flagged
+HIDDEN = "linkedin"  # not mentioned at all
+CLOSED_LINK = re.compile(r'(?:href|action)="/(?:outreach|agent|profile/optimize|profile/drafts)')
+CLOSED_PAGES = {
+    "/outreach": "outreach", "/outreach/1/cv.pdf": "outreach", "/agent": "agent",
+}  # fmt: skip
 SITE = (
     "/dashboard", "/dashboard?edit=1", "/profile", "/profile/edit", "/assessment", "/documents",
     "/settings", "/approvals", "/welcome/about", "/schedule", "/roadmap", "/library", "/resources",
+    "/jobs", "/applications", "/cv",
 )  # fmt: skip
 
 
@@ -31,64 +43,186 @@ async def _user(db) -> User:
     return (await db.execute(select(User))).scalar_one()
 
 
-def test_both_sections_are_off_unless_switched_on():
-    fields = type(get_settings()).model_fields
-    assert fields["career_enabled"].default is False and fields["coach_enabled"].default is False
+async def _saved_job(db) -> JobMatch:
+    job = JobPosting(
+        provider="arbeitnow", external_id="1", title="Junior Python Developer", company="Acme",
+        url="https://jobs.example.com/1", description="Write to hiring@acme.example to apply.",
+    )  # fmt: skip
+    db.add(job)
+    await db.flush()
+    match = JobMatch(
+        user_id=(await _user(db)).id, job_id=job.id, score=80, status=JobMatchStatus.SAVED,
+        explanation="It fits.",
+    )  # fmt: skip
+    db.add(match)
+    await db.commit()
+    return match
 
 
-# ---------------------------------------------------------------- career
-async def test_career_in_the_menu_shows_only_the_message(auth_client):
+def test_what_is_open_by_default():
+    fields = Settings.model_fields
+    assert fields["career_open"].default == ",".join(OPEN)
+    assert fields["coach_enabled"].default is False
+    assert {*OPEN, *CLOSED, HIDDEN} == CAREER_PARTS.keys()
+
+
+def test_career_open_takes_a_list_all_or_nothing():
+    def parts(value):
+        return Settings(_env_file=None, career_open=value).career_parts_open
+
+    assert parts(" Jobs, cv ,") == {"jobs", "cv"} and parts("") == frozenset()
+    assert parts("all") == CAREER_PARTS.keys()
+    with pytest.raises(ValidationError, match="unknown parts: cvs"):  # a typo isn't ignored
+        parts("jobs,cvs")
+
+
+# ---------------------------------------------------------------- career: the menu
+async def test_the_menu_lists_every_part_and_flags_the_closed_ones(auth_client):
     page = (await auth_client.get("/dashboard")).text
-    panel = re.search(r'<div id="menu-career".*?</div>\s*</div>', page, re.S).group()
-    assert MESSAGE in panel and "<a " not in panel
-    drawer = re.search(r"<details.*?</details>", page, re.S).group()
-    assert "Career" in drawer and MESSAGE in drawer and "<a " not in drawer
-    assert not CAREER_LINK.search(page)
+    panel = re.search(r'<div id="menu-career".*?</ul>', page, re.S).group()
+    drawer = re.search(r'<div id="mobile-menu".*', page, re.S).group()
+    for menu in (panel, drawer):
+        links = dict(re.findall(r'<a href="(/[^"]*)"[^>]*>(.*?)</a>', menu, re.S))
+        for part in OPEN:
+            assert MESSAGE not in links[CAREER_PARTS[part][0]], part
+        for part in CLOSED:
+            assert MESSAGE in links[f"/career/{part}"], part
+            assert CAREER_PARTS[part][1] in links[f"/career/{part}"], part
+    assert page.count(MESSAGE) == 2 * len(CLOSED)
+    assert not CLOSED_LINK.search(page)
 
 
-@pytest.mark.parametrize("path", CAREER_PAGES)
-async def test_career_pages_lead_to_the_message(auth_client, path):
+async def test_a_flagged_part_is_marked_as_the_current_page(auth_client):
+    page = (await auth_client.get("/career/agent")).text
+    assert re.search(r'<a href="/career/agent" class="nav-item[^"]*" aria-current="page"', page)
+    assert re.search(r'class="nav-link nav-link-active"[^>]*aria-controls="menu-career"', page)
+
+
+# ---------------------------------------------------------------- career: closed parts
+@pytest.mark.parametrize("path", CLOSED_PAGES)
+async def test_closed_pages_lead_to_their_message(auth_client, path):
     resp = await auth_client.get(path)
-    assert resp.status_code == 303 and resp.headers["location"] == "/career"
+    assert resp.status_code == 303
+    assert resp.headers["location"] == f"/career/{CLOSED_PAGES[path]}"
 
 
-async def test_career_page_shows_only_the_message_in_both_languages(auth_client):
-    main = r"<main.*?</main>"
-    page = re.search(main, (await auth_client.get("/career")).text, re.S).group()
-    assert MESSAGE in page and "<a " not in page and "<button" not in page
+@pytest.mark.parametrize("part", CLOSED)
+async def test_a_closed_part_shows_only_the_message_in_both_languages(auth_client, part):
+    main, label = r"<main.*?</main>", CAREER_PARTS[part][1]
+    page = re.search(main, (await auth_client.get(f"/career/{part}")).text, re.S).group()
+    assert MESSAGE in page and f"The {label} section isn't open yet." in page
+    assert "<a " not in page and "<button" not in page
     await auth_client.get("/lang/ar")
-    page = re.search(main, (await auth_client.get("/career")).text, re.S).group()
-    assert AR[MESSAGE] in page and MESSAGE not in page
+    page = re.search(main, (await auth_client.get(f"/career/{part}")).text, re.S).group()
+    assert AR[MESSAGE] in page and AR[label] in page and MESSAGE not in page
+
+
+async def test_the_message_page_exists_only_for_closed_parts(auth_client):
+    for part in OPEN:
+        resp = await auth_client.get(f"/career/{part}")
+        assert resp.status_code == 303 and resp.headers["location"] == CAREER_PARTS[part][0]
+    assert (await auth_client.get("/career/nothing")).status_code == 404
+    assert (await auth_client.get("/career")).headers["location"] == "/jobs"
 
 
 async def test_a_page_left_open_moves_to_the_message(auth_client):
-    resp = await auth_client.post("/cv/versions", headers={"HX-Request": "true"})
-    assert resp.status_code == 204 and resp.headers["hx-redirect"] == "/career"
+    resp = await auth_client.post("/agent/tasks", headers={"HX-Request": "true"})
+    assert resp.status_code == 204 and resp.headers["hx-redirect"] == "/career/agent"
 
 
-async def test_every_career_route_is_closed(auth_client):
-    """Checked by asking each one, so a page added to a Career router later is covered too."""
-    from app.api import career, jobs, outreach
+async def test_every_route_of_a_closed_part_is_closed(auth_client):
+    """Checked by asking each one, so a page added to a closed part later is covered too."""
+    from app.api import career, outreach
 
-    routes = [r for m in (career, jobs, outreach) for r in m.router.routes]
-    assert len(routes) > 30
-    for route in routes:
-        path = re.sub(r"\{\w+\}", "x", route.path)
-        for method in route.methods - {"HEAD"}:
-            resp = await auth_client.request(method, path)
-            if path.startswith("/api/"):
-                assert resp.status_code == 404 and resp.json()["detail"] == CAREER_CLOSED, path
-            else:
-                assert resp.headers.get("location") == "/career", (method, path)
+    routers = {
+        "outreach": outreach.router,
+        "agent": career.agent_router,
+    }
+    assert tuple(routers) == CLOSED
+    for part, router in (routers | {HIDDEN: career.linkedin_router}).items():
+        assert router.routes, part
+        for route in router.routes:
+            path = re.sub(r"\{\w+\}", "x", route.path)
+            for method in route.methods - {"HEAD"}:
+                resp = await auth_client.request(method, path)
+                if part == HIDDEN:
+                    assert resp.status_code == 404 and "location" not in resp.headers, path
+                elif path.startswith("/api/"):
+                    assert resp.status_code == 404 and resp.json()["detail"] == CAREER_CLOSED, path
+                else:
+                    assert resp.headers.get("location") == f"/career/{part}", (method, path)
+
+
+@pytest.mark.parametrize("path", ("/", *SITE, "/career/agent"))
+async def test_the_linkedin_profile_part_is_not_mentioned(auth_client, path):
+    for lang, label in (("en", "LinkedIn profile"), ("ar", AR["LinkedIn profile"])):
+        await auth_client.get(f"/lang/{lang}")
+        page = (await auth_client.get(path)).text
+        assert label not in page and "/career/linkedin" not in page, (path, lang)
+
+
+async def test_the_linkedin_profile_part_opens_with_the_setting(auth_client, monkeypatch):
+    assert (await auth_client.get("/career/linkedin")).status_code == 404
+    monkeypatch.setattr(get_settings(), "career_open", "jobs,linkedin")
+    page = (await auth_client.get("/dashboard")).text
+    assert '<a href="/profile/optimize"' in page and "/career/linkedin" not in page
+    assert (await auth_client.get("/profile/optimize")).status_code == 200
 
 
 async def test_career_needs_login_first(client):
-    for path in ("/career", "/jobs"):
+    for path in ("/career", "/career/agent", "/jobs", "/cv"):
         resp = await client.get(path)
         assert resp.status_code == 302 and resp.headers["location"].startswith("/login")
 
 
-async def test_waiting_career_requests_are_out_of_reach(auth_client, db):
+# ---------------------------------------------------------------- career: open parts
+async def test_open_parts_lead_nowhere_closed(auth_client, db):
+    from app.services import cv
+
+    match = await _saved_job(db)
+    version = await cv.save_version(db, await _user(db), None, "For Acme")
+    db.add(
+        OutreachMessage(
+            user_id=match.user_id, job_match_id=match.id, channel="email", subject="Old draft",
+            body="b", to_email="hiring@acme.example",
+        )
+    )  # fmt: skip
+    await db.commit()
+    for path in ("/jobs", "/applications", f"/applications/{match.id}"):
+        resp = await auth_client.get(path)
+        assert resp.status_code == 200 and "Junior Python Developer" in resp.text, path
+        main = re.search(r"<main.*?</main>", resp.text, re.S).group()
+        assert not CLOSED_LINK.search(main) and "/messages" not in main, path
+        assert "Draft an email" not in main and "Old draft" not in main
+    assert "CV to send" in main and f'<option value="{version.id}"' in main  # the tracker's page
+    for path in ("/cv", f"/cv/{version.id}"):
+        resp = await auth_client.get(path)
+        assert resp.status_code == 200 and not CLOSED_LINK.search(resp.text), path
+    assert "Track this job" in (await auth_client.get("/jobs")).text
+    resp = await auth_client.post(f"/applications/{match.id}/messages")
+    assert resp.headers["location"] == "/career/outreach"
+
+
+async def test_tracking_a_job_keeps_the_cv_chosen_earlier(auth_client, db, monkeypatch):
+    from app.services import cv
+
+    monkeypatch.setattr(get_settings(), "career_open", "jobs,applications")  # no CV choice shown
+
+    match = await _saved_job(db)
+    version = await cv.save_version(db, await _user(db), None, "For Acme")
+    match.cv_version_id = version.id
+    await db.commit()
+    resp = await auth_client.post(
+        f"/applications/{match.id}",
+        data={"status": "applied", "notes": "Sent on Monday", "follow_up_at": "2027-01-10"},
+    )
+    assert resp.status_code == 303
+    await db.refresh(match)
+    assert match.status == JobMatchStatus.APPLIED and match.notes == "Sent on Monday"
+    assert match.cv_version_id == version.id
+
+
+async def test_requests_from_closed_parts_are_out_of_reach(auth_client, db):
     user = await _user(db)
     for kind in ("gmail.send", "profile.apply", "calendar.create_events"):
         await approvals.create(db, user, action_type=kind, title=kind, preview="p", payload={})
@@ -103,21 +237,25 @@ async def test_waiting_career_requests_are_out_of_reach(auth_client, db):
     assert (await auth_client.post(f"/approvals/{email.id}/approve")).status_code == 404
 
 
-async def test_career_reminders_are_hidden(auth_client, db):
+async def test_only_reminders_that_open_a_closed_page_are_hidden(auth_client, db):
     user = await _user(db)
-    for kind in ("follow_up", "deadline"):
+    for link in ("/outreach/1", "/applications/1", "/schedule", None):
         db.add(
             Notification(
-                user_id=user.id, kind=kind, dedupe_key=kind, title=kind, body="b", link="/schedule"
+                user_id=user.id, kind="follow_up", dedupe_key=str(link), title="t", body="b",
+                link=link,
             )
-        )
+        )  # fmt: skip
     await db.commit()
-    assert [n.kind for n in await notifications.unread(db, user)] == ["deadline"]
+    links = {n.link for n in await notifications.unread(db, user)}
+    assert links == {"/applications/1", "/schedule", None}
 
 
-async def test_career_opens_again_with_the_setting(auth_client, career_on):
-    page = (await auth_client.get("/career")).headers["location"]
-    assert page == "/jobs" and (await auth_client.get("/jobs")).status_code == 200
+async def test_every_part_opens_with_the_setting(auth_client, career_on):
+    for part, (page, _) in CAREER_PARTS.items():
+        assert (await auth_client.get(f"/career/{part}")).headers["location"] == page
+        assert (await auth_client.get(page)).status_code == 200, part
+    assert MESSAGE not in (await auth_client.get("/dashboard")).text
 
 
 # ---------------------------------------------------------------- coach
@@ -127,7 +265,7 @@ async def test_no_page_mentions_the_coach(auth_client, path):
     text = re.sub(r"<script.*?</script>|<[^>]+>", " ", page, flags=re.S)
     assert not re.search(r"\bcoach", text, re.I), path
     assert "chat.js" not in page and "show=coach" not in page
-    assert not CAREER_LINK.search(page)
+    assert not CLOSED_LINK.search(page)
 
 
 async def test_the_coach_is_off_the_dashboard(auth_client, db):
@@ -154,10 +292,37 @@ async def test_a_saved_layout_with_the_coach_still_works(auth_client, db):
 
 
 # ---------------------------------------------------------------- landing page
-async def test_landing_page_flags_career_and_leaves_the_coach_out(client):
+async def test_landing_page_promises_only_what_is_open(client):
     page = (await client.get("/")).text
     main = re.search(r"<main.*?</main>", page, re.S).group()
     assert "coach" not in main.lower().replace("coach-", "")
-    assert main.count(MESSAGE) == 1 and "Can I look for jobs here?" in main
-    for claim in ("only after you approve", "Openings from public job boards", "matched jobs"):
+    assert main.count(MESSAGE) == len(CLOSED)
+    for claim in (
+        "Openings from public job boards",
+        "Every job you save",
+        "track your applications",
+        "tailored per job",
+    ):
+        assert claim in main, claim
+    for claim in ("only after you approve", "text to copy", "prepares drafts"):
         assert claim not in main, claim
+    assert "the app never contacts anyone for you" in main
+
+
+async def test_landing_page_with_every_career_part_closed(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "career_open", "")
+    main = re.search(r"<main.*?</main>", (await client.get("/")).text, re.S).group()
+    assert main.count(MESSAGE) == len(OPEN + CLOSED) and "Can I look for jobs here?" in main
+    assert "matching jobs" not in main and "Turn your progress into applications" not in main
+
+
+async def test_the_cv_stands_next_to_applications(auth_client):
+    page = (await auth_client.get("/dashboard")).text
+    items = re.findall(r'<a href="(/[^"]*)" class="(?:nav-item|mobile-link)', page)
+    career = [i for i in items if i in ("/jobs", "/applications", "/cv") or "/career/" in i]
+    order = ["/jobs", "/applications", "/cv", "/career/outreach", "/career/agent"]
+    assert career == order * 2  # the menu, then the same list on a phone
+
+    landing = (await auth_client.get("/")).text
+    cards = [landing.index(f">{name}</p>") for name in ("Applications", "CV", "Recruiter emails")]
+    assert cards == sorted(cards)

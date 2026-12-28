@@ -34,6 +34,8 @@
   .nav-item-desc { @apply text-xs text-slate-500 dark:text-[#b4c1e2]; }
   .nav-item[aria-current="page"] { @apply bg-indigo-50 dark:bg-indigo-500/15; }
   .nav-item[aria-current="page"] .nav-item-title { @apply text-indigo-700 dark:text-indigo-300; }
+  .nav-item-future { @apply flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1; }
+  .nav-item-future .nav-item-title, .mobile-link-future { @apply text-slate-600 dark:text-[#b4c1e2]; }
   .nav-count { @apply ms-1 inline-flex min-w-[1.25rem] items-center justify-center rounded bg-indigo-600 px-1.5 text-xs font-semibold leading-5 text-white dark:bg-indigo-300 dark:text-slate-900; }
   .mobile-link { @apply flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-[#dfe6fa] dark:hover:bg-[#1a2850]; }
   .mobile-link[aria-current="page"] { @apply bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300; }

@@ -22,7 +22,7 @@
   {% else %}
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="min-w-0">
-      <h2 class="font-semibold">{{ _("Ready for {role}?", role=ready.role.name) }}</h2>
+      <h2 class="font-semibold">{{ _("Ready for {role}?", role=ready.role.name | t) }}</h2>
       {% if ready.ready %}
       <p class="text-sm text-emerald-700">{% if ready.all_stages_done %}{{ _("You've completed every roadmap stage.") }}{% else %}{{ _("Your skills cover") }} {{ ready.readiness }}{{ _("% of what this role needs.") }}{% endif %} {{ _("Good time to apply.") }}</p>
       {% else %}

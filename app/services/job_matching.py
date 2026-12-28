@@ -188,13 +188,12 @@ def score_job(hit: JobHit, job_skills: list[str], person: Person) -> Scored:
     keep = (rel >= 0.8 or related) and score >= MIN_SCORE
 
     name = person.names.get
-    lines = []
+    lines = []  # i18n._job_explanation rebuilds these sentences in Arabic: change both together
     if rel >= 0.8:
         lines.append(f"The title matches your target role ({person.role_name}).")
     elif role_skills:
-        lines.append(
-            f"It asks for {len(role_skills)} skill(s) from your target role ({person.role_name})."
-        )
+        n = f"{len(role_skills)} skill" + ("" if len(role_skills) == 1 else "s")
+        lines.append(f"It asks for {n} from your target role ({person.role_name}).")
     if job_skills:
         have = [
             name(k, k) + (" (verified)" if person.levels.get(k, ("", False))[1] else "")

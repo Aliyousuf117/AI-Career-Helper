@@ -445,6 +445,35 @@ async def test_decline_cancels_and_new_plan_replaces_old_preview(auth_client, se
     assert statuses == {"cancelled"}
 
 
+async def test_requests_do_not_mention_an_unread_google_calendar(
+    auth_client, seeded, db, fake_google
+):
+    """Removed on request, also from requests saved with the message; other notes still show."""
+
+    async def busy(start, end):
+        raise CalendarError("Google Calendar isn't switched on for this site yet.")
+
+    fake_google.busy = busy
+    await ready_user(auth_client)
+    await connect_google(db)
+    approval_id = await plan(auth_client)
+    page = await auth_client.get(f"/approvals/{approval_id}")
+    assert page.status_code == 200 and "switched on for this site yet" not in page.text
+
+    approval = await db.get(ApprovalRequest, approval_id)
+    approval.payload = {
+        **approval.payload,
+        "notes": [
+            "Couldn't read your Google Calendar (X) so only this app's events were avoided.",
+            "Couldn't check your Google Calendar for clashes (X).",
+            "This overlaps 1 other event(s) in your calendar.",
+        ],
+    }
+    await db.commit()
+    page = (await auth_client.get(f"/approvals/{approval_id}")).text
+    assert "Couldn't" not in page and "This overlaps 1 other event" in page
+
+
 async def test_expired_requests_cannot_be_approved(auth_client, seeded, db, fake_google):
     await connect_google(db)
     await ready_user(auth_client)

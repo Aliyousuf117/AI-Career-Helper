@@ -23,8 +23,8 @@ from app.services.audit import log_action
 
 CALENDAR = "calendar.create_events"
 REGISTRATION = "registration.submit"
-# Prepared in the Career section, so they can't be seen or approved while it is closed.
-CAREER_ACTIONS = ("profile.apply", "gmail.send")
+# Prepared in a part of the Career section, so they can't be seen or approved while it is closed.
+CAREER_ACTIONS = {"profile.apply": "linkedin", "gmail.send": "outreach"}
 EXPIRY = {CALENDAR: timedelta(days=3), REGISTRATION: timedelta(hours=24)}
 
 
@@ -45,9 +45,9 @@ def is_expired(approval: ApprovalRequest) -> bool:
 
 def _visible(user: User) -> ColumnElement[bool]:
     mine = ApprovalRequest.user_id == user.id
-    if get_settings().career_enabled:
-        return mine
-    return and_(mine, ApprovalRequest.action_type.not_in(CAREER_ACTIONS))
+    is_open = get_settings().career_parts_open
+    closed = [action for action, part in CAREER_ACTIONS.items() if part not in is_open]
+    return and_(mine, ApprovalRequest.action_type.not_in(closed)) if closed else mine
 
 
 async def create(

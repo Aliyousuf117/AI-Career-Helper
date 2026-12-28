@@ -17,7 +17,10 @@ from app.services import career_profile, cv, job_matching
 from app.services.career_profile import ProfileError
 from app.services.cv import CVError
 
-router = APIRouter(tags=["career"])
+# One router per part, so each can be opened on its own (CAREER_OPEN).
+linkedin_router = APIRouter(tags=["career"])
+cv_router = APIRouter(tags=["career"])
+agent_router = APIRouter(tags=["career"])
 MEDIA = {
     "pdf": "application/pdf",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -29,7 +32,7 @@ def _flash(request: Request, message: str) -> None:
 
 
 # ================================================================ profile optimizer
-@router.get("/profile/optimize", response_class=HTMLResponse)
+@linkedin_router.get("/profile/optimize", response_class=HTMLResponse)
 async def optimize_page(request: Request, user: CurrentUser, db: DB):
     return templates.TemplateResponse(
         request,
@@ -43,7 +46,7 @@ async def optimize_page(request: Request, user: CurrentUser, db: DB):
     )
 
 
-@router.post("/profile/optimize", dependencies=[Depends(rate_limit(5, 60))])
+@linkedin_router.post("/profile/optimize", dependencies=[Depends(rate_limit(5, 60))])
 async def optimize_create(
     request: Request, user: CurrentUser, db: DB, focus: Annotated[str, Form()] = ""
 ):
@@ -78,12 +81,12 @@ async def _draft_page(request, db, user, version, error=None, status=200):
     )
 
 
-@router.get("/profile/drafts/{version_id}", response_class=HTMLResponse)
+@linkedin_router.get("/profile/drafts/{version_id}", response_class=HTMLResponse)
 async def draft_page(version_id: str, request: Request, user: CurrentUser, db: DB):
     return await _draft_page(request, db, user, await _version(db, user, version_id))
 
 
-@router.post("/profile/drafts/{version_id}/apply", response_class=HTMLResponse)
+@linkedin_router.post("/profile/drafts/{version_id}/apply", response_class=HTMLResponse)
 async def draft_apply(version_id: str, request: Request, user: CurrentUser, db: DB):
     version = await _version(db, user, version_id)
     form = {k: str(v) for k, v in (await request.form()).items()}
@@ -101,7 +104,7 @@ async def draft_apply(version_id: str, request: Request, user: CurrentUser, db: 
     return RedirectResponse(f"/profile/drafts/{version_id}", status_code=303)
 
 
-@router.post("/profile/drafts/{version_id}/restore")
+@linkedin_router.post("/profile/drafts/{version_id}/restore")
 async def draft_restore(version_id: str, request: Request, user: CurrentUser, db: DB):
     try:
         await career_profile.restore(db, user, await _version(db, user, version_id))
@@ -110,7 +113,7 @@ async def draft_restore(version_id: str, request: Request, user: CurrentUser, db
     return RedirectResponse(f"/profile/drafts/{version_id}", status_code=303)
 
 
-@router.post("/profile/drafts/{version_id}/discard")
+@linkedin_router.post("/profile/drafts/{version_id}/discard")
 async def draft_discard(version_id: str, request: Request, user: CurrentUser, db: DB):
     try:
         await career_profile.discard(db, user, await _version(db, user, version_id))
@@ -124,7 +127,7 @@ async def _matches(db, user):
     return [m for m in await job_matching.list_matches(db, user)][:20]
 
 
-@router.get("/cv", response_class=HTMLResponse)
+@cv_router.get("/cv", response_class=HTMLResponse)
 async def cv_page(request: Request, user: CurrentUser, db: DB):
     data, sig = await cv.live(db, user)
     return templates.TemplateResponse(
@@ -152,7 +155,7 @@ def _download(data: dict[str, Any], fmt: str) -> Response:
     )
 
 
-@router.get("/cv/download.{fmt}")
+@cv_router.get("/cv/download.{fmt}")
 async def cv_download_live(fmt: str, user: CurrentUser, db: DB, job: str | None = None):
     match = await cv.get_match(db, user, job) if job else None
     if job and match is None:
@@ -161,7 +164,7 @@ async def cv_download_live(fmt: str, user: CurrentUser, db: DB, job: str | None 
     return _download(data, fmt)
 
 
-@router.post("/cv/versions", dependencies=[Depends(rate_limit(10, 60))])
+@cv_router.post("/cv/versions", dependencies=[Depends(rate_limit(10, 60))])
 async def cv_save(
     request: Request,
     user: CurrentUser,
@@ -184,7 +187,7 @@ async def _cv_version(db, user, version_id: str):
     return version
 
 
-@router.get("/cv/{version_id}", response_class=HTMLResponse)
+@cv_router.get("/cv/{version_id}", response_class=HTMLResponse)
 async def cv_version_page(version_id: str, request: Request, user: CurrentUser, db: DB):
     version = await _cv_version(db, user, version_id)
     _, sig = await cv.live(db, user)
@@ -201,20 +204,20 @@ async def cv_version_page(version_id: str, request: Request, user: CurrentUser, 
     )
 
 
-@router.post("/cv/{version_id}")
+@cv_router.post("/cv/{version_id}")
 async def cv_version_edit(version_id: str, request: Request, user: CurrentUser, db: DB):
     version = await _cv_version(db, user, version_id)
     await cv.edit_version(db, user, version, {k: str(v) for k, v in (await request.form()).items()})
     return RedirectResponse(f"/cv/{version_id}?saved=1", status_code=303)
 
 
-@router.post("/cv/{version_id}/delete")
+@cv_router.post("/cv/{version_id}/delete")
 async def cv_version_delete(version_id: str, user: CurrentUser, db: DB):
     await cv.delete_version(db, await _cv_version(db, user, version_id))
     return RedirectResponse("/cv", status_code=303)
 
 
-@router.get("/cv/{version_id}/download.{fmt}")
+@cv_router.get("/cv/{version_id}/download.{fmt}")
 async def cv_version_download(version_id: str, fmt: str, user: CurrentUser, db: DB):
     return _download((await _cv_version(db, user, version_id)).content, fmt)
 
@@ -229,7 +232,7 @@ SUGGESTIONS = [
 ]
 
 
-@router.get("/agent", response_class=HTMLResponse)
+@agent_router.get("/agent", response_class=HTMLResponse)
 async def agent_page(request: Request, user: CurrentUser, db: DB):
     return templates.TemplateResponse(
         request,
@@ -247,7 +250,7 @@ async def agent_page(request: Request, user: CurrentUser, db: DB):
     )
 
 
-@router.post("/agent/tasks", dependencies=[Depends(rate_limit(5, 60))])
+@agent_router.post("/agent/tasks", dependencies=[Depends(rate_limit(5, 60))])
 async def agent_start(
     request: Request,
     background: BackgroundTasks,
@@ -271,21 +274,21 @@ async def _task(db, user, task_id: str):
     return task
 
 
-@router.get("/agent/tasks/{task_id}", response_class=HTMLResponse)
+@agent_router.get("/agent/tasks/{task_id}", response_class=HTMLResponse)
 async def agent_task_page(task_id: str, request: Request, user: CurrentUser, db: DB):
     return templates.TemplateResponse(
         request, "agent/task.html", {"user": user, "t": await _task(db, user, task_id)}
     )
 
 
-@router.get("/agent/tasks/{task_id}/progress", response_class=HTMLResponse)
+@agent_router.get("/agent/tasks/{task_id}/progress", response_class=HTMLResponse)
 async def agent_task_progress(task_id: str, request: Request, user: CurrentUser, db: DB):
     return templates.TemplateResponse(
         request, "agent/_progress.html", {"t": await _task(db, user, task_id)}
     )
 
 
-@router.get("/api/v1/agent/tasks/{task_id}")
+@agent_router.get("/api/v1/agent/tasks/{task_id}")
 async def api_agent_task(task_id: str, user: CurrentUser, db: DB) -> dict[str, Any]:
     t = await _task(db, user, task_id)
     return {

@@ -520,13 +520,13 @@ METADATA = [
 CONTENTS = [
     "1. Scope and how the website uses it",
     "2. Inclusion criteria and verification",
-    "3. Database structure",
+    "3. Data source and database structure",
     "4. Metadata dictionary",
     "5. Correlations: field, skill, multimedia format and level",
     "6. Licences, providers and media",
     "7. Coverage gaps",
     "8. Full catalogue by skill",
-    "9. What this update added",
+    "9. What the expansion added",
     "Appendix: reproducing the database",
 ]
 
@@ -610,10 +610,13 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
     )
     expansion = notes["expansion"]
     pdf.para(
-        f"This edition adds {expansion['added']} resources and {n_own} skills beyond "
-        f"the roadmap's {len(taught)} (section 9). In the latest check, on {recheck['date']}, "
-        f"{recheck['passed']} of {recheck['total']} entries passed and {flagged} are flagged for "
-        "review (section 2).",
+        f"The first edition held {len(resources) - expansion['added']} resources. The expansion "
+        f"of {doc['verified_on']} added {expansion['added']} more and {n_own} skills beyond the "
+        f"roadmap's {len(taught)} (section 9). The library is built from one file in the project, "
+        f"not from an outside database (section 3). In the latest check, on {recheck['date']}, "
+        f"{recheck['passed']} of {recheck['total']} entries passed"
+        + (f" and {flagged} are flagged for review" if flagged else "")
+        + " (section 2).",
         size=10,
     )
     pdf.ln(2)
@@ -656,8 +659,8 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
         "everyone, and its Arabic version describes the Arabic resources in Arabic.",
         "API: GET /api/v1/oer?field=&skill=&format=&level=&language= returns the same metadata "
         "as JSON.",
-        "Source of truth: data/oer_catalog.json, loaded into the website's database on first "
-        "use and again whenever it changes; scripts/verify_oer.py re-checks it.",
+        "Source: one file in the project, data/oer_catalog.json. Section 3 shows how it reaches "
+        "the website.",
     ])  # fmt: skip
 
     # ---------------------------------------------------------------- 2 criteria
@@ -699,7 +702,12 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
     pdf.para(
         f"{recheck['passed']} of {recheck['total']} entries passed: {methods['direct'] - flagged} "
         f"read directly, {methods['archive']} in archived copies and {methods['remote']} on "
-        f"their earlier reading. {flagged} are flagged for review and keep their earlier date."
+        "their earlier reading. "
+        + (
+            f"{flagged} are flagged for review and keep their earlier date."
+            if flagged
+            else "None is flagged for review."
+        )
     )
     pdf.bullets(list(recheck["notes"]))
     pdf.h2("Corrections made by verification")
@@ -724,6 +732,40 @@ def render(data: dict[str, Any], font_dir: Path, pages: dict[str, int]) -> Repor
 
     # ---------------------------------------------------------------- 3 structure
     pdf.h1(CONTENTS[2])
+    pdf.h2("Where the resources come from")
+    pdf.para(
+        "Every resource comes from one structured file kept in the project, "
+        "data/oer_catalog.json. Nothing is imported from an outside database or an automatic "
+        "feed. The entries point to the providers' own public pages: "
+        f"{len(resources) - notes['expansion']['added']} were chosen for the first edition and "
+        f"{notes['expansion']['added']} came from the project's expansion document, after checking "
+        "(section 9). The website copies the file into its own database and reads from "
+        "there."
+    )
+    pdf.data_table(
+        ["Step", "What happens", "Where"],
+        [
+            ["1. Record", "Each resource is one entry with the same fields (section 4).",
+             "data/oer_catalog.json"],
+            ["2. Check", "The link must answer and the licence must be found stated. Entries that "
+             "fail are listed for a person to review; none is removed automatically.",
+             "scripts/verify_oer.py"],
+            ["3. Load", "Entries are added or updated by their key; one no longer in the file is "
+             "hidden, not deleted. The live site does this when a new version starts; on one's "
+             "own computer, python -m scripts.seed does it.",
+             "oer_resources, oer_resource_skills"],
+            ["4. Show", "The library page, the dashboard, roadmap resources and the API read the "
+             "database. The roadmap also tests each link again before suggesting it.",
+             "The website"],
+        ],
+        [20, pdf.body_w - 80, 60],
+    )  # fmt: skip
+    pdf.para(
+        "To add or correct a resource, edit the file, not the database: the next load overwrites "
+        "the database with the file. The website stores each resource's link and details (section "
+        "4); the courses and books themselves stay on their providers' sites."
+    )
+    pdf.h2("Tables")
     pdf.para(
         "In the website the data sits in two tables. A resource can teach several skills, so "
         "skills live in a link table rather than a column; this is what makes the skill "

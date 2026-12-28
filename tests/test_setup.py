@@ -49,7 +49,7 @@ async def _finish(client, skills=tuple(THREE), formats=("video", "text")):
 # ---------------------------------------------------------------- the flow
 async def test_new_account_goes_through_four_steps(client, seeded, db):
     resp = await _signup(client)
-    assert resp.headers["location"] == "/welcome"
+    assert resp.headers["location"] == "/welcome"  # setup first, then the dashboard
     assert (await client.get("/welcome")).headers["location"] == "/welcome/skills"
 
     page = (await client.get("/welcome/skills")).text
@@ -89,7 +89,7 @@ async def test_new_account_goes_through_four_steps(client, seeded, db):
     assert p.timezone == "Asia/Muscat" and p.weekly_hours == 4 and p.setup_completed_at
 
     dash = (await client.get("/dashboard?welcome=done")).text
-    assert "You're all set" in dash and "Finish setting up" not in dash
+    assert "You're all set" in dash
     assert (await client.get("/welcome")).headers["location"] == "/dashboard"
 
 
@@ -138,19 +138,34 @@ async def test_skip_moves_to_the_next_step(client, seeded, db):
     p = await _profile(db)
     assert p.setup_completed_at and not p.learning_skills  # finished, nothing invented
     dash = (await client.get("/dashboard?welcome=skipped")).text
-    assert "Setup finished" in dash and "Finish setting up your plan" not in dash
+    assert "Setup finished" in dash
     assert "Choose skills" in dash  # the widgets still offer what was skipped
     assert (await client.get("/welcome")).headers["location"] == "/dashboard"
 
 
-async def test_leaving_midway_keeps_offering_to_finish(client, seeded):
+async def test_setup_comes_before_the_dashboard(client, seeded):
+    async def opened(path="/dashboard"):
+        resp = await client.get(path)
+        return resp.headers["location"] if resp.status_code == 303 else resp.status_code
+
     await _signup(client)
-    dash = (await client.get("/dashboard")).text
-    assert "Finish setting up your plan" in dash and "0 of 4 steps done" in dash
+    await client.post("/auth/logout")
+    form = {"email": "sara@example.com", "password": "s3cret-pass"}
+    assert (await client.post("/auth/login", data=form)).headers["location"] == "/"
+    assert await opened() == "/welcome/skills"  # log in, then Dashboard: setup first
+    assert await opened("/dashboard?edit=1") == "/welcome/skills"
+    assert await opened("/library") == 200  # only the dashboard waits for setup
     await client.post("/welcome/skills", data={"skills": THREE})
-    dash = (await client.get("/dashboard")).text
-    assert "1 of 4 steps done" in dash and "Continue setup" in dash
-    assert (await client.get("/welcome")).headers["location"] == "/welcome/formats"
+    assert await opened() == await opened("/welcome") == "/welcome/formats"  # where it stopped
+    await client.post("/welcome/formats", data={"formats": ["video"]})
+    await client.post("/welcome/schedule", data=SCHEDULE)
+    assert await opened() == "/welcome/about"
+    await client.post("/welcome/about", data={"status": "student"})
+    assert await opened() == 200
+
+    await client.post("/auth/logout")  # finished once: it doesn't come back
+    await client.post("/auth/login", data=form)
+    assert await opened() == 200
 
 
 async def test_finishing_can_go_straight_to_google_calendar(client, seeded, monkeypatch):

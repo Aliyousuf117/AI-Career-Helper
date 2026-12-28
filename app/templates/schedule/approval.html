@@ -16,7 +16,7 @@
   {% if error %}<div class="alert-error mt-4" role="alert">{{ error | t }}</div>{% endif %}
   {% if a.error and st == "failed" %}<div class="alert-error mt-4" role="alert">{{ a.error | t }}</div>{% endif %}
   {% if expired %}<div class="alert-error mt-4">{{ _("This request is more than 3 days old. Please plan it again so the times are still right.") }}</div>{% endif %}
-  {% for note in a.payload.get("notes", []) %}
+  {% for note in notes %}
   <div class="mt-4 alert-next">{{ note }}</div>
   {% endfor %}
 

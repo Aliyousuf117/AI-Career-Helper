@@ -1,13 +1,13 @@
 <form id="login-form" hx-post="/auth/login" hx-target="#login-form" hx-swap="outerHTML" method="post" action="/auth/login" class="space-y-4">
-  {% if error %}<p class="alert-error">{{ error | t }}</p>{% endif %}
-  <input type="hidden" name="next" value="{{ next or '/dashboard' }}">
+  {% if error %}<p class="alert-error" role="alert">{{ error | t }}</p>{% endif %}
+  <input type="hidden" name="next" value="{{ next or '/' }}">
   <div>
     <label class="label" for="email">{{ _("Email") }}</label>
-    <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+    <input class="input" id="email" name="email" type="email" autocomplete="email" value="{{ form.email if form }}" required>
   </div>
   <div>
     <label class="label" for="password">{{ _("Password") }}</label>
-    <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+    <input class="input" id="password" name="password" type="password" autocomplete="current-password" required {{ "autofocus" if error }}>
   </div>
   <button class="btn-primary w-full" type="submit">
     {{ _("Log in") }} <span class="htmx-indicator">…</span>

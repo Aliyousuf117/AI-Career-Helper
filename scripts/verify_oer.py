@@ -247,7 +247,7 @@ async def main(write: bool) -> int:
         why = "link" if not r["link_ok"] else "licence not found"
         print(f"  FAIL {e['key']}: {why} (HTTP {r['status']}) {e['url']}")
     passed = len(results) - problems
-    copies = sum(r["method"] == "archive" for r in results)
+    copies = sum(r["method"] == "archive" and r["link_ok"] and r["licence_ok"] for r in results)
     print(
         f"{passed}/{len(results)} entries passed ({copies} read in the Internet Archive, "
         f"{remotes} on an earlier remote check)"

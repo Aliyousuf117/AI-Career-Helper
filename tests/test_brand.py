@@ -9,6 +9,7 @@ import pytest
 
 from app.core.templating import TEMPLATES_DIR
 from app.services import next_step
+from tests.conftest import register
 
 STATIC = TEMPLATES_DIR.parent / "static"
 
@@ -27,22 +28,27 @@ def _week(kind="learn", overdue=False):
 @pytest.mark.parametrize(
     ("changes", "given", "expected"),
     [
-        ({}, {"setup_step": "skills"}, "setup"),
         ({"target_role": None}, {}, "target"),
         ({"level_summary": None}, {}, "level_check"),
         ({}, {}, "build_roadmap"),
         ({}, {"roadmap": object(), "this_week": _week()}, "this_week"),
         ({}, {"roadmap": object(), "this_week": _week("checkpoint")}, "stage_check"),
         ({}, {"roadmap": object(), "this_week": _week(overdue=True)}, "stage_check"),
-        ({}, {"roadmap": object()}, "finished"),  # jobs, once the Career section opens
+        ({}, {"roadmap": object()}, "jobs"),
     ],
 )
 def test_next_step_follows_the_order_of_the_product(changes, given, expected):
     profile = _Profile()
     for name, value in changes.items():
         setattr(profile, name, value)
-    args = {"setup_step": None, "roadmap": None, "this_week": None, **given}
+    args = {"roadmap": None, "this_week": None, **given}
     assert next_step.choose(profile, **args)["key"] == expected
+
+
+def test_the_library_is_the_last_step_while_jobs_are_closed(monkeypatch):
+    monkeypatch.setattr(next_step.get_settings(), "career_open", "applications")
+    given = {"roadmap": object(), "this_week": None}
+    assert next_step.choose(_Profile(), **given)["key"] == "finished"
 
 
 async def test_dashboard_shows_exactly_one_next_step(auth_client):
@@ -69,6 +75,14 @@ async def test_the_logo_is_the_same_in_both_languages(client):
     assert 'dir="ltr"' in logo(arabic)  # or a right-to-left page would swap mark and name
     assert "/static/img/brand/favicon.svg" in english and "/static/img/brand/favicon.svg" in arabic
     assert "tagline-line-en.svg" in english and "tagline-line-ar.svg" in arabic
+
+
+async def test_the_logo_leads_to_the_landing_page(client):
+    for path in ("/login", "/dashboard", "/profile", "/cv"):
+        if path == "/dashboard":
+            await register(client)
+            await client.post("/welcome/skip")
+        assert '<a href="/" class="brand' in (await client.get(path)).text, path
 
 
 def test_every_brand_file_named_in_the_code_exists():

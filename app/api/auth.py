@@ -34,6 +34,9 @@ logger = logging.getLogger(__name__)
 pages = APIRouter(tags=["auth-pages"])
 api = APIRouter(prefix="/api/v1/auth", tags=["auth-api"])
 
+# Where logging in leads, unless the person was on their way to a page that needs an account.
+AFTER_LOGIN = "/"
+
 
 # ---------- Cookie helpers ----------
 def set_auth_cookies(response: Response, user: User) -> None:
@@ -53,7 +56,7 @@ def fresh_session(request: Request) -> None:
     request.session.clear()
 
 
-def _safe_next(next_path: str | None) -> str:
+def _safe_next(next_path: str | None, default: str = "/dashboard") -> str:
     """Only allow same-site relative redirects (prevents open redirects)."""
     # Browsers treat "/\" like "//" (another site), and control characters can split headers.
     if (
@@ -63,7 +66,7 @@ def _safe_next(next_path: str | None) -> str:
         and not any(ord(c) < 32 for c in next_path)
     ):
         return next_path
-    return "/dashboard"
+    return default
 
 
 def _validation_message(exc: ValidationError) -> str:
@@ -79,16 +82,18 @@ def _validation_message(exc: ValidationError) -> str:
 @pages.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request, user: OptionalUser, next: str | None = None):
     if user:
-        return RedirectResponse("/dashboard", status_code=302)
+        return RedirectResponse(AFTER_LOGIN, status_code=302)
     return templates.TemplateResponse(
-        request, "auth/login.html", {"user": None, "next": _safe_next(next), "error": None}
+        request,
+        "auth/login.html",
+        {"user": None, "next": _safe_next(next, AFTER_LOGIN), "error": None},
     )
 
 
 @pages.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request, user: OptionalUser):
     if user:
-        return RedirectResponse("/dashboard", status_code=302)
+        return RedirectResponse(AFTER_LOGIN, status_code=302)
     return templates.TemplateResponse(
         request, "auth/register.html", {"user": None, "error": None, "form": {}}
     )
@@ -115,7 +120,8 @@ async def register_submit(
         return _form_error(request, "auth/register.html", exc.message, form=form)
 
     fresh_session(request)
-    response = _redirect_after_auth(request, "/welcome")  # new accounts start with setup
+    # New accounts start with setup, whose last step leads to the dashboard.
+    response = _redirect_after_auth(request, "/welcome")
     set_auth_cookies(response, user)
     return response
 
@@ -128,17 +134,20 @@ async def login_submit(
     password: Annotated[str, Form()],
     next: Annotated[str | None, Form()] = None,
 ):
+    form = {"email": email}
     try:
         user = await auth_service.authenticate(
             db, LoginRequest(email=email, password=password), request
         )
     except ValidationError as exc:
-        return _form_error(request, "auth/login.html", _validation_message(exc), next=next)
+        return _form_error(
+            request, "auth/login.html", _validation_message(exc), next=next, form=form
+        )
     except AuthError as exc:
-        return _form_error(request, "auth/login.html", exc.message, next=next)
+        return _form_error(request, "auth/login.html", exc.message, next=next, form=form)
 
     fresh_session(request)
-    response = _redirect_after_auth(request, _safe_next(next))
+    response = _redirect_after_auth(request, _safe_next(next, AFTER_LOGIN))
     set_auth_cookies(response, user)
     return response
 
@@ -153,7 +162,7 @@ async def logout_submit(request: Request):
 
 def _form_error(request: Request, template: str, message: str, **ctx):
     """Re-render the form with an error. HTMX gets just the form partial."""
-    context = {"user": None, "error": message, "form": {}, "next": "/dashboard", **ctx}
+    context = {"user": None, "error": message, "form": {}, "next": AFTER_LOGIN, **ctx}
     if is_htmx(request):
         partial = template.replace(".html", "_form.html")
         return templates.TemplateResponse(request, partial, context, status_code=422)
@@ -205,7 +214,7 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
         return templates.TemplateResponse(
             request,
             "auth/login.html",
-            {"user": None, "next": "/dashboard", "error": f"{label} sign-in failed."},
+            {"user": None, "next": AFTER_LOGIN, "error": f"{label} sign-in failed."},
             status_code=400,
         )
     if not identity["provider_user_id"]:
@@ -227,14 +236,14 @@ async def oauth_callback(request: Request, provider: str, db: DB, user: Optional
         return templates.TemplateResponse(
             request,
             "auth/login.html",
-            {"user": None, "next": "/dashboard", "error": exc.message},
+            {"user": None, "next": AFTER_LOGIN, "error": exc.message},
             status_code=exc.status_code,
         )
     back = request.session.pop("oauth_next", None)
     if user is None:  # a sign-in, not linking a provider from Settings
         fresh_session(request)
     # A brand-new account starts with the setup wizard, like an email sign-up.
-    target = (back or "/settings") if user else ("/welcome" if created else "/dashboard")
+    target = (back or "/settings") if user else ("/welcome" if created else AFTER_LOGIN)
     response = RedirectResponse(target, status_code=303)
     set_auth_cookies(response, linked_user)
     return response

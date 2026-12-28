@@ -16,7 +16,7 @@ os.environ["DB_POOL"] = "false"  # each test has its own event loop, so no share
 os.environ["AUTO_MIGRATE"] = "false"
 os.environ["UPLOAD_STORAGE"] = "disk"
 os.environ["AUTO_CREATE_TABLES"] = "false"
-os.environ["CAREER_ENABLED"] = "false"
+os.environ["CAREER_OPEN"] = "jobs,applications,cv"
 os.environ["COACH_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-0123456789abcdef"
 os.environ["ANTHROPIC_API_KEY"] = ""
@@ -64,10 +64,10 @@ def _tmp_uploads(tmp_path, monkeypatch):
 
 @pytest.fixture
 def career_on(monkeypatch):
-    """The Career section as it works once it is switched on (CAREER_ENABLED=true)."""
+    """Every part of the Career section open (CAREER_OPEN=all)."""
     from app.core.config import get_settings
 
-    monkeypatch.setattr(get_settings(), "career_enabled", True)
+    monkeypatch.setattr(get_settings(), "career_open", "all")
 
 
 @pytest.fixture
@@ -111,7 +111,8 @@ async def register(
 
 @pytest.fixture
 async def auth_client(client: httpx.AsyncClient) -> httpx.AsyncClient:
-    """A client that is already registered and logged in (cookies set)."""
+    """A client that is registered, logged in (cookies set) and past setup, so /dashboard opens."""
     resp = await register(client)
     assert resp.status_code == 201, resp.text
+    await client.post("/welcome/skip")
     return client

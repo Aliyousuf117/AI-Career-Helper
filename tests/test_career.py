@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
 from datetime import UTC, date, datetime, timedelta
 
 import httpx
+import pdfplumber
 import pytest
 from sqlalchemy import select
 
@@ -30,6 +32,7 @@ from app.models import (
     UserSkill,
 )
 from app.services import career_profile
+from app.services import cv as cv_service
 from app.services.career_profile import ProfileProposal
 from tests.test_chatbot import FakeStream, script, text, tool
 
@@ -234,6 +237,28 @@ async def add_job(db, user, skills):
     db.add(match)
     await db.commit()
     return match.id
+
+
+def test_an_arabic_cv_is_readable_without_fonts_on_the_computer():
+    """A hosted server has no fonts of its own, so the PDF brings the ones it needs."""
+    cv = {
+        "name": "سارة علي", "headline": "Data analyst · محللة بيانات", "summary": "Doğan → 3 – 4",
+        "contact": ["sara@example.com", "مسقط، عُمان", "+968 9000 0000"], "links": [],
+        "skills": ["SQL"], "experience": [], "projects": [], "certificates": [], "checks": [],
+        "education": "جامعة السلطان قابوس",
+    }  # fmt: skip
+    with pdfplumber.open(io.BytesIO(cv_service.to_pdf(cv))) as pdf:
+        chars = pdf.pages[0].chars
+        text = pdf.pages[0].extract_text()
+    assert "?" not in text and "Doğan → 3 – 4" in text
+    for word in ("سارة", "محللة", "السلطان"):
+        assert set(word) <= {c for ch in chars for c in ch["text"]}, word
+    assert "+968 9000 0000" in text  # not pulled into the Arabic city before it
+    assert {ch["fontname"].split("+")[1] for ch in chars} <= {
+        "IBMPlexSans", "IBMPlexSansSemiBold", "IBMPlexSansArabic", "IBMPlexSansArabicSemiBold",
+    }  # fmt: skip
+    assert cv_service.filename(cv, "pdf") == "CV.pdf"
+    assert cv_service.filename({"name": "Sara Ali"}, "docx") == "Sara_Ali_CV.docx"
 
 
 async def test_cv_live_exports_and_tailored_versions(auth_client, seeded, db):

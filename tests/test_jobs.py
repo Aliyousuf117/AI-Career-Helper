@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -315,6 +316,37 @@ def test_unrelated_and_senior_jobs():
         hit("Junior Python Developer", location="Muscat"), ["python.syntax"], person()
     )
     assert junior.score > senior.score + 20
+
+
+def test_every_explanation_can_be_shown_in_arabic():
+    """i18n rebuilds the stored English sentences; a new or reworded one must be added there."""
+    from itertools import product
+
+    from app.core.i18n import _generated
+
+    skills = ("python.syntax", "db.sql", "web.frameworks", "devops.docker")
+    names = {
+        "python.syntax": "Python syntax & basics",
+        "db.sql": "Data structures (lists, dicts, sets)",
+    }
+    titles = ("Python Developer", "Junior Python Developer", "Senior Python Developer", "Engineer")
+    places = ({"is_remote": True}, {}, {"location": "Berlin"}, {"location": "Muscat, Oman"})
+    for title, place, n, student in product(titles, places, range(5), (True, False)):
+        who = person(names=names, student=student)
+        text = score_job(hit(title, **place), list(skills[:n]), who).explanation
+        arabic = _generated(text)
+        assert arabic != text, text
+        left = (
+            arabic.replace("Python", "").replace("web.frameworks", "").replace("devops.docker", "")
+        )
+        left = left.replace("Developer", "").replace("Berlin", "").replace("Muscat, Oman", "")
+        assert not re.search("[A-Za-z]{3,}", left), arabic
+    one = _generated(
+        "It asks for 2 skill(s) from your target role (Python Developer). You have 1 of the 2 "
+        "skills it mentions: Data structures (lists, dicts, sets) (verified). Still missing: "
+        "Statistics. Remote."
+    )
+    assert "مهارتين" in one and "(تم التحقق منها)" in one and "الإحصاء" in one
 
 
 def test_few_named_skills_dont_give_a_perfect_fit():

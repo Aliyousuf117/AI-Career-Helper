@@ -49,16 +49,16 @@ def _err(
 
 async def _schedule_context(db, user, week_of: date | None = None) -> dict[str, Any]:
     profile = await profile_service.get_or_create_profile(db, user)
-    account = await scheduling.google_account(db, user)
+    week = await scheduling.week_view(db, user, profile, week_of, date.today())
     queue = await approvals.list_for_user(db, user, limit=10)
     return {
         "user": user,
         "profile": profile,
-        "week": await scheduling.week_view(db, user, profile, week_of, date.today()),
+        "week": week,
         "availability": profile.availability
         or {"days": [0, 2, 4], "start": "18:00", "end": "20:00", "session_minutes": 60},
         "day_names": DAY_NAMES,
-        "calendar_status": scheduling.calendar_status(account),
+        "calendar_status": week["calendar_status"],
         "upcoming": await scheduling.upcoming(db, user),
         "workshops": await scheduling.selected_workshops(db, user),
         "pending": [a for a in queue if a.status == ApprovalStatus.PENDING],
@@ -306,6 +306,7 @@ async def approval_page(approval_id: str, request: Request, user: CurrentUser, d
         {
             "user": user,
             "a": approval,
+            "notes": scheduling.shown_notes(approval),
             "events": await scheduling.events_for(db, approval.id),
             "calendar_status": scheduling.calendar_status(account),
             "expired": approval.status == ApprovalStatus.PENDING and approvals.is_expired(approval),

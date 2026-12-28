@@ -82,6 +82,7 @@ The header with the logo, the same in both languages.
 
 ### Details
 
+- **Link:** The logo opens the landing page, signed in or not. The dashboard has its own menu entry.
 - **Words:** Use the site’s own menu names.
 - **Accessibility:** The current page has `aria-current="page"`. The mark is hidden from screen readers because the name is beside it.
 - **Arabic:** The same logo, on the right side of the page. `dir="ltr"` keeps the mark on the left of the name.
@@ -191,7 +192,6 @@ The card that answers “What should I do next?”. It is the most important com
 
 | State | When | Button |
 |---|---|---|
-| setup | Setup is not finished | Continue setup |
 | target | No target role | Choose a role |
 | level_check | Level not known yet | Start the check |
 | build_roadmap | Level known, no plan | Build my roadmap |

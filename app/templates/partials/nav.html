@@ -1,21 +1,23 @@
-{#- One source for the desktop menus and the mobile drawer. Each item: (href, label, hint, path prefixes). -#}
+{#- One source for the desktop menus and the mobile drawer. Each item: (href, label, hint, path prefixes,
+    Career part). A part that isn't open yet (CAREER_OPEN) stays listed, flagged, and leads to its message;
+    a hidden one (CAREER_HIDDEN) is left out. -#}
 {% set path = request.url.path if request is defined else "" %}
 {% set groups = [
   {"key": "learn", "label": _("Learn"), "items": [
-    ("/assessment", _("Level check"), _("Find out where you stand"), ["/assessment"]),
-    ("/roadmap", _("Roadmap"), _("Your three stages and stage checks"), ["/roadmap", "/checks"]),
-    ("/resources", _("Resources"), _("Courses and workshops picked for you"), ["/resources"]),
-    ("/library", _("Open library"), _("Openly licensed courses and books by skill"), ["/library"]),
-    ("/schedule", _("Schedule"), _("Study sessions and your calendar"), ["/schedule", "/registrations"]),
+    ("/assessment", _("Level check"), _("Find out where you stand"), ["/assessment"], ""),
+    ("/roadmap", _("Roadmap"), _("Your three stages and stage checks"), ["/roadmap", "/checks"], ""),
+    ("/resources", _("Resources"), _("Courses and workshops picked for you"), ["/resources"], ""),
+    ("/library", _("Open library"), _("Openly licensed courses and books by skill"), ["/library"], ""),
+    ("/schedule", _("Schedule"), _("Study sessions and your calendar"), ["/schedule", "/registrations"], ""),
   ]},
   {"key": "career", "label": _("Career"), "items": [
-    ("/jobs", _("Jobs"), _("Openings that match your target role"), ["/jobs"]),
-    ("/applications", _("Applications"), _("Track status, contacts and follow-ups"), ["/applications"]),
-    ("/outreach", _("Outreach"), _("Messages to recruiters, limits and stop list"), ["/outreach"]),
-    ("/cv", _("CV"), _("Download, tailor and edit your CV"), ["/cv"]),
-    ("/profile/optimize", _("LinkedIn profile"), _("Draft a stronger headline and About"), ["/profile/optimize", "/profile/drafts"]),
-    ("/agent", _("Career agent"), _("Let the AI prepare drafts for you"), ["/agent"]),
-  ] if settings.career_enabled else []},
+    ("/jobs", _("Jobs"), _("Openings that match your target role"), ["/jobs"], "jobs"),
+    ("/applications", _("Applications"), _("Track status, contacts and follow-ups"), ["/applications"], "applications"),
+    ("/cv", _("CV"), _("Download, tailor and edit your CV"), ["/cv"], "cv"),
+    ("/outreach", _("Outreach"), _("Messages to recruiters, limits and stop list"), ["/outreach"], "outreach"),
+    ("/profile/optimize", _("LinkedIn profile"), _("Draft a stronger headline and About"), ["/profile/optimize", "/profile/drafts"], "linkedin"),
+    ("/agent", _("Career agent"), _("Let the AI prepare drafts for you"), ["/agent"], "agent"),
+  ]},
 ] %}
 {% set account = [
   ("/profile", _("Profile"), ["/profile/edit"]),
@@ -31,8 +33,8 @@
 {% set page_lang = request_lang(request) if request is defined else "en" %}
 
 <header class="site-header">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8" aria-label="{{ _('Main') }}">
-    <a href="{{ '/dashboard' if user else '/' }}" class="brand shrink-0" dir="ltr">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:gap-4 lg:px-8" aria-label="{{ _('Main') }}">
+    <a href="/" class="brand shrink-0" dir="ltr">
       {{ mark() }}
       <span class="{{ '' if user else 'max-[539px]:sr-only' }}">{{ settings.app_name }}</span>
     </a>
@@ -42,27 +44,28 @@
         <li><a href="/dashboard" class="nav-link {{ 'nav-link-active' if path == '/dashboard' }}" {% if path == '/dashboard' %}aria-current="page"{% endif %}>{{ _("Dashboard") }}</a></li>
         {% for g in groups %}
           {% set ns = namespace(on=false) %}
-          {% for href, _, _, prefixes in g["items"] if active(href, prefixes) %}{% set ns.on = true %}{% endfor %}
+          {% for href, _, _, prefixes, part in g["items"] if active(href, prefixes) or (part and path == "/career/" ~ part) %}{% set ns.on = true %}{% endfor %}
           <li class="relative" data-menu>
-            {% set closed = not g["items"] %}
-            <button type="button" class="nav-link {{ 'nav-link-active' if ns.on or (closed and path == '/career') }}" aria-expanded="false" aria-controls="menu-{{ g.key }}" data-menu-button>
+            <button type="button" class="nav-link {{ 'nav-link-active' if ns.on }}" aria-expanded="false" aria-controls="menu-{{ g.key }}" data-menu-button>
               {{ g.label }}
-              {% if closed %}<span class="badge-future hidden xl:inline-flex">{{ _("In future development") }}</span>{% endif %}
               <svg class="h-4 w-4 opacity-60 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div id="menu-{{ g.key }}" class="nav-panel start-0" hidden data-menu-panel>
-              {% if closed %}
-              {% include "career/_closed.html" %}
-              {% else %}
               <ul>
-                {% for href, label, hint, prefixes in g["items"] %}
+                {% for href, label, hint, prefixes, part in g["items"] if not part or part in settings.career_parts_listed %}
+                {% if part and part not in settings.career_parts_open %}
+                <li><a href="/career/{{ part }}" class="nav-item nav-item-future" {% if path == "/career/" ~ part %}aria-current="page"{% endif %}>
+                  <span class="nav-item-title">{{ label }}</span>
+                  <span class="badge-future">{{ _("In future development") }}</span>
+                </a></li>
+                {% else %}
                 <li><a href="{{ href }}" class="nav-item" {% if active(href, prefixes) %}aria-current="page"{% endif %}>
                   <span class="nav-item-title">{{ label }}</span>
                   <span class="nav-item-desc">{{ hint }}</span>
                 </a></li>
+                {% endif %}
                 {% endfor %}
               </ul>
-              {% endif %}
             </div>
           </li>
         {% endfor %}
@@ -130,16 +133,13 @@
     <a href="/dashboard" class="mobile-link mt-2" {% if path == '/dashboard' %}aria-current="page"{% endif %}>{{ _("Dashboard") }}</a>
     <a href="/approvals" class="mobile-link" {% if path.startswith('/approvals') %}aria-current="page"{% endif %}>{{ _("Approvals") }}<span hx-get="/nav/approvals-badge" hx-trigger="load" hx-swap="outerHTML"></span></a>
     {% for g in groups %}
-      {% if not g["items"] %}
-      <details class="group">
-        <summary class="mobile-link mt-2 cursor-pointer list-none [&::-webkit-details-marker]:hidden">{{ g.label }} <span class="badge-future">{{ _("In future development") }}</span></summary>
-        {% include "career/_closed.html" %}
-      </details>
-      {% else %}
       <p class="mobile-heading">{{ g.label }}</p>
-      {% endif %}
-      {% for href, label, hint, prefixes in g["items"] %}
+      {% for href, label, hint, prefixes, part in g["items"] if not part or part in settings.career_parts_listed %}
+      {% if part and part not in settings.career_parts_open %}
+      <a href="/career/{{ part }}" class="mobile-link mobile-link-future" {% if path == "/career/" ~ part %}aria-current="page"{% endif %}>{{ label }} <span class="badge-future">{{ _("In future development") }}</span></a>
+      {% else %}
       <a href="{{ href }}" class="mobile-link" {% if active(href, prefixes) %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endif %}
       {% endfor %}
     {% endfor %}
     <p class="mobile-heading">{{ _("Account") }}</p>

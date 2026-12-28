@@ -121,7 +121,8 @@ async def update(db: AsyncSession, user: User, match: JobMatch, form: dict[str, 
     except ValueError as exc:
         raise TrackerError("The follow-up date isn't valid.") from exc
 
-    cv_version_id = str(form.get("cv_version_id") or "") or None
+    # Left as it is when the form has no CV choice (that part of the site may be closed).
+    cv_version_id = str(form.get("cv_version_id", match.cv_version_id) or "") or None
     if cv_version_id and await cv.get_version(db, user, cv_version_id) is None:
         raise TrackerError("That CV version doesn't exist.")
 

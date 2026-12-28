@@ -8,6 +8,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from app.core.config import get_settings
 from app.core.deps import DB, CurrentUser
 from app.core.rate_limit import rate_limit
 from app.core.templating import templates
@@ -16,6 +17,8 @@ from app.services import applications, approvals, cv, job_matching, outreach
 from app.services.applications import TrackerError
 from app.services.outreach import OutreachError
 
+# The tracker and the messages are separate parts of the Career section (CAREER_OPEN).
+tracker = APIRouter(tags=["applications"])
 router = APIRouter(tags=["outreach"])
 
 STATUS_LABEL = {
@@ -55,6 +58,10 @@ async def _message(db, user, message_id: str):
     return msg
 
 
+def _messages_open() -> bool:
+    return "outreach" in get_settings().career_parts_open
+
+
 def _linkedin_people_search(company: str | None) -> str | None:
     """A normal LinkedIn search the user opens themselves (no scraping, no automation)."""
     if not company:
@@ -65,7 +72,7 @@ def _linkedin_people_search(company: str | None) -> str | None:
 
 
 # ================================================================ tracker
-@router.get("/applications", response_class=HTMLResponse)
+@tracker.get("/applications", response_class=HTMLResponse)
 async def applications_page(request: Request, user: CurrentUser, db: DB, status: str | None = None):
     matches = await applications.tracked(db, user)
     shown = [m for m in matches if not status or m.status.value == status]
@@ -80,7 +87,7 @@ async def applications_page(request: Request, user: CurrentUser, db: DB, status:
             "counts": applications.counts(matches),
             "labels": applications.LABELS,
             "filter": status,
-            "summary": await applications.message_summary(db, user),
+            "summary": await applications.message_summary(db, user) if _messages_open() else {},
             "due": applications.due_follow_ups(matches),
             "error": error,
             "flash_kind": kind,
@@ -88,7 +95,7 @@ async def applications_page(request: Request, user: CurrentUser, db: DB, status:
     )
 
 
-@router.get("/applications/{match_id}", response_class=HTMLResponse)
+@tracker.get("/applications/{match_id}", response_class=HTMLResponse)
 async def application_detail(match_id: str, request: Request, user: CurrentUser, db: DB):
     match = await _match(db, user, match_id)
     if applications.detect_contact(match):
@@ -113,7 +120,7 @@ async def application_detail(match_id: str, request: Request, user: CurrentUser,
     )
 
 
-@router.post("/applications/{match_id}")
+@tracker.post("/applications/{match_id}")
 async def application_update(match_id: str, request: Request, user: CurrentUser, db: DB):
     match = await _match(db, user, match_id)
     try:
@@ -332,7 +339,7 @@ async def message_attachment(message_id: str, user: CurrentUser, db: DB):
 
 
 # ================================================================ JSON
-@router.get("/api/v1/applications")
+@tracker.get("/api/v1/applications")
 async def api_applications(user: CurrentUser, db: DB):
     return [
         {

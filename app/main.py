@@ -39,7 +39,7 @@ from app.api import (
 from app.core import scheduler, security
 from app.core.config import get_settings
 from app.core.database import SessionLocal, create_all_tables, engine
-from app.core.deps import RENEW_STATE, CareerClosed, LoginRedirect, career_open
+from app.core.deps import RENEW_STATE, CareerClosed, LoginRedirect, career_part
 from app.core.logging import setup_logging
 from app.core.templating import is_htmx, templates
 from app.services import db_update, taxonomy_service
@@ -106,8 +106,15 @@ def create_app() -> FastAPI:
     app.include_router(oer.router)
     app.include_router(schedule.router)
     app.include_router(stage_checks.router)
-    for section in (jobs.router, career.router, outreach.router):
-        app.include_router(section, dependencies=[Depends(career_open)])
+    for part, section in {
+        "jobs": jobs.router,
+        "applications": outreach.tracker,
+        "outreach": outreach.router,
+        "cv": career.cv_router,
+        "linkedin": career.linkedin_router,
+        "agent": career.agent_router,
+    }.items():
+        app.include_router(section, dependencies=[Depends(career_part(part))])
 
     # ---- Exception handling ----
     @app.exception_handler(LoginRedirect)
@@ -115,10 +122,11 @@ def create_app() -> FastAPI:
         return exc.response()
 
     @app.exception_handler(CareerClosed)
-    async def _career_closed(request: Request, _: CareerClosed):
+    async def _career_closed(request: Request, exc: CareerClosed):
+        message = f"/career/{exc.part}"
         if is_htmx(request):  # a page left open from before: move it to the message
-            return Response(status_code=204, headers={"HX-Redirect": "/career"})
-        return RedirectResponse("/career", status_code=303)
+            return Response(status_code=204, headers={"HX-Redirect": message})
+        return RedirectResponse(message, status_code=303)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException):

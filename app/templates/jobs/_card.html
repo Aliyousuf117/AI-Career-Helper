@@ -13,18 +13,18 @@
         {% elif src %}{{ _("via") }} <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline">{{ src.name }}</a>{% else %}{{ _("via") }} {{ j.provider }}{% endif %}
       </p>
     </div>
-    <div class="shrink-0 text-end">
+    <div class="flex shrink-0 flex-col items-end gap-1">
       {{ badge("goal", (m.score | round | int) ~ _("% match"), "text-sm") }}
-      {% if m.status.value != "suggested" %}<span class="badge mt-1 block bg-indigo-50 text-indigo-700">{{ {"contacted": _("Contacted")}.get(m.status.value, m.status.value | capitalize | t) }}</span>{% endif %}
+      {% if m.status.value != "suggested" %}<span class="badge bg-indigo-50 text-indigo-700">{{ {"contacted": _("Contacted")}.get(m.status.value, m.status.value | capitalize | t) }}</span>{% endif %}
     </div>
   </div>
 
-  <p class="mt-3 text-sm text-slate-700">{{ m.explanation }}</p>
+  <p class="mt-3 text-sm text-slate-700">{{ m.explanation | t }}</p>
   {% if m.matched_skills %}
-  <p class="mt-2 flex flex-wrap gap-1">{% for s in m.matched_skills %}{{ badge("done", s) }}{% endfor %}</p>
+  <p class="mt-2 flex flex-wrap gap-1">{% for s in m.matched_skills %}{{ badge("done", s | t) }}{% endfor %}</p>
   {% endif %}
   {% if m.missing_skills %}
-  <p class="mt-1 flex flex-wrap gap-1">{% for s in m.missing_skills %}<span class="badge badge-part">{% if s.endswith("(level up)") %}{{ _("{skill} (level up)", skill=s[:-10].strip() | t) }}{% else %}{{ _("To learn:") }} {{ s }}{% endif %}</span>{% endfor %}</p>
+  <p class="mt-1 flex flex-wrap gap-1">{% for s in m.missing_skills %}<span class="badge badge-part">{% if s.endswith("(level up)") %}{{ _("{skill} (level up)", skill=s[:-10].strip() | t) }}{% else %}{{ _("To learn:") }} {{ s | t }}{% endif %}</span>{% endfor %}</p>
   {% endif %}
 
   <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-sm font-medium">
@@ -34,7 +34,7 @@
     <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"saved"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-indigo-700 hover:underline">{{ _("Save") }}</button>
     <button hx-post="/jobs/{{ m.id }}/status" hx-vals='{"status":"dismissed"}' hx-target="#job-{{ m.id }}" hx-swap="outerHTML" class="text-slate-500 hover:underline">{{ _("Not for me") }}</button>
     {% else %}
-    <a href="/applications/{{ m.id }}" class="text-indigo-700 hover:underline">{{ _("Track & contact") }}</a>
+    <a href="/applications/{{ m.id }}" class="text-indigo-700 hover:underline">{% if "outreach" in settings.career_parts_open %}{{ _("Track & contact") }}{% else %}{{ _("Track this job") }}{% endif %}</a>
     <label class="flex items-center gap-2 text-xs font-normal text-slate-600">{{ _("Status") }}
       <select name="status" class="input w-auto py-1 text-xs" hx-post="/jobs/{{ m.id }}/status" hx-target="#job-{{ m.id }}" hx-swap="outerHTML" hx-trigger="change">
         {% for s in statuses %}<option value="{{ s.value }}" {% if s == m.status %}selected{% endif %}>{{ {"contacted": _("Recruiter contacted")}.get(s.value, s.value | capitalize | t) }}</option>{% endfor %}

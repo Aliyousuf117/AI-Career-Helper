@@ -1,7 +1,8 @@
-"""First-run setup wizard: /welcome -> skills -> formats -> schedule -> dashboard.
+"""First-run setup wizard: /welcome -> skills -> formats -> schedule -> about -> dashboard.
 
-Each step saves on its own, so leaving halfway keeps what was answered; "Skip for now"
-goes to the dashboard, which keeps offering to finish setup until it is done.
+It opens right after sign-up and ends on the dashboard. Each step saves on its
+own, so leaving halfway keeps what was answered; "Skip for now" moves on to the next step. Until
+setup is finished, opening the dashboard leads back to the first unanswered step.
 """
 
 from __future__ import annotations

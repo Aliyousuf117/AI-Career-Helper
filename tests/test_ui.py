@@ -115,6 +115,13 @@ async def test_landing_page_anchor_links_only_on_the_landing_page(client):
     assert 'href="#how"' not in (await client.get("/login")).text
 
 
+async def test_a_rejected_form_shows_its_message(client):
+    # HTMX ignores 4xx replies unless told otherwise; the forms answer 422 with the message.
+    js = (await client.get("/static/js/app.js")).text
+    rule = js[js.index("htmx:beforeSwap") :][:400]
+    assert "=== 422" in rule and "text/html" in rule and "shouldSwap = true" in rule
+
+
 async def test_motion_is_light_and_respects_reduced_motion(client):
     css = (await client.get("/static/css/app.css")).text
     motion = css[css.index("motion") :]

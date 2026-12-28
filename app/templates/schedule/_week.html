@@ -29,10 +29,9 @@
       <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-slate-300" aria-hidden="true"></span>{{ _("Busy in Google Calendar") }}</li>
     </ul>
     <p class="text-slate-600">
-      {% if week.google_error %}<span class="text-amber-700">{{ _("Couldn't read Google Calendar:") }} {{ week.google_error | t }}</span>
-      {% elif week.calendar_status == "ready" %}<span class="text-emerald-700">{{ _("Synced with Google Calendar") }}</span>
+      {% if week.synced %}<span class="text-emerald-700">{{ _("Synced with Google Calendar") }}</span>
       {% elif week.calendar_status in ("not_connected", "no_scope") %}<a href="/auth/google/login?calendar=true&next=/schedule" class="font-medium text-indigo-700 hover:underline">{{ _("Connect Google Calendar") }}</a> {{ _("to see your busy times here") }}
-      {% else %}{{ _("Google Calendar isn't set up on this server; plans can still be downloaded as .ics files") }}{% endif %}
+      {% elif week.calendar_status == "not_configured" %}{{ _("Google Calendar isn't set up on this server; plans can still be downloaded as .ics files") }}{% endif %}
     </p>
   </div>
 

@@ -13,10 +13,8 @@
   </div>
   <div class="flex flex-wrap gap-2">
     <a href="/profile/edit" class="btn-primary">{{ _("Edit profile") }}</a>
-    {% if settings.career_enabled %}
-    <a href="/profile/optimize" class="btn-secondary">{{ _("Improve for LinkedIn") }}</a>
-    <a href="/cv" class="btn-secondary">{{ _("CV") }}</a>
-    {% endif %}
+    {% if "linkedin" in settings.career_parts_open %}<a href="/profile/optimize" class="btn-secondary">{{ _("Improve for LinkedIn") }}</a>{% endif %}
+    {% if "cv" in settings.career_parts_open %}<a href="/cv" class="btn-secondary">{{ _("CV") }}</a>{% endif %}
   </div>
 </div>
 

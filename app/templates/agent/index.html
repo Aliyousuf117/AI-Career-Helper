@@ -25,7 +25,7 @@
   <section class="card mt-6">
     <h2 class="font-semibold">{{ _("Do it yourself") }}</h2>
     <div class="mt-3 flex flex-wrap gap-3">
-      <form method="post" action="/profile/optimize"><button type="submit" class="btn-secondary">{{ _("Draft my LinkedIn profile") }}</button></form>
+      {% if "linkedin" in settings.career_parts_open %}<form method="post" action="/profile/optimize"><button type="submit" class="btn-secondary">{{ _("Draft my LinkedIn profile") }}</button></form>{% endif %}
       <a href="/cv" class="btn-secondary">{{ _("Open my CV") }}</a>
       {% for m in saved_jobs %}
       <form method="post" action="/cv/versions"><input type="hidden" name="job_match_id" value="{{ m.id }}"><button type="submit" class="btn-secondary">{{ _("CV for") }} {{ m.job.title[:40] }}</button></form>

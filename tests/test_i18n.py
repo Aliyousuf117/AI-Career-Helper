@@ -79,7 +79,7 @@ async def test_signed_in_pages_render_in_arabic(auth_client, path):
 async def test_dashboard_in_arabic_translates_widgets_and_setup(auth_client, seeded):
     await auth_client.get("/lang/ar")
     page = (await auth_client.get("/dashboard")).text
-    for text in ("Finish setting up your plan", "Study schedule", "Your learning coach"):
+    for text in ("Choose your target role", "Study schedule", "Your learning coach"):
         assert CATALOGUE[text] in page and text not in page
     page = (await auth_client.get("/welcome/skills")).text
     assert CATALOGUE["What do you want to learn?"] in page

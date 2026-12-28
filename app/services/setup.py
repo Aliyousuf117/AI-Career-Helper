@@ -1,10 +1,11 @@
 """First-run setup (/welcome): the skills to learn, how to learn them, and when.
 
-Three short steps right after sign-up, each saved on its own so a person can stop and come
-back: (1) 3 to 5 skills to learn, from the skill taxonomy; (2) preferred learning formats;
-(3) a personal study schedule (days, times, session length, sessions per week). "Skip for
-now" moves on to the next step; skipping the last one finishes setup. The answers feed the
-dashboard, the open library, resource ranking, the roadmap and study scheduling.
+Four short steps right after sign-up, each saved on its own so a person can
+stop and come back: (1) 3 to 5 skills to learn, from the skill taxonomy; (2) preferred learning
+formats; (3) a personal study schedule (days, times, session length, sessions per week);
+(4) status, target role, goal date and budget ("Getting to know you"). "Skip for now" moves on to
+the next step; skipping the last one finishes setup. The answers feed the dashboard, the open
+library, resource ranking, the roadmap and study scheduling.
 """
 
 from __future__ import annotations
@@ -88,7 +89,7 @@ def next_step(profile: Profile) -> str | None:
 
 
 def answered(profile: Profile) -> int:
-    """How many of the four steps have an answer (for "n of 4 steps done")."""
+    """How many of the four steps have an answer (for the activity log)."""
     about = profile.status or profile.target_role
     return sum(
         bool(x)

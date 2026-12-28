@@ -1,8 +1,8 @@
 # Vercel deployment requirements — binary-dependent packages excluded.
-# playwright (needs Chromium), pytesseract (needs Tesseract), uharfbuzz (C ext)
-# and apscheduler (background jobs don't run serverless) are intentionally omitted.
+# playwright (needs Chromium), pytesseract (needs Tesseract) and apscheduler
+# (background jobs don't run serverless) are intentionally omitted.
 # Their features degrade gracefully: workshop registration is disabled,
-# image-CV OCR is skipped, PDF Arabic shaping falls back, scheduler is off.
+# image-CV OCR is skipped, scheduler is off.
 
 # --- Web framework ---
 fastapi>=0.115
@@ -33,6 +33,7 @@ anthropic>=0.40
 
 # --- Documents: CV parsing and export (no binary deps) ---
 fpdf2>=2.8.9,<3
+uharfbuzz>=0.50        # joins Arabic letters in a CV's PDF
 pdfplumber>=0.11
 python-docx>=1.1
 Pillow>=10.4
