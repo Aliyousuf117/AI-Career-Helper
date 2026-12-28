@@ -17,6 +17,7 @@ Job text is untrusted data: it is shown as escaped text and never sent to the AI
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import re
 import time
@@ -33,6 +34,7 @@ logger = logging.getLogger(__name__)
 USER_AGENT = "AICareerHelper/1.0 (career coaching; graduation project)"
 RETRY_STATUS = {429, 500, 502, 503, 504}
 MAX_ATTEMPTS = 3
+MAX_ID_LENGTH = 255  # job_postings.external_id; PostgreSQL refuses anything longer
 
 
 class JobProviderError(Exception):
@@ -50,7 +52,7 @@ class JobQuery:
 @dataclass
 class JobHit:
     provider: str
-    external_id: str
+    external_id: str  # the same in every search: saved and dismissed jobs are found by it
     title: str
     url: str
     company: str | None = None
@@ -61,6 +63,10 @@ class JobHit:
     salary: str | None = None
     posted_at: datetime | None = None
     tags: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if len(self.external_id) > MAX_ID_LENGTH:
+            self.external_id = hashlib.sha256(self.external_id.encode()).hexdigest()
 
 
 @dataclass
@@ -355,8 +361,9 @@ class JSearchProvider:
         hits = []
         for j in jobs:
             link = j.get("job_apply_link") or j.get("job_google_link")
-            if not j.get("job_id") or not j.get("job_title") or not link:
+            if not j.get("job_title") or not link:
                 continue
+            title = str(j["job_title"]).strip()
             place = ", ".join(p for p in (j.get("job_city"), j.get("job_country")) if p)
             lo, hi = j.get("job_min_salary"), j.get("job_max_salary")
             salary = j.get("job_salary") or (
@@ -368,8 +375,9 @@ class JSearchProvider:
             hits.append(
                 JobHit(
                     provider=self.name,
-                    external_id=str(j["job_id"]),
-                    title=str(j["job_title"]).strip(),
+                    # not job_id: the same job gets another one in every search
+                    external_id=f"{title} | {link}",
+                    title=title,
                     url=str(link),
                     apply_url=j.get("job_apply_link"),
                     company=j.get("employer_name"),

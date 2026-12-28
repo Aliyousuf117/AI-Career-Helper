@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -11,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.integrations import jobs as jobs_int
 from app.integrations.jobs import (
@@ -183,6 +185,25 @@ async def test_jsearch_reads_both_response_shapes(shape):
     )
     assert seen["url"].path == "/search-v2" and "page" not in seen["url"].params
     assert hits[0].location == "Muscat, OM" and "2 years of Python" in hits[0].description
+
+
+async def test_jsearch_recognises_a_job_whose_id_changes():
+    """JSearch sends the same job with another id of about 400 characters in every search."""
+    ids = iter("ab")
+
+    def handler(req):
+        job = {
+            "job_id": next(ids) * 414,
+            "job_title": "Python Developer",
+            "job_apply_link": "https://jobs.example.com/apply",
+        }
+        return httpx.Response(200, json={"data": {"jobs": [job, job | {"job_title": "Tester"}]}})
+
+    provider = JSearchProvider("rk", transport=httpx.MockTransport(handler))
+    first, again = [
+        [h.external_id for h in await provider.search(JobQuery(words))] for words in ("one", "two")
+    ]
+    assert first == again and len(set(first)) == 2  # two jobs behind one link stay apart
 
 
 async def test_jsearch_asks_once_because_every_try_can_count():
@@ -511,6 +532,33 @@ async def test_duplicate_listings_are_shown_once(auth_client, seeded, db, monkey
     await auth_client.post("/jobs/search", data={})
     matches = (await auth_client.get("/api/v1/jobs/matches")).json()
     assert len(matches) == 1 and matches[0]["location"] == "Muscat, Oman"  # the closest one
+
+
+async def test_values_longer_than_their_column_dont_break_search(
+    auth_client, seeded, db, monkeypatch
+):
+    """PostgreSQL refuses a text longer than its column; SQLite doesn't, so lengths are checked."""
+    long = "\u754c" * 600  # each of these takes nine characters in a link
+    odd = JobHit(
+        provider="jsearch",
+        external_id="x" * 600,
+        title=f"Python Developer {long}",
+        url="https://jobs.example.com/" + "u" * 1500,
+        apply_url="https://jobs.example.com/" + "a" * 1500,
+        company=long,
+        location=long,
+        salary="9" * 300,
+        description="Python, SQL",
+    )
+    copy = replace(odd, company="The same job under another company name")
+    await setup_user(auth_client, db, monkeypatch, [FakeProvider("jsearch", [odd, copy])])
+    for _ in range(2):  # the second search finds the same job, not another one
+        assert (await auth_client.post("/jobs/search", data={})).status_code == 303
+    match = (await db.execute(select(JobMatch).options(selectinload(JobMatch.job)))).scalar_one()
+    for row in (match, match.job):
+        for column in row.__table__.columns:
+            value, limit = getattr(row, column.key), getattr(column.type, "length", None)
+            assert not (limit and isinstance(value, str)) or len(value) <= limit, column.key
 
 
 async def test_one_failing_source_doesnt_break_search(auth_client, seeded, db, monkeypatch):

@@ -227,10 +227,16 @@ def score_job(hit: JobHit, job_skills: list[str], person: Person) -> Scored:
 
 def linkedin_search_url(keywords: str, location: str | None = None) -> str:
     """A LinkedIn job *search* link for the user to open themselves (no scraping, no API)."""
-    params = {"keywords": keywords.strip()[:100]}
-    if location:
-        params["location"] = location.strip()[:100]
-    return "https://www.linkedin.com/jobs/search/?" + urlencode(params)
+
+    def link(size: int) -> str:
+        params = {"keywords": keywords.strip()[:size]}
+        if location:
+            params["location"] = location.strip()[:size]
+        return "https://www.linkedin.com/jobs/search/?" + urlencode(params)
+
+    # One non-Latin letter takes 6 to 12 characters in a link, and the column holds 1000.
+    full = link(100)
+    return full if len(full) <= 1000 else link(35)
 
 
 def years_of_experience(experiences: list[Experience], today: date) -> float:
@@ -342,9 +348,10 @@ async def search(
     seen: set[tuple[str, str]] = set()
     unique = []
     for item in scored:
+        same_job = (item[0].provider, item[0].external_id)
         key = (_norm(item[0].title), (item[0].company or "").strip().lower())
-        if key not in seen:
-            seen.add(key)
+        if same_job not in seen and key not in seen:
+            seen |= {same_job, key}
             unique.append(item)
     scored = unique[:MAX_MATCHES]
 
