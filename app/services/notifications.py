@@ -116,25 +116,26 @@ async def run_checks(db: AsyncSession) -> int:
 
     career = get_settings().career_parts_open
     if "outreach" in career:
-        created += await _message_follow_ups(db)
+        created += await message_follow_ups(db)
     if "applications" in career:
         created += await _application_follow_ups(db, now)
     await db.commit()
     return created
 
 
-async def _message_follow_ups(db: AsyncSession) -> int:
-    """3. Follow-up *drafts* for messages without a reply (never sent automatically)."""
+async def message_follow_ups(db: AsyncSession, only_for: User | None = None) -> int:
+    """3. Follow-up *drafts* for messages without a reply (never sent automatically). A host
+    without the background checks asks for one user's when they open Outreach."""
     from app.services import outreach  # local import: outreach imports this package's peers
 
     created = 0
-    for draft in await outreach.create_due_follow_ups(db):
+    for draft in await outreach.create_due_follow_ups(db, only_for):
         created += await _add(
             db,
             draft.user_id,
             "follow_up",
             f"followup:{draft.id}",
-            f"Follow-up draft ready for {draft.to_email}",
+            "Follow-up draft ready" + (f" for {draft.to_email}" if draft.to_email else ""),
             "No reply yet. Review the follow-up, then approve it or discard it.",
             f"/outreach/{draft.id}",
         )

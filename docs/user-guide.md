@@ -4,11 +4,12 @@ AI Career Helper takes you from "where am I now?" to "what should I learn next, 
 apply?". It suggests; you decide. Nothing is sent, booked or changed outside the app until you
 approve it.
 
-> **Not open yet.** In the **Career** menu, **Jobs**, **Applications** and **CV** are open. *Outreach*
-> and *Career agent* are flagged *In future development*: choosing one shows only that message.
-> *LinkedIn profile* and the **coach** are hidden from the site. All of them are finished and tested in the code;
-> `CAREER_OPEN=all` and `COACH_ENABLED=true` bring them back. The parts of this guide marked *(future
-> development)* or *(hidden for now)* describe them.
+> **Under Development.** In the **Career** menu, *CV*, *Outreach* and *Career agent* carry this label.
+> They are open and everything in them works; the label says they are still being improved.
+>
+> **Hidden for now.** *LinkedIn profile* and the **coach** are not on the site. Both are finished and
+> tested in the code; `CAREER_OPEN=all` and `COACH_ENABLED=true` bring them back. The parts of this
+> guide marked *(hidden for now)* describe them.
 
 ## Getting around
 
@@ -25,10 +26,10 @@ waiting for you) and your account menu. On a phone the same groups open from the
 | | Schedule | Study sessions in your free time, calendar, workshop sign-up |
 | Career | Jobs | Openings that match your target role, with the reasons |
 | | Applications | Saved jobs with status, contact, notes and follow-up date |
-| | CV | Your CV, ready to download or tailor to a job |
-| | Outreach *(future development)* | Messages to recruiters, today's limit and your stop list |
+| | CV *(under development)* | Your CV, ready to download or tailor to a job |
+| | Outreach *(under development)* | Messages to recruiters, today's limit and your stop list |
 | | LinkedIn profile *(hidden for now)* | A stronger headline and About section to copy into LinkedIn |
-| | Career agent *(future development)* | Ask the AI to prepare drafts for you |
+| | Career agent *(under development)* | Ask the AI to prepare drafts for you |
 | Account | Profile, My documents, Settings | Your details, uploaded files, password, linked accounts, theme |
 
 **Dark mode:** Settings > Appearance, or the account menu: *Match my device*, *Light* or *Dark*.
@@ -149,7 +150,7 @@ you open yourself; the app never reads LinkedIn.
 - **LinkedIn profile** *(hidden for now)*: drafts a headline, About section and descriptions from your records. Edit,
   then approve to update your profile here (with **Undo**), and use **Copy** to paste into LinkedIn.
 
-## 9. Contact a recruiter *(future development)*
+## 9. Contact a recruiter
 
 1. On a saved job choose **Track & contact** (or open **Applications**).
 2. If the job post contains an email, it's filled in. Otherwise add the contact you found in the post
@@ -167,14 +168,17 @@ follow-up *draft*; it is never sent on its own.
 
 **Applications** lists every saved job: status (saved, recruiter contacted, applied, interview, offer,
 rejected, withdrawn), contact, notes and a follow-up date (you get a reminder that day). Open a saved
-job with **Track this job** on its card. You apply yourself on the original job page. Once Outreach is
-open, the page also has the CV to send and your messages; mark a message *replied* to stop follow-ups.
+job with **Track & contact** on its card. You apply yourself on the original job page. The page also has
+the CV to send and your messages; mark a message *replied* to stop follow-ups.
 
-## 11. The career agent *(future development)*
+## 11. The career agent
 
 **Career agent** takes a task in your words, for example "Make a CV tailored to my best saved job."
 It plans the task and uses tools, and you see every step. It can read your data and prepare drafts,
 but anything that sends, applies or registers always comes back to you in **Approvals**.
+
+The agent needs an AI: a Claude key or a local model. Where neither is set up, the page says so and
+**Do it yourself** has the same actions as buttons.
 
 ## Approvals
 

@@ -13,6 +13,7 @@ model asks for. Every tool works on the signed-in user only (the user id is neve
 from __future__ import annotations
 
 import enum
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -20,7 +21,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import JobMatchStatus, User
+from app.core.config import get_settings
+from app.models import JobMatch, JobMatchStatus, User
 from app.services import career_profile, cv, job_matching, outreach
 
 
@@ -33,6 +35,14 @@ class Permission(enum.StrEnum):
 
 ORDER = [Permission.READ, Permission.INTERNAL, Permission.SENSITIVE, Permission.EXTERNAL]
 AGENT_MAX = Permission.INTERNAL
+# Tools whose result lives in a part of the Career section: offered only while that part is open.
+TOOL_PARTS = {
+    "list_job_matches": "jobs",
+    "draft_profile_update": "linkedin",
+    "generate_cv": "cv",
+    "update_application_status": "applications",
+    "draft_recruiter_message": "outreach",
+}
 
 
 class _Input(BaseModel):
@@ -49,10 +59,12 @@ class DraftProfileInput(_Input):
     )
 
 
+JOB_ID = 'A job match id from list_job_matches, or "best" for the user\'s best saved job.'
+BEST = re.compile(r"\b(?:best|top)\b", re.I)
+
+
 class CVInput(_Input):
-    job_match_id: str | None = Field(
-        None, description="Tailor to this job match id (from list_job_matches)."
-    )
+    job_match_id: str | None = Field(None, description=f"Tailor to this job. {JOB_ID}")
     title: str | None = Field(None, max_length=120)
 
 
@@ -64,12 +76,12 @@ class JobsInput(_Input):
 
 
 class StatusInput(_Input):
-    job_match_id: str
+    job_match_id: str = Field(description=JOB_ID)
     status: Literal["saved", "applied", "interview", "rejected", "offer", "withdrawn"]
 
 
 class OutreachInput(_Input):
-    job_match_id: str = Field(description="A saved job match id from list_job_matches.")
+    job_match_id: str = Field(description=JOB_ID)
 
 
 @dataclass
@@ -155,8 +167,25 @@ async def _draft_profile(db: AsyncSession, user: User, args: DraftProfileInput) 
     }
 
 
+async def _match(db: AsyncSession, user: User, match_id: str) -> JobMatch:
+    match = await job_matching.get_match(db, user, match_id)
+    if match is None and BEST.search(match_id):  # a small model writes "best saved job" here
+        matches = await job_matching.list_matches(db, user)
+        saved = [m for m in matches if m.status == JobMatchStatus.SAVED]
+        if not saved:
+            raise ToolError("The user has no saved job. Ask them to save one on the Jobs page.")
+        return max(saved, key=lambda m: m.score)
+    if match is None:
+        raise ToolError(
+            "No job match with that id. Call list_job_matches first, then try again with a "
+            "job_match_id from its result."
+        )
+    return match
+
+
 async def _cv(db: AsyncSession, user: User, args: CVInput) -> dict[str, Any]:
-    v = await cv.save_version(db, user, args.job_match_id, args.title)
+    match = await _match(db, user, args.job_match_id) if args.job_match_id else None
+    v = await cv.save_version(db, user, match.id if match else None, args.title)
     return {
         "cv_version_id": v.id,
         "title": v.title,
@@ -167,18 +196,14 @@ async def _cv(db: AsyncSession, user: User, args: CVInput) -> dict[str, Any]:
 
 
 async def _status(db: AsyncSession, user: User, args: StatusInput) -> dict[str, Any]:
-    match = await job_matching.get_match(db, user, args.job_match_id)
-    if match is None:
-        raise ToolError("No job match with that id.")
+    match = await _match(db, user, args.job_match_id)
     old = match.status.value
     await job_matching.set_status(db, user, match, JobMatchStatus(args.status))
     return {"job_match_id": match.id, "title": match.job.title, "from": old, "to": args.status}
 
 
 async def _outreach(db: AsyncSession, user: User, args: OutreachInput) -> dict[str, Any]:
-    match = await job_matching.get_match(db, user, args.job_match_id)
-    if match is None:
-        raise ToolError("No job match with that id.")
+    match = await _match(db, user, args.job_match_id)
     if not match.contact_email or not match.contact_source:
         return {
             "job_match_id": match.id,
@@ -274,11 +299,15 @@ class ToolError(Exception):
     pass
 
 
+def _part_open(name: str) -> bool:
+    return name not in TOOL_PARTS or TOOL_PARTS[name] in get_settings().career_parts_open
+
+
 def specs() -> list[dict[str, Any]]:
     """Tool definitions for Claude (only tools the agent may run)."""
     out = []
     for t in REGISTRY.values():
-        if ORDER.index(t.permission) > ORDER.index(AGENT_MAX):
+        if ORDER.index(t.permission) > ORDER.index(AGENT_MAX) or not _part_open(t.name):
             continue
         schema = t.model.model_json_schema()
         schema.pop("title", None)
@@ -291,7 +320,7 @@ async def execute(
 ) -> tuple[bool, dict[str, Any], str]:
     """Run a tool for the agent. Returns (ok, output, permission)."""
     tool = REGISTRY.get(name)
-    if tool is None:
+    if tool is None or not _part_open(name):
         return False, {"error": f"Unknown tool: {name}"}, "none"
     if ORDER.index(tool.permission) > ORDER.index(AGENT_MAX):
         return (

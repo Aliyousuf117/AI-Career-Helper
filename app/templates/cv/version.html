@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ v.title }} · {{ settings.app_name }}{% endblock %}
 {% block content %}
+{% from "partials/brand.html" import badge with context %}
 <a href="/cv" class="text-sm text-indigo-700 hover:underline">{{ _("← Your CV") }}</a>
 <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="page-title">{{ v.title }}</h1>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2"><h1 class="page-title">{{ v.title }}</h1>{% if "cv" in settings.career_parts_in_progress %}{{ badge("info", _("Under Development")) }}{% endif %}</div>
     <p class="page-lead">{{ _("{kind} CV saved {date}", kind=v.kind | capitalize | t, date=v.created_at | short_date(true)) }}{% if v.edited %}{{ _(", edited by you") }}{% endif %}.</p>
   </div>
   <div class="flex gap-2">

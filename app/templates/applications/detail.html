@@ -111,7 +111,7 @@
               <span class="block truncate font-medium">{% if msg.follow_up_of_id %}{{ _("Follow-up:") }} {% endif %}{{ msg.subject }}</span>
               <span class="block text-xs text-slate-500">{{ msg.to_email or _("To send yourself") }} · {{ (msg.sent_at or msg.created_at) | short_date(true) }}</span>
             </span>
-            <span class="badge shrink-0 {{ msg_cls.get(msg.status.value, '') }}">{{ status_label.get(msg.status.value, msg.status.value) }}</span>
+            <span class="badge shrink-0 {{ msg_cls.get(msg.status.value, '') }}">{{ status_label.get(msg.status.value, msg.status.value) | t }}</span>
           </a>
         </li>
         {% endfor %}

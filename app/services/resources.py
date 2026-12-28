@@ -27,7 +27,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents import llm
-from app.core.config import PROJECT_ROOT
+from app.core.config import PROJECT_ROOT, get_settings
 from app.integrations import link_check
 from app.integrations.link_check import LinkResult, LinkStatus
 from app.integrations.search import SearchError, SearchHit, SearchProvider, get_search_provider
@@ -724,7 +724,8 @@ async def find_for_stage(
 
     ai_used = False
     all_alive = alive + alive_workshops
-    if all_alive and llm.llm_configured():
+    # A local model needs about 10 seconds for each of some 60 results: the calculated text is used.
+    if all_alive and llm.llm_configured() and get_settings().llm_provider != "ollama":
         survivors = await annotate(all_alive, by_key, profile)
         ai_used = any("why_ai" in c for c in survivors)
         ids = {id(c) for c in survivors}

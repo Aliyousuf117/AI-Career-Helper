@@ -71,14 +71,14 @@ one with a comment. A test fails if a setting is missing from that file.
 | `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Recruiter email limits | Defaults 10 and 7 |
 | `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
-| `CAREER_OPEN` | Open parts of the Career section, separated by commas: `jobs`, `applications`, `cv`, `outreach`, `linkedin`, `agent`, or `all` | Default `jobs,applications,cv`; the others stay in the menu, flagged as in future development, except `linkedin`, which is hidden until opened. An unknown name stops the start with an error |
+| `CAREER_OPEN` | Open parts of the Career section, separated by commas: `jobs`, `applications`, `cv`, `outreach`, `linkedin`, `agent`, or `all` | Default `jobs,applications,cv,outreach,agent`; `linkedin` is hidden until opened, and any other part left out stays in the menu, flagged as in future development. An unknown name stops the start with an error |
 | `COACH_ENABLED` | Coach chat on the dashboard | Off by default: the coach is hidden |
-| `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process |
+| `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process. Where it is `false` (Vercel), a due follow-up draft is written when its user opens **Outreach**; the other reminders don't run |
 
 ### Local AI with Ollama (Llama 3.1)
 
-Instead of Claude, every AI feature can run on a local model through [Ollama](https://ollama.com),
-with no API key and no data leaving the computer:
+Instead of Claude, the AI features can run on a local model through [Ollama](https://ollama.com),
+with no API key and nothing sent to an AI service:
 
 1. Install Ollama (Windows: `winget install Ollama.Ollama`) and download the model:
    `ollama pull llama3.1` (about 4.9 GB). Keep Ollama running (tray icon or `ollama serve`).
@@ -89,7 +89,9 @@ with no API key and no data leaving the computer:
 All calls still go through `app/agents/llm.py`; `app/agents/ollama.py` translates them to
 Ollama's `/api/chat` (JSON-schema output for structured answers, tool calls for the coach and the
 career agent). The grounding checks, approvals and template fallbacks are unchanged, and if Ollama
-is stopped the features fall back exactly as they do without a Claude key.
+is stopped the features fall back exactly as they do without a Claude key. One step is left out: the
+notes on learning resources use the calculated text, because a local model needs about 10 seconds for
+each result.
 
 Limits: this is for running on your own computer. A hosted deployment such as Vercel can't reach a
 model on your laptop (don't expose Ollama to the internet to make it). The 8B model is much weaker

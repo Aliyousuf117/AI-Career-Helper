@@ -357,6 +357,15 @@ async def test_execute_refuses_unknown_invalid_and_sensitive(auth_client, seeded
     ok, out, _ = await tools.execute(db, user, "list_job_matches", {"limit": 500, "user_id": "x"})
     assert not ok and "Invalid input" in out["error"]
 
+    for name in ("generate_cv", "draft_recruiter_message", "update_application_status"):
+        args = {"job_match_id": "id from the list"}
+        if name == "update_application_status":
+            args["status"] = "applied"
+        ok, out, _ = await tools.execute(db, user, name, args)  # a guessed id: told where to look
+        assert not ok and "Call list_job_matches first" in out["error"], name
+        ok, out, _ = await tools.execute(db, user, name, args | {"job_match_id": "best"})
+        assert not ok and "no saved job" in out["error"], name
+
     async def boom(db, user, args):
         raise AssertionError("must not run")
 

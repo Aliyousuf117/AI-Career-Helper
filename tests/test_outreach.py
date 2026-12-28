@@ -450,6 +450,40 @@ async def test_follow_up_is_a_draft_after_a_week_and_reply_cancels_it(
     assert "hiring@acme-jobs.com" in (await auth_client.get("/outreach")).text
 
 
+async def test_a_site_without_background_checks_drafts_follow_ups_on_the_page(
+    auth_client, seeded, db, monkeypatch
+):
+    """The live site runs no scheduler: opening Outreach does this user's check instead."""
+    user = await setup_records(auth_client, db)
+    match_id = await add_job(db, user, description="Apply on our website.")
+    mid = await new_draft(auth_client, match_id, channel="manual")
+    await auth_client.post(f"/outreach/{mid}/manual")
+    db.expire_all()
+    msg = await db.get(OutreachMessage, mid)
+    msg.follow_up_due_at = utcnow() - timedelta(minutes=1)
+    other = User(email="other@example.com", full_name="Other")
+    db.add(other)
+    await db.flush()
+    theirs = OutreachMessage(
+        user_id=other.id, channel="manual", subject="Hello", body="b",
+        status=OutreachStatus.SENT, sent_at=utcnow(), follow_up_due_at=msg.follow_up_due_at,
+    )  # fmt: skip
+    db.add(theirs)
+    await db.commit()
+
+    monkeypatch.setattr(get_settings(), "scheduler_enabled", True)
+    assert "(follow-up)" not in (await auth_client.get("/outreach")).text
+    monkeypatch.setattr(get_settings(), "scheduler_enabled", False)
+    for _ in range(2):  # once only
+        assert (await auth_client.get("/outreach")).text.count("(follow-up)") == 1
+    note = (
+        await db.execute(select(Notification).where(Notification.kind == "follow_up"))
+    ).scalar_one()
+    assert note.title == "Follow-up draft ready"  # no address: the user sent it on their own
+    await db.refresh(theirs)
+    assert theirs.follow_up_due_at is not None  # another user's message is left to them
+
+
 async def test_manual_message_and_tracker(auth_client, seeded, db):
     user = await setup_records(auth_client, db)
     match_id = await add_job(db, user, description="Apply on our website.")
@@ -542,3 +576,23 @@ async def test_agent_tool_only_drafts(auth_client, seeded, db, gmail):
     )
     assert not gmail.sent
     assert "draft_recruiter_message" in json.dumps(tools.specs())
+
+
+async def test_agent_tools_take_the_best_saved_job(auth_client, seeded, db):
+    """A small model writes "best saved job" instead of looking the id up first."""
+    user = await setup_records(auth_client, db)
+    low, best, seen = [
+        await add_job(db, user, n=n, title=title)
+        for n, title in (("1", "Tester"), ("2", "Data Analyst"), ("3", "Not saved"))
+    ]
+    (await db.get(JobMatch, best)).score = 90
+    unsaved = await db.get(JobMatch, seen)
+    unsaved.score, unsaved.status = 99, JobMatchStatus.SUGGESTED
+    await db.commit()
+    ok, out, _ = await tools.execute(db, user, "generate_cv", {"job_match_id": "best saved job"})
+    assert ok and "Data Analyst" in out["title"]
+    done = {"job_match_id": "best", "status": "applied"}
+    ok, out, _ = await tools.execute(db, user, "update_application_status", done)
+    assert ok and out["job_match_id"] == best and out["to"] == "applied"
+    ok, out, _ = await tools.execute(db, user, "generate_cv", {"job_match_id": low})
+    assert ok and "Tester" in out["title"]  # a real id still means that job

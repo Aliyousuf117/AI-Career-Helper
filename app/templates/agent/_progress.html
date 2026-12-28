@@ -19,14 +19,14 @@
       <li class="rounded-lg border {% if c.ok %}border-slate-200{% else %}border-rose-200{% endif %} p-3 text-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-medium">{{ c.seq }}. <code>{{ c.tool }}</code></span>
-          <span class="text-xs text-slate-500"><span class="badge {{ perm_cls.get(c.permission, 'bg-slate-100 text-slate-600') }}">{{ c.permission }}</span> {{ c.duration_ms }} {{ _("ms") }} {% if c.ok %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %}</span>
+          <span class="text-xs text-slate-500"><span class="badge {{ perm_cls.get(c.permission, 'bg-slate-100 text-slate-600') }}">{{ {"read": _("Read"), "internal": _("Internal"), "sensitive": _("Sensitive"), "external": _("External")}.get(c.permission, c.permission) }}</span> {{ c.duration_ms }} {{ _("ms") }} {% if c.ok %}<span class="text-emerald-700">✓</span>{% else %}<span class="text-rose-700">✗</span>{% endif %}</span>
         </div>
         {% if c.input %}<p class="mt-1 text-xs text-slate-500">{{ _("Input:") }} <code>{{ c.input | tojson }}</code></p>{% endif %}
         {% if not c.ok %}<p class="mt-1 text-xs text-rose-700">{{ c.error | t }}</p>
         {% else %}
           {% set o = c.output or {} %}
           {% for key in ["review_link", "link"] if o.get(key) %}<a href="{{ o[key] }}" class="mt-1 inline-block text-xs font-medium text-indigo-700 hover:underline">{{ _("Open the result →") }}</a>{% endfor %}
-          {% if o.get("status") %}<p class="mt-1 text-xs text-slate-600">{{ o.status }}</p>{% endif %}
+          {% if o.get("status") %}<p class="mt-1 text-xs text-slate-600">{{ o.status | t }}</p>{% endif %}
         {% endif %}
       </li>
       {% endfor %}

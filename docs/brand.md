@@ -385,7 +385,7 @@ A short status label with its own icon, so it never depends on colour alone.
 
 ### Details
 
-- **Words:** Use the site’s own words: Done, Current stage, Locked, Met, Partial, Missing.
+- **Words:** Use the site’s own words: Done, Current stage, Locked, Met, Partial, Missing, Under Development (the `info` badge on an open section that is still being improved).
 - **Accessibility:** The word carries the meaning, so the icon is hidden from screen readers. All pairs pass 4.5 to 1.
 - **Arabic:** Labels come from the translation files: «مكتمل», «المرحلة الحالية», «مقفلة».
 - **In the site:** Macro `badge(kind, text)` in `templates/partials/brand.html`.

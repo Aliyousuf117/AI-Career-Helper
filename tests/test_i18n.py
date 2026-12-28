@@ -87,9 +87,11 @@ async def test_dashboard_in_arabic_translates_widgets_and_setup(auth_client, see
 
 
 def test_python_side_labels_have_arabic():
+    from app.api import career, outreach
     from app.services import applications, dashboard, oer, roadmap, scheduling, setup
 
-    labels = [w.title for w in dashboard.WIDGETS.values()]
+    labels = [*outreach.STATUS_LABEL.values(), *career.SUGGESTIONS]
+    labels += [w.title for w in dashboard.WIDGETS.values()]
     labels += [w.description for w in dashboard.WIDGETS.values()]
     labels += list(setup.STEP_LABELS.values()) + [f.label for f in setup.FORMATS]
     labels += [f.hint for f in setup.FORMATS] + list(scheduling.DAY_NAMES)
@@ -113,6 +115,31 @@ def test_plural_forms_and_placeholders():
     placeholder = re.compile(r"\{(\w+)\}")
     for en, ar in CATALOGUE.items():
         assert set(placeholder.findall(ar)) <= set(placeholder.findall(en)), en
+
+
+def test_outreach_messages_with_an_address_have_arabic():
+    from app.core.i18n import _generated
+
+    when = "You already wrote to hr@acme.example on 05 Jan 2027. "
+    for text, part in (
+        ("@acme.example is on your stop list. Nothing will be sent to it.", "@acme.example"),
+        ("hr@acme.example is on your stop list, so nothing can be sent to it.", "قائمة الحظر"),
+        ("hr@acme.example is on your stop list.", "قائمة الحظر"),
+        (when + "Use its follow-up instead.", "5 يناير 2027"),
+        (
+            when + "To avoid repeated messages, only the follow-up draft of that message can be "
+            "sent to this contact.",
+            "hr@acme.example",
+        ),
+        ("Sent from your Gmail to hr@acme.example.", "hr@acme.example"),
+        (
+            "You reached today's limit of 10 emails. It resets 24 hours after your earlier sends.",
+            "(10)",
+        ),
+        ("Follow-up draft ready for hr@acme.example", "hr@acme.example"),
+    ):
+        arabic = _generated(text)
+        assert arabic != text and part in arabic, text
 
 
 def test_arabic_dates():

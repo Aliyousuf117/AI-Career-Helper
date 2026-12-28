@@ -20,7 +20,7 @@
   </div>
   <ul class="mt-2 divide-y divide-slate-100 text-sm">
     {% for n in notices %}
-    <li class="py-2"><a href="{{ n.link or '/schedule' }}" class="font-medium text-indigo-700 hover:underline">{{ n.title }}</a>{% if n.body %}<p class="text-slate-600">{{ n.body }}</p>{% endif %}</li>
+    <li class="py-2"><a href="{{ n.link or '/schedule' }}" class="font-medium text-indigo-700 hover:underline">{{ n.title | t }}</a>{% if n.body %}<p class="text-slate-600">{{ n.body | t }}</p>{% endif %}</li>
     {% endfor %}
   </ul>
 </section>

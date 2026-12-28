@@ -27,6 +27,8 @@ os.environ.update(
     AUTO_CREATE_TABLES="false",
     SECRET_KEY="evaluation-only-secret-0123456789",
     ANTHROPIC_API_KEY="",
+    LLM_PROVIDER="anthropic",
+    TAVILY_API_KEY="",  # a real key in .env must not be used here
     SCHEDULER_ENABLED="false",
     CAREER_OPEN="all",  # job matching and messages are measured even where the site closes them
 )

@@ -1,6 +1,7 @@
 {#- One source for the desktop menus and the mobile drawer. Each item: (href, label, hint, path prefixes,
     Career part). A part that isn't open yet (CAREER_OPEN) stays listed, flagged, and leads to its message;
-    a hidden one (CAREER_HIDDEN) is left out. -#}
+    a hidden one (CAREER_HIDDEN) is left out. An open part can say "Under Development"
+    (CAREER_IN_PROGRESS); it works like the others. -#}
 {% set path = request.url.path if request is defined else "" %}
 {% set groups = [
   {"key": "learn", "label": _("Learn"), "items": [
@@ -29,7 +30,7 @@
   {%- for p in prefixes if path == p or path.startswith(p ~ "/") %}{% set ns.on = true %}{% endfor -%}
   {{- "1" if ns.on else "" -}}
 {%- endmacro %}
-{% from "partials/brand.html" import mark with context %}
+{% from "partials/brand.html" import badge, mark with context %}
 {% set page_lang = request_lang(request) if request is defined else "en" %}
 
 <header class="site-header">
@@ -60,7 +61,11 @@
                 </a></li>
                 {% else %}
                 <li><a href="{{ href }}" class="nav-item" {% if active(href, prefixes) %}aria-current="page"{% endif %}>
+                  {% if part in settings.career_parts_in_progress %}
+                  <span class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><span class="nav-item-title">{{ label }}</span> {{ badge("info", _("Under Development")) }}</span>
+                  {% else %}
                   <span class="nav-item-title">{{ label }}</span>
+                  {% endif %}
                   <span class="nav-item-desc">{{ hint }}</span>
                 </a></li>
                 {% endif %}
@@ -138,7 +143,7 @@
       {% if part and part not in settings.career_parts_open %}
       <a href="/career/{{ part }}" class="mobile-link mobile-link-future" {% if path == "/career/" ~ part %}aria-current="page"{% endif %}>{{ label }} <span class="badge-future">{{ _("In future development") }}</span></a>
       {% else %}
-      <a href="{{ href }}" class="mobile-link" {% if active(href, prefixes) %}aria-current="page"{% endif %}>{{ label }}</a>
+      <a href="{{ href }}" class="mobile-link" {% if active(href, prefixes) %}aria-current="page"{% endif %}>{{ label }}{% if part in settings.career_parts_in_progress %} {{ badge("info", _("Under Development")) }}{% endif %}</a>
       {% endif %}
       {% endfor %}
     {% endfor %}

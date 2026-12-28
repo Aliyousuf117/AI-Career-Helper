@@ -29,6 +29,8 @@ CAREER_PARTS = {
 }
 # Closed parts are listed with a flag, except these: until opened, the site doesn't mention them.
 CAREER_HIDDEN = frozenset({"linkedin"})
+# Open parts that say "Under Development". Only a label: everything in them works.
+CAREER_IN_PROGRESS = frozenset({"cv", "outreach", "agent"})
 
 
 def _names(value: str) -> set[str]:
@@ -55,7 +57,7 @@ class Settings(BaseSettings):
     # --- Sections open for now ---
     # Career parts open to users, separated by commas ("all" for every one); the others stay in
     # the menu, flagged "In future development", or hidden (CAREER_HIDDEN). Names: CAREER_PARTS.
-    career_open: str = "jobs,applications,cv"
+    career_open: str = "jobs,applications,cv,outreach,agent"
     coach_enabled: bool = False  # the chat with the learning coach
 
     # --- Database ---
@@ -180,6 +182,11 @@ class Settings(BaseSettings):
     def career_parts_listed(self) -> frozenset[str]:
         """The parts the site names: the open ones and the ones flagged as in development."""
         return frozenset(CAREER_PARTS) - (CAREER_HIDDEN - self.career_parts_open)
+
+    @property
+    def career_parts_in_progress(self) -> frozenset[str]:
+        """The open parts that carry the "Under Development" label."""
+        return CAREER_IN_PROGRESS & self.career_parts_open
 
     @property
     def google_enabled(self) -> bool:

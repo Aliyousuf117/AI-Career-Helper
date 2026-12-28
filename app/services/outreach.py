@@ -842,16 +842,20 @@ def follow_up_text(
     return subject[:SUBJECT_MAX], body
 
 
-async def create_due_follow_ups(db: AsyncSession) -> list[OutreachMessage]:
+async def create_due_follow_ups(
+    db: AsyncSession, only_for: User | None = None
+) -> list[OutreachMessage]:
     """Follow-up drafts for sent messages with no reply after the waiting time. Never sends."""
-    due = await db.execute(
-        select(OutreachMessage).where(
-            OutreachMessage.status == OutreachStatus.SENT,
-            OutreachMessage.follow_up_of_id.is_(None),
-            OutreachMessage.follow_up_due_at.is_not(None),
-            OutreachMessage.follow_up_due_at <= utcnow(),
-        )
+    query = select(OutreachMessage).where(
+        OutreachMessage.status == OutreachStatus.SENT,
+        OutreachMessage.follow_up_of_id.is_(None),
+        OutreachMessage.follow_up_due_at.is_not(None),
+        OutreachMessage.follow_up_due_at <= utcnow(),
     )
+    if only_for is not None:
+        query = query.where(OutreachMessage.user_id == only_for.id)
+    # Two checks at the same moment must not write the same follow-up twice.
+    due = await db.execute(query.with_for_update(skip_locked=True))
     created: list[OutreachMessage] = []
     for original in due.scalars().all():
         original.follow_up_due_at = None  # one follow-up at most

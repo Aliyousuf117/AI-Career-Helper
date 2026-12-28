@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.agents import career_agent, llm
 from app.agents.career_agent import AgentError
+from app.core.config import get_settings
 from app.core.deps import DB, CurrentUser
 from app.core.rate_limit import rate_limit
 from app.core.templating import templates
@@ -223,17 +224,18 @@ async def cv_version_download(version_id: str, fmt: str, user: CurrentUser, db: 
 
 
 # ================================================================ career agent
-SUGGESTIONS = [
-    "Look at my profile and draft a better LinkedIn headline and About section.",
-    "Make a CV tailored to my best saved job.",
-    "What should I improve before applying for jobs?",
-    "I applied to my top saved job; mark it as applied.",
-    "Draft an email to the recruiter for my best saved job.",
-]
+SUGGESTIONS = {  # example task -> the Career part it needs
+    "Look at my profile and draft a better LinkedIn headline and About section.": "linkedin",
+    "Make a CV tailored to my best saved job.": "cv",
+    "What should I improve before applying for jobs?": "agent",
+    "I applied to my top saved job; mark it as applied.": "applications",
+    "Draft an email to the recruiter for my best saved job.": "outreach",
+}
 
 
 @agent_router.get("/agent", response_class=HTMLResponse)
 async def agent_page(request: Request, user: CurrentUser, db: DB):
+    open_parts = get_settings().career_parts_open
     return templates.TemplateResponse(
         request,
         "agent/index.html",
@@ -241,7 +243,7 @@ async def agent_page(request: Request, user: CurrentUser, db: DB):
             "user": user,
             "tasks": await career_agent.list_tasks(db, user),
             "llm_ready": llm.llm_configured(),
-            "suggestions": SUGGESTIONS,
+            "suggestions": [s for s, part in SUGGESTIONS.items() if part in open_parts],
             "error": request.session.pop("flash", None),
             "saved_jobs": [
                 m for m in await _matches(db, user) if m.status != JobMatchStatus.SUGGESTED

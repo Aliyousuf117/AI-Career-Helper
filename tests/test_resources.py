@@ -470,6 +470,21 @@ async def test_failed_search_does_not_empty_the_existing_list(
     assert {r["id"] for r in after} == {r["id"] for r in before}
 
 
+async def test_a_local_model_is_not_asked_for_notes(auth_client, seeded, db, monkeypatch, links):
+    """It would keep the page waiting for minutes; the results come with the calculated text."""
+
+    async def never(*_args):
+        raise AssertionError("the local model was asked")
+
+    await build_roadmap(auth_client)
+    monkeypatch.setattr(rs, "annotate", never)
+    monkeypatch.setattr(rs.get_settings(), "llm_provider", "ollama")
+    use_provider(monkeypatch, None)
+    stage_id = (await stage_ids(db))[0]
+    data = (await auth_client.post(f"/api/v1/roadmap/stages/{stage_id}/resources")).json()
+    assert data["found"] and all(r["why_chosen"] for r in data["resources"])
+
+
 async def test_ai_notes_apply_and_an_ai_failure_keeps_the_results(
     auth_client, seeded, db, monkeypatch, links
 ):

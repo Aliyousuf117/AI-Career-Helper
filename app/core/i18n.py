@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from fastapi import Request
@@ -165,7 +165,46 @@ _GENERATED: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str]], ...] =
             "خُض اختبار تحديد المستوى للتحقق منها."
         ),
     ),
+    # Outreach: messages that name an address.
+    (
+        re.compile(r"^(\S+) is on your stop list\. Nothing will be sent to it\.$"),
+        lambda m: f"أُضيف {m[1]} إلى قائمة الحظر. لن يُرسَل إليه أي شيء.",
+    ),
+    (
+        re.compile(r"^(\S+) is on your stop list(?:, so nothing can be sent to it)?\.$"),
+        lambda m: f"العنوان {m[1]} في قائمة الحظر، فلا يمكن إرسال شيء إليه.",
+    ),
+    (
+        re.compile(
+            r"^You already wrote to (\S+) on (\d\d \w{3} \d{4})\. (?:Use its follow-up instead\."
+            r"|To avoid repeated messages, only the follow-up draft of that message can be sent to "
+            r"this contact\.)$"
+        ),
+        lambda m: (
+            f"سبق أن راسلت {m[1]} بتاريخ {_arabic_date(m[2])}. لتجنّب تكرار الرسائل، لا يمكن أن "
+            "تُرسَل إلى جهة الاتصال هذه إلا مسودة المتابعة لتلك الرسالة."
+        ),
+    ),
+    (
+        re.compile(r"^Sent from your Gmail to (\S+)\.$"),
+        lambda m: f"أُرسلت من Gmail الخاص بك إلى {m[1]}.",
+    ),
+    (
+        re.compile(
+            r"^You reached today's limit of (\d+) emails\. It resets 24 hours after your earlier "
+            r"sends\.$"
+        ),
+        lambda m: f"بلغت الحد اليومي لعدد الرسائل ({m[1]}). ويتجدّد بعد 24 ساعة من رسائلك السابقة.",
+    ),
+    (
+        re.compile(r"^Follow-up draft ready for (\S+)$"),
+        lambda m: f"مسودة المتابعة جاهزة لإرسالها إلى {m[1]}",
+    ),
 )
+
+
+def _arabic_date(text: str) -> str:
+    return format_date(datetime.strptime(text, "%d %b %Y"), "ar", year=True)
 
 
 _SKILLS = ("مهارة واحدة", "مهارتين", "مهارات", "مهارة", "مهارة")
@@ -291,6 +330,7 @@ AR: dict[str, str] = {
     "Learn": "تعلّم",
     "Career": "المسار المهني",
     "In future development": "ضمن التطوير المستقبلي",
+    "Under Development": "قيد التطوير",
     "The {part} section isn't open yet. It will be added in a later version of the site.": "قسم "
     "{part} غير متاح بعد، وسيُضاف في إصدار لاحق من الموقع.",
     "Coach": "المدرّب",

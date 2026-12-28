@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Outreach ·") }} {{ settings.app_name }}{% endblock %}
 {% set msg_cls = {"drafted": "bg-slate-100 text-slate-700", "approved": "bg-sky-50 text-sky-700", "sent": "bg-emerald-50 text-emerald-700", "replied": "bg-indigo-50 text-indigo-700", "failed": "bg-rose-50 text-rose-700", "discarded": "bg-slate-100 text-slate-500"} %}
-{% from "partials/brand.html" import meter with context %}
+{% from "partials/brand.html" import badge, meter with context %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="page-title">{{ _("Outreach") }}</h1>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2"><h1 class="page-title">{{ _("Outreach") }}</h1>{% if "outreach" in settings.career_parts_in_progress %}{{ badge("info", _("Under Development")) }}{% endif %}</div>
     <p class="page-lead">{{ _("Every message to a recruiter and what happened to it. Nothing is sent without your approval of that exact email.") }}</p>
   </div>
   <a href="/applications" class="btn-secondary">{{ _("Applications") }}</a>
@@ -35,7 +35,7 @@
   <div class="mt-3 overflow-x-auto">
     <table class="w-full min-w-[36rem] text-start text-sm">
       <thead class="text-sm font-medium text-slate-500">
-        <tr><th class="py-2 pe-3 font-medium">{{ _("To") }}</th><th class="py-2 pe-3 font-medium">{{ _("About") }}</th><th class="py-2 pe-3 font-medium">{{ _("Date") }}</th><th class="py-2 font-medium">{{ _("Status") }}</th></tr>
+        <tr><th class="text-start py-2 pe-3 font-medium">{{ _("To") }}</th><th class="text-start py-2 pe-3 font-medium">{{ _("Job") }}</th><th class="text-start py-2 pe-3 font-medium">{{ _("Date") }}</th><th class="text-start py-2 font-medium">{{ _("Status") }}</th></tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         {% for msg in messages %}
@@ -44,7 +44,7 @@
           <td class="py-2 pe-3"><a href="/outreach/{{ msg.id }}" class="font-medium text-indigo-700 hover:underline">{{ msg.to_email or _("Sent yourself") }}</a>{% if msg.follow_up_of_id %} <span class="text-xs text-slate-500">{{ _("(follow-up)") }}</span>{% endif %}</td>
           <td class="py-2 pe-3 text-slate-600">{{ mm.job.title if mm else msg.subject }}</td>
           <td class="whitespace-nowrap py-2 pe-3 text-slate-500">{{ (msg.sent_at or msg.created_at) | short_date(true) }}</td>
-          <td class="py-2"><span class="badge {{ msg_cls.get(msg.status.value, '') }}">{{ status_label.get(msg.status.value, msg.status.value) }}{% if msg.status.value == "drafted" and msg.approval_id %} {{ _("· awaiting approval") }}{% endif %}</span></td>
+          <td class="py-2"><span class="badge {{ msg_cls.get(msg.status.value, '') }}">{{ status_label.get(msg.status.value, msg.status.value) | t }}{% if msg.status.value == "drafted" and msg.approval_id %} {{ _("· awaiting approval") }}{% endif %}</span></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -70,7 +70,7 @@
     {% for s in stops %}
     <li class="flex items-center justify-between gap-3 py-2">
       <span><span class="font-medium">{{ s.email }}</span>{% if s.reason %} <span class="text-slate-500">· {{ s.reason }}</span>{% endif %}</span>
-      <form method="post" action="/outreach/stop-list/{{ s.id }}/delete" onsubmit="return confirm('Remove {{ s.email }} from your stop list? Only do this if it was added by mistake.')"><button type="submit" class="text-xs text-slate-500 hover:text-rose-600 hover:underline">{{ _("Remove") }}</button></form>
+      <form method="post" action="/outreach/stop-list/{{ s.id }}/delete" data-confirm="{{ _("Remove {email} from your stop list? Only do this if it was added by mistake.", email=s.email) }}" onsubmit="return confirm(this.dataset.confirm)"><button type="submit" class="text-xs text-slate-500 hover:text-rose-600 hover:underline">{{ _("Remove") }}</button></form>
     </li>
     {% endfor %}
   </ul>

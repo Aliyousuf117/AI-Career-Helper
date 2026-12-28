@@ -1,25 +1,26 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Career agent ·") }} {{ settings.app_name }}{% endblock %}
 {% set status_cls = {"running": "bg-sky-50 text-sky-700", "done": "bg-emerald-50 text-emerald-700", "waiting_approval": "bg-amber-50 text-amber-700", "failed": "bg-rose-50 text-rose-700", "interrupted": "bg-slate-100 text-slate-600"} %}
+{% from "partials/brand.html" import badge with context %}
 {% block content %}
 <div class="mx-auto max-w-3xl">
-  <h1 class="page-title">{{ _("Career agent") }}</h1>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2"><h1 class="page-title">{{ _("Career agent") }}</h1>{% if "agent" in settings.career_parts_in_progress %}{{ badge("info", _("Under Development")) }}{% endif %}</div>
   <p class="page-lead">{{ _("Ask the agent to work on your profile, CVs and applications. It looks at your records, prepares drafts and CV versions, and tells you what it did. It can't change your profile, apply, or contact anyone: those wait for your approval.") }}</p>
   {% if error %}<div class="alert-error mt-4" role="alert">{{ error | t }}</div>{% endif %}
 
   {% if llm_ready %}
   <section class="card mt-6">
-    <form method="post" action="/agent/tasks" onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Starting…';">
+    <form method="post" action="/agent/tasks" data-busy="{{ _("Starting…") }}" onsubmit="const b=this.querySelector('[type=submit]');b.disabled=true;b.textContent=this.dataset.busy;">
       <label class="label" for="request">{{ _("What should the agent do?") }}</label>
       <textarea class="input" id="request" name="request" rows="3" maxlength="2000" required placeholder="{{ _("e.g. Make a CV tailored to my best saved job") }}"></textarea>
       <div class="mt-2 flex flex-wrap gap-2">
-        {% for s in suggestions %}<button type="button" class="badge bg-slate-100 text-slate-700 hover:bg-indigo-50" onclick="document.getElementById('request').value=this.textContent">{{ s }}</button>{% endfor %}
+        {% for s in suggestions %}<button type="button" class="badge bg-slate-100 text-slate-700 hover:bg-indigo-50" onclick="document.getElementById('request').value=this.textContent">{{ s | t }}</button>{% endfor %}
       </div>
       <button type="submit" class="btn-primary mt-4">{{ _("Start") }}</button>
     </form>
   </section>
   {% else %}
-  <div class="mt-6 alert-next">{{ _("The agent needs") }} <code>ANTHROPIC_API_KEY</code> {{ _("in") }} <code>.env</code>{{ _(". You can do the same things yourself here:") }}</div>
+  <div class="mt-6 alert-next">{% if settings.is_production %}{{ _("The agent's AI isn't connected on this site yet. You can do the same things yourself here:") }}{% else %}{{ _("The agent needs") }} <code>ANTHROPIC_API_KEY</code> {{ _("in") }} <code>.env</code>{{ _(". You can do the same things yourself here:") }}{% endif %}</div>
   {% endif %}
 
   <section class="card mt-6">
@@ -41,7 +42,7 @@
       {% for t in tasks %}
       <li class="flex flex-wrap items-center justify-between gap-2 py-2">
         <a href="/agent/tasks/{{ t.id }}" class="min-w-0 truncate text-indigo-700 hover:underline">{{ t.request }}</a>
-        <span class="text-xs text-slate-500">{{ t.created_at | short_date(false, true) }} <span class="badge {{ status_cls.get(t.status, '') }}">{{ t.status.replace("_", " ") }}</span></span>
+        <span class="text-xs text-slate-500">{{ t.created_at | short_date(false, true) }} <span class="badge {{ status_cls.get(t.status, '') }}">{{ {"running": _("Working…"), "done": _("Done"), "waiting_approval": _("Waiting for your approval"), "failed": _("Failed"), "interrupted": _("Interrupted")}.get(t.status, t.status) }}</span></span>
       </li>
       {% endfor %}
     </ul>

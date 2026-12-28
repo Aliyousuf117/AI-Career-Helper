@@ -22,10 +22,11 @@ do next, and where can I apply?"*
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ✅ done |
 | 10 | Testing, Docker, CI, documentation, evaluation, demo script | ✅ done |
 
-**Open for now:** in the Career section (phases 7 to 9), **Jobs**, **Applications** and **CV** are
-open. Outreach and Career agent stay in the menu flagged *In future development*: choosing one shows
-only that message, and its pages and API are closed. LinkedIn profile is hidden. `CAREER_OPEN` lists
-the open parts (`jobs,applications,cv`; `all` opens every one). The coach (phase 2) is hidden too;
+**Open for now:** in the Career section (phases 7 to 9), **Jobs**, **Applications**, **CV**,
+**Outreach** and **Career agent** are open. The last three are labelled *Under Development*; it is only
+a label, and everything in them works. LinkedIn profile is hidden. `CAREER_OPEN` lists the open parts
+(`jobs,applications,cv,outreach,agent`; `all` adds LinkedIn profile). A visible part left out of it is
+flagged *In future development* and shows only that message. The coach (phase 2) is hidden too;
 `COACH_ENABLED=true` brings it back. The tests cover both states.
 
 ## Documentation
@@ -326,9 +327,9 @@ account was not run (no Google OAuth keys in the dev `.env`); the live run used 
 ## Navigation and dark mode
 
 The top bar groups the pages: **Dashboard**, **Learn** (Level check, Roadmap, Open library, Resources,
-Schedule), **Career** (Jobs, Applications, CV, and the two parts flagged *In future development*: Outreach
-and Career agent), **Approvals** (with a count of pending requests) and the account menu (Profile, My documents, Settings, theme, Log out). It stays at
-the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,
+Schedule), **Career** (Jobs, Applications, and CV, Outreach and Career agent with their *Under
+Development* label), **Approvals** (with a count of pending requests) and the account menu (Profile,
+My documents, Settings, theme, Log out). It stays at the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,
 Escape). Phones get the same groups in a drawer, and a back-to-top button appears on long pages.
 
 **Settings → Appearance** offers *Match my device* (default; follows the system or browser setting

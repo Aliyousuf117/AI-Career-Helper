@@ -32,12 +32,11 @@ uvicorn app.main:app
 Log in as `demo@example.com` / `demo12345`, or register live in step 1. Either way the four setup steps
 come before the dashboard.
 
-> On the site for now, only **Jobs**, **Applications** and **CV** are open in the Career section, and the
-> coach is hidden. The **LinkedIn profile** part of step 8, steps 10 and 12, the **Outreach** half of
-> step 11 and the coach in step 2 need `CAREER_OPEN=all` and `COACH_ENABLED=true` in `.env`. Without
-> them, show only the **CV** in step 8, do step 9, open the saved job with **Track this job** for the
-> **Applications** half of step 11, and close with **Learn > Open library** (filter by career field,
-> then by Arabic).
+> On the site for now, **LinkedIn profile** and the coach are hidden: that part of step 8 and the coach in
+> step 2 need `CAREER_OPEN=all` and `COACH_ENABLED=true` in `.env`. Without them, show only the **CV** in
+> step 8. **CV**, **Outreach** and **Career agent** carry an *Under Development* label and work as
+> described. Without an AI, replace step 12 with **Learn > Open library** (filter by career field, then
+> by Arabic).
 
 ## The demo
 

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ _("CV ·") }} {{ settings.app_name }}{% endblock %}
 {% block content %}
+{% from "partials/brand.html" import badge with context %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="page-title">{{ _("Your CV") }}</h1>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2"><h1 class="page-title">{{ _("Your CV") }}</h1>{% if "cv" in settings.career_parts_in_progress %}{{ badge("info", _("Under Development")) }}{% endif %}</div>
     <p class="page-lead">{{ _("Built from your profile, so it's always up to date: new skills, certificates and passed checks appear automatically. ATS-friendly: one column, standard headings, real text.") }}</p>
   </div>
   <div class="flex gap-2">

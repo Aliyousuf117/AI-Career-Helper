@@ -16,12 +16,16 @@ os.environ["DB_POOL"] = "false"  # each test has its own event loop, so no share
 os.environ["AUTO_MIGRATE"] = "false"
 os.environ["UPLOAD_STORAGE"] = "disk"
 os.environ["AUTO_CREATE_TABLES"] = "false"
-os.environ["CAREER_OPEN"] = "jobs,applications,cv"
+os.environ["CAREER_OPEN"] = "jobs,applications,cv,outreach,agent"
 os.environ["COACH_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-0123456789abcdef"
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["LINKEDIN_CLIENT_ID"] = ""
 os.environ["GOOGLE_CLIENT_ID"] = ""
+os.environ["LLM_PROVIDER"] = "anthropic"
+# Keys saved in .env for the real site must never be used (or paid for) by a test.
+for _key in ("TAVILY_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "RAPIDAPI_KEY"):
+    os.environ[_key] = ""
 
 from collections.abc import AsyncIterator  # noqa: E402
 

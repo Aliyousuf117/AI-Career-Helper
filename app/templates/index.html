@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set translated = true %}
 {% block footer_gap %}mt-0{% endblock %}
-{% from "partials/brand.html" import brand_icon, mark with context %}
+{% from "partials/brand.html" import badge, brand_icon, mark with context %}
 {% set page_lang = request_lang(request) %}
 {% set I = {"chat": "coach", "chart": "level-check", "map": "roadmap", "book": "resources", "library": "library", "calendar": "schedule", "clipboard": "approvals", "code": "stage-check", "briefcase": "jobs", "folder": "applications", "document": "cv", "user": "profile", "mail": "outreach", "agent": "agent"} %}
 
@@ -99,7 +99,8 @@
               {% if closed %}
               <div class="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text-sm font-semibold text-slate-900">{{ item[1] }}</p><span class="badge-future">{{ future }}</span></div>
               {% else %}
-              <div><p class="text-sm font-semibold text-slate-900">{{ item[1] }}</p><p class="mt-0.5 text-sm text-slate-600">{{ item[2] }}</p></div>
+              {% set in_progress = item | length > 3 and item[3] in settings.career_parts_in_progress %}
+              <div class="flex-1">{% if in_progress %}<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><p class="text-sm font-semibold text-slate-900">{{ item[1] }}</p>{{ badge("info", _("Under Development")) }}</div>{% else %}<p class="text-sm font-semibold text-slate-900">{{ item[1] }}</p>{% endif %}<p class="mt-0.5 text-sm text-slate-600">{{ item[2] }}</p></div>
               {% endif %}
             </li>
             {% endfor %}

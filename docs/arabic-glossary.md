@@ -1,7 +1,7 @@
 # Arabic glossary
 
 The Arabic words the site uses for its main terms, checked against
-[Reverso Context](https://context.reverso.net/translation/english-arabic/) on 25 and 26 December 2026. Use
+[Reverso Context](https://context.reverso.net/translation/english-arabic/) on 25, 26 and 28 December 2026. Use
 the same word every time; `tests/test_i18n.py` checks the ones that used to vary.
 
 The app does not call Reverso. It has no public API for this, its pages refuse automated requests,
@@ -35,6 +35,7 @@ are collected automatically and some are wrong, so a term was taken only when it
 | data visualization | التمثيل البصري للبيانات | [data visualization](https://context.reverso.net/translation/english-arabic/data+visualization) | was التمثيل المرئي للبيانات |
 | stop list | قائمة الحظر | [stop list](https://context.reverso.net/translation/english-arabic/blacklist) | was قائمة الإيقاف; القائمة السوداء sounds like an accusation |
 | in future development | ضمن التطوير المستقبلي | [in future development](https://context.reverso.net/translation/english-arabic/future+development) | new, 26 December |
+| under development | قيد التطوير | [under development](https://context.reverso.net/translation/english-arabic/under+development) | new, 28 December |
 | bookkeeping | مسك الدفاتر | [bookkeeping](https://context.reverso.net/translation/english-arabic/bookkeeping) | new, 26 December |
 | accounting | المحاسبة | [accounting](https://context.reverso.net/translation/english-arabic/accounting) | new, 26 December |
 | supply chain | سلسلة التوريد | [supply chain](https://context.reverso.net/translation/english-arabic/supply+chain) | new, 26 December |
@@ -61,6 +62,8 @@ are collected automatically and some are wrong, so a term was taken only when it
 | follow-up (date) | المتابعة (موعد المتابعة) | [follow-up](https://context.reverso.net/translation/english-arabic/follow-up) | kept, checked 28 December |
 | job title | المسمّى الوظيفي | [job title](https://context.reverso.net/translation/english-arabic/job+title) | new, 28 December |
 | entry-level job | وظيفة للمبتدئين | [entry-level](https://context.reverso.net/translation/english-arabic/entry-level) | new, 28 December |
+| draft (of a message) | مسودة | [draft](https://context.reverso.net/translation/english-arabic/draft) | kept, checked 28 December |
+| sensitive (action) | حساس | [sensitive](https://context.reverso.net/translation/english-arabic/Sensitive) | kept, checked 28 December |
 | privacy statement | بيان الخصوصية | [privacy statement](https://context.reverso.net/translation/english-arabic/privacy+statement) | new, 28 December |
 
 The name **AI Career Helper** is not translated. English and Arabic pages show the same logo and

@@ -2,17 +2,18 @@
 {% block title %}{{ msg.subject }} {{ _("· Outreach ·") }} {{ settings.app_name }}{% endblock %}
 {% set msg_cls = {"drafted": "bg-slate-100 text-slate-700", "approved": "bg-sky-50 text-sky-700", "sent": "bg-emerald-50 text-emerald-700", "replied": "bg-indigo-50 text-indigo-700", "failed": "bg-rose-50 text-rose-700", "discarded": "bg-slate-100 text-slate-500"} %}
 {% set st = msg.status.value %}
+{% from "partials/brand.html" import badge with context %}
 {% block content %}
 <a href="{{ '/applications/' ~ m.id if m else '/outreach' }}" class="text-sm text-indigo-700 hover:underline">{{ _("←") }} {{ m.job.title if m else _("Outreach") }}</a>
 <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
   <div class="min-w-0">
-    <h1 class="page-title">{% if original %}{{ _("Follow-up") }}{% elif msg.to_email %}{{ _("Email to") }} {{ msg.to_name or msg.to_email }}{% else %}{{ _("Message to send yourself") }}{% endif %}</h1>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2"><h1 class="page-title">{% if original %}{{ _("Follow-up") }}{% elif msg.to_email %}{{ _("Email to") }} {{ msg.to_name or msg.to_email }}{% else %}{{ _("Message to send yourself") }}{% endif %}</h1>{% if "outreach" in settings.career_parts_in_progress %}{{ badge("info", _("Under Development")) }}{% endif %}</div>
     <p class="page-lead">
       {% if m %}{{ _("About the") }} <a href="{{ m.job.url }}" target="_blank" rel="noopener noreferrer nofollow" class="underline">{{ m.job.title }}</a> {{ _("role") }}{% if m.job.company %} {{ _("at") }} {{ m.job.company.rstrip('. ') }}{% endif %}.{% endif %}
       {% if original %} {{ _("Follows up on") }} <a class="underline" href="/outreach/{{ original.id }}">{{ _("your message of") }} {{ (original.sent_at or original.created_at) | short_date }}</a>.{% endif %}
     </p>
   </div>
-  <span class="badge {{ msg_cls.get(st, '') }}">{{ status_label.get(st, st) }}{% if msg.channel == "manual" and st in ("sent", "replied") %} {{ _("by you") }}{% endif %}</span>
+  <span class="badge {{ msg_cls.get(st, '') }}">{{ status_label.get(st, st) | t }}{% if msg.channel == "manual" and st in ("sent", "replied") %} {{ _("by you") }}{% endif %}</span>
 </div>
 {% if error %}<div class="{{ 'alert-ok' if flash_kind == 'ok' else ('alert-error' if flash_kind == 'error' else 'mt-4 alert-next') }} mt-4" role="status">{{ error | t }}</div>{% endif %}
 
@@ -48,11 +49,11 @@
       {% endif %}
       <div>
         <label class="label" for="subject">{{ _("Subject") }}</label>
-        <input class="input" id="subject" name="subject" value="{{ msg.subject }}" maxlength="200" required>
+        <input class="input" id="subject" name="subject" dir="auto" value="{{ msg.subject }}" maxlength="200" required>
       </div>
       <div>
         <label class="label" for="body">{{ _("Message") }}</label>
-        <textarea class="input font-[inherit]" id="body" name="body" rows="14" maxlength="5000" required>{{ msg.body }}</textarea>
+        <textarea class="input font-[inherit]" id="body" name="body" dir="auto" rows="14" maxlength="5000" required>{{ msg.body }}</textarea>
       </div>
       {% if msg.to_email %}
       <div class="grid gap-3 sm:grid-cols-2">
@@ -74,7 +75,7 @@
     <article class="card">
       <p class="text-sm"><span class="text-slate-500">{{ _("To:") }}</span> {{ msg.to_email or _("sent by you") }}</p>
       <p class="mt-1 text-sm"><span class="text-slate-500">{{ _("Subject:") }}</span> {{ msg.subject }}</p>
-      <div class="mt-4 whitespace-pre-line rounded-lg bg-slate-50 p-4 text-sm leading-relaxed">{{ msg.body }}</div>
+      <div class="mt-4 whitespace-pre-line rounded-lg bg-slate-50 p-4 text-sm leading-relaxed" dir="auto">{{ msg.body }}</div>
       {% if msg.attach_cv and msg.to_email %}<p class="mt-3 text-xs text-slate-500">{{ _("Attachment:") }} <a class="underline" href="/outreach/{{ msg.id }}/cv.pdf" target="_blank">{{ _("your CV (PDF)") }}</a></p>{% endif %}
       <dl class="mt-4 grid grid-cols-2 gap-y-1 text-xs text-slate-500">
         {% if msg.sent_at %}<dt>{{ _("Attempted") if st == "failed" else _("Sent") }}</dt><dd>{{ msg.sent_at | short_date(true, true) }} UTC{% if msg.channel == "manual" %} {{ _("(by you)") }}{% endif %}</dd>{% endif %}
@@ -110,7 +111,7 @@
         </div>
         <p class="mt-2 hidden text-xs text-rose-700" data-dirty-note>{{ _("You changed the message. Save it first, then approve the new version.") }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <form method="post" action="/outreach/{{ msg.id }}/send" onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent='Sending…';">
+          <form method="post" action="/outreach/{{ msg.id }}/send" data-busy="{{ _("Sending…") }}" onsubmit="const b=this.querySelector('button');b.disabled=true;b.textContent=this.dataset.busy;">
             <input type="hidden" name="approval_id" value="{{ approval.id }}">
             <button type="submit" class="btn-primary" data-approve {% if gmail != "ready" %}disabled title="{{ _("Connect Gmail first") }}"{% endif %}>{{ _("Approve and send") }}</button>
           </form>
@@ -131,18 +132,18 @@
     <section class="card">
       <h2 class="font-semibold">{{ _("Or send it yourself") }}</h2>
       <p class="mt-1 text-sm text-slate-600">{{ _("Copy the text into LinkedIn or your own email app") }}{% if msg.to_email %} {{ _("and attach your CV") }}{% endif %}{{ _(". Then record it here so follow-ups work.") }}</p>
-      <div class="mt-3 flex flex-wrap gap-2">
+      <div class="mt-3 flex flex-wrap gap-2" data-copied="{{ _("Copied") }}" data-copy-failed="{{ _("Select and copy") }}">
         <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-copy-text="{{ msg.subject }}">{{ _("Copy subject") }}</button>
         <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-copy-text="{{ msg.body }}">{{ _("Copy message") }}</button>
         {% if mailto %}<a href="{{ mailto }}" class="btn-secondary px-3 py-1.5 text-xs">{{ _("Open in my email app") }}</a>{% endif %}
         {% if msg.to_email %}<a href="/outreach/{{ msg.id }}/cv.pdf" target="_blank" class="btn-secondary px-3 py-1.5 text-xs">{{ _("Download CV") }}</a>{% endif %}
       </div>
       {% if people_search %}<a href="{{ people_search }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-xs text-indigo-700 hover:underline">{{ _("Find recruiters at {company} on LinkedIn →", company=m.job.company) }}</a>{% endif %}
-      <form method="post" action="/outreach/{{ msg.id }}/manual" class="mt-4" onsubmit="return confirm('Record this message as sent by you?')">
+      <form method="post" action="/outreach/{{ msg.id }}/manual" class="mt-4" data-confirm="{{ _("Record this message as sent by you?") }}" onsubmit="return confirm(this.dataset.confirm)">
         <button type="submit" class="btn-secondary w-full">{{ _("I sent it myself") }}</button>
       </form>
     </section>
-    <form method="post" action="/outreach/{{ msg.id }}/discard" onsubmit="return confirm('Discard this draft?')">
+    <form method="post" action="/outreach/{{ msg.id }}/discard" data-confirm="{{ _("Discard this draft?") }}" onsubmit="return confirm(this.dataset.confirm)">
       <button type="submit" class="text-sm text-rose-600 hover:underline">{{ _("Discard draft") }}</button>
     </form>
     {% endif %}
@@ -167,8 +168,8 @@
   // the saved text only).
   document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
     btn.addEventListener("click", async function () {
-      try { await navigator.clipboard.writeText(btn.dataset.copyText); var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1500); }
-      catch (e) { btn.textContent = "Select and copy"; }
+      try { await navigator.clipboard.writeText(btn.dataset.copyText); var t = btn.textContent; btn.textContent = btn.parentElement.dataset.copied; setTimeout(function () { btn.textContent = t; }, 1500); }
+      catch (e) { btn.textContent = btn.parentElement.dataset.copyFailed; }
     });
   });
   var form = document.querySelector("[data-draft-form]");

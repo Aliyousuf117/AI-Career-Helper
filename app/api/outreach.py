@@ -13,7 +13,7 @@ from app.core.deps import DB, CurrentUser
 from app.core.rate_limit import rate_limit
 from app.core.templating import templates
 from app.models import ApprovalStatus
-from app.services import applications, approvals, cv, job_matching, outreach
+from app.services import applications, approvals, cv, job_matching, notifications, outreach
 from app.services.applications import TrackerError
 from app.services.outreach import OutreachError
 
@@ -158,6 +158,9 @@ async def application_new_message(match_id: str, request: Request, user: Current
 # ================================================================ outreach log + stop list
 @router.get("/outreach", response_class=HTMLResponse)
 async def outreach_page(request: Request, user: CurrentUser, db: DB):
+    if not get_settings().scheduler_enabled:  # the hosted site has no background checks
+        await notifications.message_follow_ups(db, user)
+        await db.commit()
     messages = await outreach.list_messages(db, user)
     error, kind = _pop_flash(request)
     matches = {m.id: m for m in await applications.tracked(db, user)}
