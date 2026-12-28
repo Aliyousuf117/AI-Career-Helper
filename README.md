@@ -22,10 +22,10 @@ do next, and where can I apply?"*
 | 9 | Recruiter outreach via Gmail with safety limits, application tracker | ✅ done |
 | 10 | Testing, Docker, CI, documentation, evaluation, demo script | ✅ done |
 
-**Open for now:** in the Career section (phases 7 to 9), **Jobs**, **Applications**, **CV**,
-**Outreach** and **Career agent** are open. The last three are labelled *Under Development*; it is only
-a label, and everything in them works. LinkedIn profile is hidden. `CAREER_OPEN` lists the open parts
-(`jobs,applications,cv,outreach,agent`; `all` adds LinkedIn profile). A visible part left out of it is
+**Open for now:** in the Career section (phases 7 to 9), **Jobs**, **Applications**, **CV** and
+**Outreach** are open. The last two are labelled *Under Development*; it is only a label, and everything
+in them works. LinkedIn profile and Career agent are hidden. `CAREER_OPEN` lists the open parts
+(`jobs,applications,cv,outreach`; `all` adds the hidden two). A visible part left out of it is
 flagged *In future development* and shows only that message. The coach (phase 2) is hidden too;
 `COACH_ENABLED=true` brings it back. The tests cover both states.
 
@@ -272,7 +272,7 @@ searches the switched-on sources and keeps the best 25 matches.
 | Part | How it works | Where |
 |------|--------------|-------|
 | Sources | One `JobProvider` interface. **Arbeitnow** (free, no key; on by default), **Adzuna** (`ADZUNA_APP_ID/KEY`, `ADZUNA_COUNTRY`), **JSearch** via RapidAPI (`RAPIDAPI_KEY`), **Remotive** (opt-in). Choose with `JOB_PROVIDERS`. Each source can fail without breaking the search; responses are cached (Arbeitnow 1 h, Remotive 6 h, others 1 h) and retried with backoff. Only the role and location you type are sent. | `app/integrations/jobs.py` |
-| Terms | Every card links to the original listing and names its source. Adzuna cards show a "Jobs by Adzuna" label linked to Adzuna (their terms). Remotive is off by default: its terms forbid showing its jobs "in order to collect signups", allow at most ~4 requests a day and require a link back. No LinkedIn scraping or unofficial API: LinkedIn appears only as normal *search links* you open yourself. | |
+| Terms | Every card links to the original listing and names its source. Adzuna cards show a "Jobs by Adzuna" label linked to Adzuna (their terms). Remotive is off by default: its terms forbid showing its jobs "in order to collect signups", allow at most ~4 requests a day and require a link back. No LinkedIn scraping or unofficial API: LinkedIn appears only as links you open yourself. | |
 | Skills in a job | Taxonomy skills whose names/aliases appear in the title, tags or text (deterministic; job text is never sent to the AI). | `taxonomy_service.find_skills_in_text` |
 | Score | Skill fit 50 % (your level vs. the level the post likely expects: junior = beginner, senior = advanced, capped by your role's target; verified skills count fully, few named skills are pulled towards neutral) + title fit with your target role 25 % + seniority vs. your experience 15 % + location/remote 10 %. Senior posts with under two years' experience are scaled down. | `score_job` |
 | Relevance | A job is kept only if its title matches the role, or it mentions at least two of the role's skills including one of its three main skills (so "Mechanical Engineer" or customer-service posts don't appear). Copies of the same post (title + company) are shown once. | `title_fit`, `search` |
@@ -282,8 +282,10 @@ searches the switched-on sources and keeps the best 25 matches.
 JSON API: `POST /api/v1/jobs/search` (`keywords`, `location`, `remote_only`), `GET /api/v1/jobs/matches`.
 
 Verified: Arbeitnow and Remotive were called live (real responses saved as test fixtures). Adzuna's fields and
-terms come from its documentation; JSearch's from OpenWeb Ninja's published spec. Neither has been run
-with a real key yet.
+terms come from its documentation and haven't been run with a real key yet. JSearch was run live on
+29 December 2026. Its results come from Google for Jobs, so a listing can open on any job site,
+LinkedIn included; the app only links to it. JSearch also needs a subscription to it on RapidAPI (the free plan has
+200 requests a month): a key alone answers "not subscribed".
 
 ## Phase 8: career agent, LinkedIn profile and CV
 
@@ -327,7 +329,7 @@ account was not run (no Google OAuth keys in the dev `.env`); the live run used 
 ## Navigation and dark mode
 
 The top bar groups the pages: **Dashboard**, **Learn** (Level check, Roadmap, Open library, Resources,
-Schedule), **Career** (Jobs, Applications, and CV, Outreach and Career agent with their *Under
+Schedule), **Career** (Jobs, Applications, and CV and Outreach with their *Under
 Development* label), **Approvals** (with a count of pending requests) and the account menu (Profile,
 My documents, Settings, theme, Log out). It stays at the top while you scroll, highlights the current section, and works with the keyboard (Tab, Enter,
 Escape). Phones get the same groups in a drawer, and a back-to-top button appears on long pages.

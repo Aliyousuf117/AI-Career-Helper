@@ -57,7 +57,7 @@
 
 <section id="stop-list" class="card mt-6">
   <h2 class="font-semibold">{{ _("Stop list") }}</h2>
-  <p class="mt-1 text-sm text-slate-600">{{ _("Nothing can be sent to these addresses or domains, by you through this app or by the agent.") }}</p>
+  <p class="mt-1 text-sm text-slate-600">{{ _("Nothing can be sent to these addresses or domains through this app.") }}</p>
   <form method="post" action="/outreach/stop-list" class="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
     <label class="sr-only" for="entry">{{ _("Email or domain") }}</label>
     <input class="input" id="entry" name="entry" placeholder="{{ _("name@company.com or @company.com") }}" required maxlength="255">

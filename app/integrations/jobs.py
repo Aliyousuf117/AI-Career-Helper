@@ -5,8 +5,9 @@ Providers and their terms (checked 2026-11-07):
   once an hour, filtered locally.
 - Adzuna (needs ADZUNA_APP_ID/KEY): each listing must show "Adzuna" linked to Adzuna's site; the
   free tier is for evaluation, personal job search and academic research.
-- JSearch via RapidAPI (needs RAPIDAPI_KEY): Google for Jobs data. Written against the documented
-  field names; not yet run against a live key.
+- JSearch via RapidAPI (needs RAPIDAPI_KEY and a subscription to JSearch on RapidAPI; its free plan
+  has 200 requests a month): Google for Jobs data. Written against its published specification
+  and run live on 29 December 2026. Without a location it answers with jobs in the US.
 - Remotive (opt-in, JOB_PROVIDERS=...,remotive): link back to Remotive and name it as the source;
   at most 4 requests a day (we cache 6 hours); listings are delayed 24 hours; its terms forbid
   showing its jobs "in order to collect signups", so it is off unless you turn it on.
@@ -136,6 +137,8 @@ async def _get_json(
     params: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
     ttl: float,
+    wait: float = 20.0,  # seconds for one try
+    attempts: int = MAX_ATTEMPTS,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> Any:
     """GET with a per-provider cache (to respect rate terms), retries and backoff."""
@@ -145,12 +148,12 @@ async def _get_json(
         return hit[1]
     reason = ""
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(20.0, connect=5.0),
+        timeout=httpx.Timeout(wait, connect=5.0),
         transport=transport,
         headers={"User-Agent": USER_AGENT, **(headers or {})},
         follow_redirects=True,
     ) as client:
-        for attempt in range(MAX_ATTEMPTS):
+        for attempt in range(attempts):
             try:
                 resp = await client.get(url, params=params)
             except httpx.HTTPError as exc:
@@ -170,7 +173,7 @@ async def _get_json(
                         f"{provider} rejected the request (HTTP {resp.status_code})"
                     )
                 reason = f"HTTP {resp.status_code}"
-            if attempt < MAX_ATTEMPTS - 1:
+            if attempt < attempts - 1:
                 await asyncio.sleep(0.5 * 3**attempt)
     raise JobProviderError(f"{provider} didn't respond ({reason})")
 
@@ -321,7 +324,7 @@ class JSearchProvider:
     attribution = Attribution(
         "JSearch (Google for Jobs)", "https://www.openwebninja.com/api/jsearch"
     )
-    URL = "https://jsearch.p.rapidapi.com/search"
+    URL = "https://jsearch.p.rapidapi.com/search-v2"  # the older /search is gone
 
     def __init__(self, api_key: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self._key = api_key
@@ -331,7 +334,7 @@ class JSearchProvider:
         q = query.keywords + (
             f" in {query.location}" if query.location and not query.remote_only else ""
         )
-        params: dict[str, Any] = {"query": q, "page": 1, "num_pages": 1, "date_posted": "month"}
+        params: dict[str, Any] = {"query": q, "num_pages": 1, "date_posted": "month"}
         if query.country:
             params["country"] = query.country.lower()
         if query.remote_only:
@@ -341,6 +344,8 @@ class JSearchProvider:
             self.URL,
             params=params,
             ttl=3600,
+            wait=40.0,  # a new search can take close to 20 seconds
+            attempts=1,  # every try can count against the monthly requests
             transport=self._transport,
             headers={"X-RapidAPI-Key": self._key, "X-RapidAPI-Host": "jsearch.p.rapidapi.com"},
         )

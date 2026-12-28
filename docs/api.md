@@ -71,8 +71,9 @@ Errors use FastAPI's shape: `{"detail": "..."}` with `400/401/403/404/409/410/42
 | GET | `/api/v1/applications` | The application tracker (saved jobs with status, contact, follow-up date). |
 | GET | `/api/v1/outreach/messages` | Recruiter messages and their status. |
 
-The Career endpoints (jobs, applications, agent, outreach) answer 404 with "in future development" when
-`CAREER_OPEN` leaves their part out. The coach's endpoint above answers 404 while `COACH_ENABLED=false`.
+The Career endpoints (jobs, applications, outreach) answer 404 with "in future development" when
+`CAREER_OPEN` leaves their part out. The agent's endpoint answers a plain 404 while its part is hidden, as
+it is by default. The coach's endpoint above answers 404 while `COACH_ENABLED=false`.
 
 Actions that change something outside the app (calendar events, registrations, applying a profile
 draft, sending an email) are **not** single API calls. They create an approval request, and the

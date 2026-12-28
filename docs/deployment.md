@@ -68,10 +68,10 @@ one with a comment. A test fails if a setting is missing from that file.
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | AI features | Without a key every feature uses its deterministic path |
 | `GOOGLE_CLIENT_ID/SECRET` | Google sign-in, Calendar, Gmail | Redirect `{BASE_URL}/auth/google/callback`; enable the Calendar and Gmail APIs |
 | `TAVILY_API_KEY` | Live resource search | Otherwise the starter list |
-| `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key |
+| `JOB_PROVIDERS`, `ADZUNA_*`, `RAPIDAPI_KEY` | More job sources | Arbeitnow works without a key. For `RAPIDAPI_KEY`, also subscribe to JSearch on RapidAPI (the free plan has 200 requests a month) |
 | `OUTREACH_DAILY_CAP`, `OUTREACH_FOLLOW_UP_DAYS` | Recruiter email limits | Defaults 10 and 7 |
 | `SANDBOX_SOCKET` | Isolated code checks | Set by docker-compose |
-| `CAREER_OPEN` | Open parts of the Career section, separated by commas: `jobs`, `applications`, `cv`, `outreach`, `linkedin`, `agent`, or `all` | Default `jobs,applications,cv,outreach,agent`; `linkedin` is hidden until opened, and any other part left out stays in the menu, flagged as in future development. An unknown name stops the start with an error |
+| `CAREER_OPEN` | Open parts of the Career section, separated by commas: `jobs`, `applications`, `cv`, `outreach`, `linkedin`, `agent`, or `all` | Default `jobs,applications,cv,outreach`; `linkedin` and `agent` are hidden until opened, and any other part left out stays in the menu, flagged as in future development. An unknown name stops the start with an error |
 | `COACH_ENABLED` | Coach chat on the dashboard | Off by default: the coach is hidden |
 | `SCHEDULER_ENABLED` | Reminders, follow-up drafts | Keep `true` in exactly one process. Where it is `false` (Vercel), a due follow-up draft is written when its user opens **Outreach**; the other reminders don't run |
 

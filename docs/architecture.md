@@ -153,12 +153,12 @@ How the important things are represented:
   lists and groups into 20 career fields; the 38 stay out of setup, the level check, roadmaps and job
   matching. Each entry records how it was checked (`link_method`: direct, archive or remote).
 - **Open and closed sections.** The Career section has six parts (`core/config.py: CAREER_PARTS`), each
-  with its own router. `CAREER_OPEN` lists the open ones, now `jobs,applications,cv,outreach,agent`. An
-  open part in `CAREER_IN_PROGRESS`, now `cv`, `outreach` and `agent`, only carries the label "Under
-  Development": all of it works. A closed part goes through one guard (`core/deps.py: career_part`): its
+  with its own router. `CAREER_OPEN` lists the open ones, now `jobs,applications,cv,outreach`. An
+  open part in `CAREER_IN_PROGRESS` (`cv`, `outreach`, and `agent` when it is opened) only carries the
+  label "Under Development": all of it works. A closed part goes through one guard (`core/deps.py: career_part`): its
   pages lead to `/career/{part}`, which shows only the "in future development" message, and its API
-  answers 404. LinkedIn profile (`CAREER_HIDDEN`) isn't mentioned at all and its pages answer 404 until it
-  is opened. Requests waiting for approval and reminders that belong to a closed part are hidden, the open
+  answers 404. LinkedIn profile and Career agent (`CAREER_HIDDEN`) aren't mentioned at all and their pages
+  answer 404 until they are opened. Requests waiting for approval and reminders that belong to a closed part are hidden, the open
   pages don't offer its actions, and the agent isn't given its tools (`agents/tools.py: TOOL_PARTS`). The
   coach is off
   (`COACH_ENABLED`): its widget is hidden and its endpoints are closed. Data already saved stays untouched.

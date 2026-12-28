@@ -4,12 +4,12 @@ AI Career Helper takes you from "where am I now?" to "what should I learn next, 
 apply?". It suggests; you decide. Nothing is sent, booked or changed outside the app until you
 approve it.
 
-> **Under Development.** In the **Career** menu, *CV*, *Outreach* and *Career agent* carry this label.
-> They are open and everything in them works; the label says they are still being improved.
+> **Under Development.** In the **Career** menu, *CV* and *Outreach* carry this label. They are open
+> and everything in them works; the label says they are still being improved.
 >
-> **Hidden for now.** *LinkedIn profile* and the **coach** are not on the site. Both are finished and
-> tested in the code; `CAREER_OPEN=all` and `COACH_ENABLED=true` bring them back. The parts of this
-> guide marked *(hidden for now)* describe them.
+> **Hidden for now.** *LinkedIn profile*, *Career agent* and the **coach** are not on the site. They stay
+> in the code, with their tests; `CAREER_OPEN=all` and `COACH_ENABLED=true` bring them back. The parts of
+> this guide marked *(hidden for now)* describe them.
 
 ## Getting around
 
@@ -29,7 +29,7 @@ waiting for you) and your account menu. On a phone the same groups open from the
 | | CV *(under development)* | Your CV, ready to download or tailor to a job |
 | | Outreach *(under development)* | Messages to recruiters, today's limit and your stop list |
 | | LinkedIn profile *(hidden for now)* | A stronger headline and About section to copy into LinkedIn |
-| | Career agent *(under development)* | Ask the AI to prepare drafts for you |
+| | Career agent *(hidden for now)* | Ask the AI to prepare drafts for you |
 | Account | Profile, My documents, Settings | Your details, uploaded files, password, linked accounts, theme |
 
 **Dark mode:** Settings > Appearance, or the account menu: *Match my device*, *Light* or *Dark*.
@@ -171,7 +171,7 @@ rejected, withdrawn), contact, notes and a follow-up date (you get a reminder th
 job with **Track & contact** on its card. You apply yourself on the original job page. The page also has
 the CV to send and your messages; mark a message *replied* to stop follow-ups.
 
-## 11. The career agent
+## 11. The career agent *(hidden for now)*
 
 **Career agent** takes a task in your words, for example "Make a CV tailored to my best saved job."
 It plans the task and uses tools, and you see every step. It can read your data and prepare drafts,

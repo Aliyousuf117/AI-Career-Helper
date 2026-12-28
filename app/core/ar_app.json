@@ -664,7 +664,7 @@
   "No messages yet. Open a job in": "لا توجد رسائل بعد. افتح وظيفة في",
   "and choose": "واختر",
   "Stop list": "قائمة الحظر",
-  "Nothing can be sent to these addresses or domains, by you through this app or by the agent.": "لا يمكن إرسال أي شيء إلى هذه العناوين أو النطاقات، لا منك عبر هذا التطبيق ولا من الوكيل.",
+  "Nothing can be sent to these addresses or domains through this app.": "لا يمكن إرسال أي شيء إلى هذه العناوين أو النطاقات عبر هذا التطبيق.",
   "Email or domain": "البريد أو النطاق",
   "name@company.com or @company.com": "name@company.com أو @company.com",
   "Reason": "السبب",

@@ -171,7 +171,7 @@ async def test_jsearch_reads_both_response_shapes(shape):
     seen = {}
 
     def handler(req):
-        seen["headers"] = req.headers
+        seen["headers"], seen["url"] = req.headers, req.url
         return httpx.Response(200, json=body)
 
     hits = await JSearchProvider("rk", transport=httpx.MockTransport(handler)).search(
@@ -181,7 +181,20 @@ async def test_jsearch_reads_both_response_shapes(shape):
         seen["headers"]["x-rapidapi-key"] == "rk"
         and seen["headers"]["x-rapidapi-host"] == "jsearch.p.rapidapi.com"
     )
+    assert seen["url"].path == "/search-v2" and "page" not in seen["url"].params
     assert hits[0].location == "Muscat, OM" and "2 years of Python" in hits[0].description
+
+
+async def test_jsearch_asks_once_because_every_try_can_count():
+    calls = []
+
+    def busy(req):
+        calls.append(1)
+        return httpx.Response(503)
+
+    with pytest.raises(JobProviderError, match="didn't respond"):
+        await JSearchProvider("rk", transport=httpx.MockTransport(busy)).search(JobQuery("x"))
+    assert len(calls) == 1
 
 
 async def test_provider_errors_are_clear_and_never_leak_keys(monkeypatch):
